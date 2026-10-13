@@ -97,6 +97,16 @@
   .ovl{position:fixed;inset:0;background:rgba(8,10,14,.93);z-index:50;overflow-y:auto;padding:14px}
   .ovl .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;max-width:560px;margin:0 auto 40px;box-shadow:var(--shadow)}
   .foot{text-align:center;color:var(--mut2);font-size:11px;margin-top:20px}
+  .pools{margin-top:6px;font-size:12.5px;color:var(--mut);line-height:1.7;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg2)}
+  .pools b{color:var(--acc2);font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;margin-right:6px}
+  .chip.pch i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.4)}
+  .seg.tools{flex-wrap:wrap}
+  .seg.tools button{flex:1 1 30%;border-bottom:1px solid var(--line)}
+  .gb{touch-action:pan-x pan-y}
+  .gb svg.map{width:calc(100% * var(--z,1));max-width:none}
+  .gb .hit{cursor:pointer}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#f6efd8;color:#1a1200;padding:10px 16px;border-radius:12px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60;max-width:90vw;text-align:center}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   .noprint{}
   /* Druck */
   #print{display:none}
@@ -125,6 +135,8 @@
     #print td,#print th{border-bottom:.5px solid #999;padding:3px 4px;text-align:left;vertical-align:top}
     #print .sl{display:grid;grid-template-columns:1fr 1fr;gap:4mm;font-size:11px}
     #print .sl div{border:1px solid #999;border-radius:2mm;padding:3mm}
+    #print .pools{font-size:11px;color:#222;line-height:1.6;border:1px solid #999;border-radius:2mm;padding:2mm 3mm;margin-top:2mm}
+    #print .pools b{text-transform:uppercase;font-size:9.5px;letter-spacing:.5px;margin-right:4px}
   }
 </style>
 </head>
@@ -196,7 +208,7 @@ class Board{
     if(this._v) return this._v;
     const V=new Map();
     this.all().forEach(h=>{ hexCorners(h.r,h.c,10).forEach((p,k)=>{ const kk=Math.round(p.x*10)+"_"+Math.round(p.y*10); let v=V.get(kk); if(!v){v={id:kk,x:p.x,y:p.y,hexes:[]};V.set(kk,v);} v.hexes.push(h); }); });
-    V.forEach(v=>{ v.land=v.hexes.filter(h=>h.t!=="sea"&&h.t!=="void"&&h.t!=="frame"); });
+    V.forEach(v=>{ v.land=v.hexes.filter(h=>h.t!=="sea"&&h.t!=="void"&&h.t!=="frame"&&h.t!=="hidden"); });
     this._v=V; return V;
   }
   vertexNeighbors(v){ // benachbarte Eckpunkte (über Kanten) – via Distanz
@@ -463,10 +475,38 @@ function generate(cfg){
   /* Koordinaten-Labels */
   landHexes.concat(B.all().filter(h=>h.t==="sea")).forEach(h=>{ h.label=String.fromCharCode(65+h.r)+(h.c+1); });
 
+  // Hafen-Inventar (für den Erkundungs-Vorrat): generische Häfen gesamt, Rohstoffhäfen je Rohstoff
+  const specPer={}; RES_KEYS.forEach(k=>specPer[k]=0); { let n=hSpecific; let i=0; while(n>0){ specPer[RES_KEYS[i%5]]++; n--; i++; } }
   const map={rows,cols,cells:B.all().map(h=>({r:h.r,c:h.c,t:h.t,n:h.n||null,harbor:h.harbor||null,hidden:!!h.hidden,isl:h.isl??null,label:h.label})),
     islands:isl.map(c=>c.length),warn,inv:{landUsed:nLand,seaUsed:seaCells.length,tokensUsed:nTok,harbors:harbors.length},
-    hiddenStack:shuffle(landHexes.filter(h=>h.hidden&&h.n).map(h=>h.n)),cfg:JSON.parse(JSON.stringify(cfg))};
+    harborInv:{generic:hGeneric,specific:specPer},hiddenMode:cfg.hiddenMode||"none",hiddenStack:[],pools:null,cfg:JSON.parse(JSON.stringify(cfg))};
+  if(map.hiddenMode!=="starts") finalizeHidden(map);
   return map;
+}
+/* Verdeckte Felder „blind“ machen: Inhalt in Stapel überführen, Feld wird zu t="hidden" (kind: land | any) */
+function finalizeHidden(map){
+  const pools=map.pools||{land:{wood:0,sheep:0,grain:0,brick:0,ore:0,desert:0,gold:0},sea:0,chips:[],harbors:[]};
+  const mode=map.hiddenMode||"none";
+  map.cells.forEach(c=>{
+    if(!c.hidden||c.t==="hidden") return;
+    if(c.t==="sea"){ pools.sea++; }
+    else { pools.land[c.t]=(pools.land[c.t]||0)+1; if(c.n) pools.chips.push(c.n); }
+    c.t="hidden"; c.kind=(mode==="islands")?"land":"any"; c.n=null; c.harbor=null;
+  });
+  pools.chips=shuffle(pools.chips);
+  // Hafen-Vorrat = Inventar minus sichtbar platzierte Häfen
+  if(map.harborInv){ const placed=map.cells.filter(c=>c.harbor).map(c=>c.harbor.type); let gen=map.harborInv.generic-placed.filter(t=>t==="3:1").length; const spec=Object.assign({},map.harborInv.specific);
+    placed.filter(t=>t!=="3:1").forEach(t=>{ const k=RES_KEYS.find(k=>"2:1 "+TERRAIN[k].res===t); if(k&&spec[k]>0)spec[k]--; });
+    pools.harbors=[]; for(let i=0;i<Math.max(0,gen);i++)pools.harbors.push("3:1"); RES_KEYS.forEach(k=>{ for(let i=0;i<(spec[k]||0);i++) pools.harbors.push("2:1 "+TERRAIN[k].res); }); }
+  map.pools=pools; map.hiddenStack=pools.chips.slice();
+  return map;
+}
+/* Im Spiel: ein verdecktes Feld aufdecken (t, n, harbor) und Stapel reduzieren */
+function revealCell(map,cell,sel){
+  const p=map.pools; if(!p||cell.t!=="hidden") return false;
+  if(sel.t==="sea"){ if(p.sea<=0)return false; p.sea--; cell.t="sea"; cell.n=null; if(sel.harbor){ const i=p.harbors.indexOf(sel.harbor); if(i>=0)p.harbors.splice(i,1); cell.harbor={type:sel.harbor,to:sel.to}; } }
+  else { if(!(p.land[sel.t]>0))return false; p.land[sel.t]--; cell.t=sel.t; cell.n=null; if(sel.n){ const i=p.chips.indexOf(sel.n); if(i>=0)p.chips.splice(i,1); cell.n=sel.n; } }
+  cell.hidden=false; delete cell.kind; return true;
 }
 
 
@@ -484,12 +524,12 @@ function applyHiddenToBoard(B,mode,startVertices){
 function applyHidden(map,mode,starts){
   const B=boardFromMap(map); applyHiddenToBoard(B,mode,starts?starts.flat():null);
   map.cells.forEach(c=>{ const h=B.get(c.r,c.c); c.hidden=!!(h&&h.hidden); });
-  map.hiddenStack=shuffle(map.cells.filter(c=>c.hidden&&c.n).map(c=>c.n));
+  map.hiddenMode=mode; finalizeHidden(map);
   return map;
 }
 
 /* ---------- Startpositionen ---------- */
-function boardFromMap(map){ const B=new Board(map.rows,map.cols); map.cells.forEach(c=>B.set(c.r,c.c,{t:c.t,n:c.n,harbor:c.harbor,hidden:c.hidden,isl:c.isl,label:c.label})); return B; }
+function boardFromMap(map){ const B=new Board(map.rows,map.cols); map.cells.forEach(c=>B.set(c.r,c.c,{t:c.t,n:c.n,harbor:c.harbor,hidden:c.hidden,isl:c.isl,label:c.label,kind:c.kind})); return B; }
 function vertexValue(v){ let pips=0; const res=new Set(); v.land.forEach(h=>{ if(h.n){pips+=PIPS[h.n]; if(h.t!=="desert")res.add(h.t);} }); return pips+res.size*0.6+(v.land.length===3?0.5:0); }
 function startPositions(map,players,opt){
   opt=opt||{}; const B=boardFromMap(map);
@@ -527,6 +567,7 @@ function startPositions(map,players,opt){
   return picks.map(arr=>arr.map(v=>({id:v.id,x:v.x,y:v.y,val:Math.round(v.val*10)/10,hexes:v.hexes.map(h=>({label:h.label,t:h.t,n:h.n,isl:h.isl,r:h.r,c:h.c})),harbor:v.harbor||null})));
 }
 
+
 /* ===== Missionen ===== */
 const MISSIONS=[
  // Grundspiel – Stufe A (2 SP)
@@ -561,9 +602,9 @@ const MISSIONS=[
  {id:"gelehrt",box:"ck",tier:"B",vp:3,name:"Universalgelehrter",text:"Stufe 3 in allen drei Entwicklungen (Handel, Politik, Wissenschaft).",fit:()=>0}
 ];
 function mapFeatures(map){
-  const cells=map.cells, land=cells.filter(c=>c.t!=="sea"&&c.t!=="void"&&c.t!=="frame");
-  return {deserts:land.filter(c=>c.t==="desert").length,islands:map.islands.length,maxIsland:Math.max(...map.islands,0),minIsland:Math.min(...map.islands,99),
-    sea:cells.filter(c=>c.t==="sea").length,hidden:land.filter(c=>c.hidden).length,harbors:cells.filter(c=>c.harbor).length,gold:land.filter(c=>c.t==="gold").length};
+  const cells=map.cells, land=cells.filter(c=>c.t!=="sea"&&c.t!=="void"&&c.t!=="frame"&&c.t!=="hidden");
+  return {deserts:land.filter(c=>c.t==="desert").length+((map.pools&&map.pools.land.desert)||0),islands:map.islands.length,maxIsland:Math.max(...map.islands,0),minIsland:Math.min(...map.islands,99),
+    sea:cells.filter(c=>c.t==="sea").length,hidden:cells.filter(c=>c.t==="hidden").length,harbors:cells.filter(c=>c.harbor).length,gold:land.filter(c=>c.t==="gold").length};
 }
 function startFeatures(map,starts){ // starts: Ecken eines Spielers [{hexes:[{t,n,isl}],harbor}]
   const f={coastal:false,inland:true,resources:0,missing:[],nearDesert:false,nearHarbor:false,islandsStart:new Set(),onlySmall:false,redPips:0};
@@ -593,6 +634,7 @@ function dealMissions(map,players,starts,opt){
   return out;
 }
 
+
 </script>
 <script>
 "use strict";
@@ -606,6 +648,9 @@ function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
 function defaultCfg(){ return {boxes:{base:true,base56:false,sf:false,sf56:false,ck:false,ck56:false},players:4,names:["","","",""],layout:"classic",islands:3,deserts:1,gold:2,redAdjacent:false,sameAdjacent:false,hiddenMode:"none",minIsl:2,maxIsl:4,goldStart:false,harborSameRes:false,smallIslandsRich:true,harborCount:null,startMode:"dice",missionMode:"secret",tierB:false,targetVP:null}; }
 load();
 if(S.cfg.hiddenMode==null){ Object.assign(S.cfg,{hiddenMode:"none",minIsl:2,maxIsl:4,goldStart:false,harborSameRes:false}); }
+if(S.game&&!S.game.board) S.game=null; // Partie aus alter Version ohne Spielbrett
+if(S.map&&S.map.cells.some(c=>c.hidden&&c.t!=="hidden")){ S.map.hiddenMode=S.map.hiddenMode||S.cfg.hiddenMode||"outer"; finalizeHidden(S.map); } // alte Karte: vorgewürfelte verdeckte Felder in Vorrat überführen
+S.archive.forEach(a=>{ if(a.map&&a.map.cells.some(c=>c.hidden&&c.t!=="hidden")){ a.map.hiddenMode=a.map.hiddenMode||(a.cfg&&a.cfg.hiddenMode)||"outer"; finalizeHidden(a.map); } });
 
 /* ---------- SVG-Karte ---------- */
 function mapSvg(map,starts,opt={}){
@@ -617,8 +662,8 @@ function mapSvg(map,starts,opt={}){
   map.cells.forEach(h=>{
     if(h.t==="void")return;
     if(h.t==="frame"){ s+=`<polygon points="${pt(h.r,h.c)}" fill="none" stroke="${opt.print?"#bbb":"#223a55"}" stroke-dasharray="3 3" stroke-width="1"/>`; return; }
-    const hid=h.hidden&&!opt.revealAll;
-    const col=hid?(opt.print?"#ddd":"#3a4252"):TERRAIN[h.t].c;
+    const hid=h.t==="hidden"||h.hidden;
+    const col=hid?(opt.print?(h.kind==="land"?"#d9d2c2":"#ddd"):(h.kind==="land"?"#4a4336":"#3a4252")):TERRAIN[h.t].c;
     s+=`<polygon points="${pt(h.r,h.c)}" fill="${col}" stroke="${opt.print?"#333":"#0b1b2e"}" stroke-width="1.5"/>`;
     const o=ctr(h.r,h.c);
     if(hid){ s+=`<text x="${o.x}" y="${o.y+size*0.25}" text-anchor="middle" font-size="${size*0.8}" font-weight="800" fill="${opt.print?"#555":"#9aa7bd"}">?</text>`; if(opt.labels) s+=`<text x="${o.x}" y="${o.y+size*0.82}" text-anchor="middle" font-size="${size*0.24}" fill="${opt.print?"#555":"#7aa0c9"}">${h.label||""}</text>`; return; }
@@ -638,7 +683,7 @@ function mapSvg(map,starts,opt={}){
   if(starts){ starts.forEach((arr,p)=>arr.forEach((v,i)=>{ const x=v.x/10*size+4, y=v.y/10*size+4; s+=`<circle cx="${x}" cy="${y}" r="${size*0.3}" fill="${PCOL[p]}" stroke="#111" stroke-width="1.5"/><text x="${x}" y="${y+size*0.11}" text-anchor="middle" font-size="${size*0.3}" font-weight="800" fill="${p===3||p===2?"#111":"#fff"}">${i+1}</text>`; })); }
   return s+`</svg>`;
 }
-const legendHtml=(map)=>`<div class="legend">${["wood","sheep","grain","brick","ore","desert"].concat(map.cells.some(c=>c.t==="gold")?["gold"]:[]).map(k=>`<span><i style="background:${TERRAIN[k].c}"></i>${TERRAIN[k].n}${TERRAIN[k].res?" ("+TERRAIN[k].res+")":""}</span>`).join("")}<span><i style="background:#fff"></i>Hafen (Strich zeigt zur Küste)</span>${map.cells.some(c=>c.hidden)?'<span><i style="background:#3a4252"></i>verdeckt (Erkundung)</span>':""}${map.cells.some(c=>c.t==="frame")?'<span><i style="border:1px dashed #889;background:none"></i>Rahmen</span>':""}</div>`;
+const legendHtml=(map)=>`<div class="legend">${["wood","sheep","grain","brick","ore","desert"].concat(map.cells.some(c=>c.t==="gold")?["gold"]:[]).map(k=>`<span><i style="background:${TERRAIN[k].c}"></i>${TERRAIN[k].n}${TERRAIN[k].res?" ("+TERRAIN[k].res+")":""}</span>`).join("")}<span><i style="background:#fff"></i>Hafen (Strich zeigt zur Küste)</span>${map.cells.some(c=>c.t==="hidden"&&c.kind!=="land")?'<span><i style="background:#3a4252"></i>verdeckt – Land oder Meer</span>':""}${map.cells.some(c=>c.t==="hidden"&&c.kind==="land")?'<span><i style="background:#4a4336"></i>verdeckt – Landfeld</span>':""}${map.cells.some(c=>c.t==="frame")?'<span><i style="border:1px dashed #889;background:none"></i>Rahmen</span>':""}</div>`;
 
 /* ---------- Generator-Tab ---------- */
 function renderGen(){
@@ -694,14 +739,25 @@ function renderGen(){
   if(S.map) h+=renderMapBox();
   return h;
 }
+function hasHidden(m){ return !!(m&&m.pools&&m.hiddenMode&&m.hiddenMode!=="none"&&(m.cells.some(c=>c.t==="hidden")||m.pools.chips.length||m.pools.sea||Object.values(m.pools.land).some(x=>x>0))); }
+function poolsHtml(m,opt={}){
+  const p=m.pools; if(!p) return "";
+  const land=Object.keys(p.land).filter(k=>p.land[k]>0).map(k=>`${TERRAIN[k].n} ×${p.land[k]}`);
+  if(p.sea>0) land.push(`Meer ×${p.sea}`);
+  const chips=p.chips.slice().sort((a,b)=>a-b);
+  const hc={}; p.harbors.forEach(h=>hc[h]=(hc[h]||0)+1); const harb=Object.keys(hc).map(t=>`${t} ×${hc[t]}`);
+  const left=m.cells.filter(c=>c.t==="hidden").length;
+  if(opt.game&&!left) return `<div class="hint" style="margin-top:4px">Alle verdeckten Felder sind aufgedeckt.</div>`;
+  return `<div class="pools">${opt.game?`<div><b>Noch verdeckt</b> ${left} Feld${left===1?"":"er"}</div>`:""}<div><b>Übrige Teile</b> ${land.join(" · ")||"–"}</div><div><b>Übrige Chips</b> ${chips.join(", ")||"–"}</div>${m.hiddenMode!=="islands"?`<div><b>Übrige Häfen</b> ${harb.join(" · ")||"–"}</div>`:""}</div>`;
+}
 function targetVP(){ const C=S.cfg; let t=C.boxes.ck?13:10; if(S.map&&S.map.islands&&S.map.islands.length>1)t+=2; if(C.missionMode==="secret"||C.missionMode==="open")t+=2; if(C.missionMode==="must")t-=1; return C.targetVP||t; }
 function renderMapBox(){
   const m=S.map, C=S.cfg;
   let h=`<div class="box"><div class="row" style="justify-content:space-between;align-items:center"><div class="sectionTitle first" style="margin:0">Spielplan · ${m.inv.landUsed} Land · ${m.inv.seaUsed} Meer · ${m.inv.harbors} Häfen${m.islands.length>1?" · "+m.islands.length+" Inseln":""}</div>
-    <div class="row"><button class="mini ${S.showLabels?"on":""}" id="btnLabels">Koordinaten</button>${m.cells.some(c=>c.hidden)?`<button class="mini ${S.reveal?"on":""}" id="btnReveal">verdeckte zeigen</button>`:""}</div></div>
-    <div class="mapwrap">${mapSvg(m,S.starts,{labels:S.showLabels,revealAll:S.reveal})}</div>${legendHtml(m)}
+    <div class="row"><button class="mini ${S.showLabels?"on":""}" id="btnLabels">Koordinaten</button></div></div>
+    <div class="mapwrap">${mapSvg(m,S.starts,{labels:S.showLabels})}</div>${legendHtml(m)}
     ${m.warn.length?`<div class="warn" style="${m.warn.some(w=>/Startposition/.test(w))?"border:1px solid var(--red2);border-radius:10px;padding:8px 10px;color:var(--red2)":""}">⚠️ ${m.warn.map(esc).join("<br>")}</div>`:""}
-    ${m.hiddenStack.length?`<div class="hint">Chips für verdeckte Felder (verdeckt stapeln, beim Aufdecken oben nehmen): <b>${m.hiddenStack.join(", ")}</b></div>`:""}`;
+    ${hasHidden(m)?`<div class="sectionTitle">Verdeckte Felder – Vorrat bereitlegen</div>${poolsHtml(m)}<div class="hint">Die „?“-Felder bleiben leer bzw. mit der Rückseite nach oben. Die übrigen Teile werden gemischt und als verdeckter Stapel bereitgelegt, die Chips ebenfalls gemischt und verdeckt gestapelt${m.hiddenMode!=="islands"?", die Häfen als Vorrat daneben":""}. Wer erkundet, zieht – und trägt in der Partie ein, was gezogen wurde.</div>`:""}`;
   if(S.starts){
     h+=`<div class="sectionTitle">Startpositionen ${S.cfg.startMode==="random"?"(zufällig)":"(ausgeglichen nach Ertrag)"}</div><div class="startlist">`;
     S.starts.forEach((arr,p)=>{ const nm=S.cfg.names[p]||PNAMES_DEF[p]; h+=`<div class="st" style="--pc:${PCOL[p]}${arr.length<2?";border-color:var(--red2)":""}"><b>${esc(nm)} · ${arr.reduce((a,v)=>a+v.val,0).toFixed(1)} Pkt${arr.length<2?" · ⚠️ nur "+arr.length+" Platz":""}</b>${arr.map((v,i)=>`<span>${i+1}: ${v.hexes.map(x=>x.t==="sea"||x.t==="frame"?"Küste":(TERRAIN[x.t].n+(x.n?" "+x.n:""))+(S.showLabels&&x.label?" ["+x.label+"]":"")).join(" / ")}${v.harbor?" · Hafen "+v.harbor:""}</span>`).join("")}</div>`; });
@@ -725,7 +781,7 @@ function doGenerate(){
   try{ S.map=generate(cfg); }catch(e){ alert("Fehler bei der Erzeugung: "+e.message); return; }
   computeStarts();
   if(C.hiddenMode==="starts"&&S.starts) applyHidden(S.map,"starts",S.starts);
-  S.reveal=false; save(); render();
+  save(); render();
 }
 function bindGen(){
   const C=S.cfg; const rr=()=>{save();render();};
@@ -736,41 +792,118 @@ function bindGen(){
   document.querySelectorAll("[data-c]").forEach(el=>el.onchange=()=>{ const k=el.dataset.c; C[k]=el.value===""?null:(k==="hiddenMode"?el.value:parseInt(el.value,10)); if(k==="minIsl"&&C.maxIsl<C.minIsl)C.maxIsl=C.minIsl; if(k==="maxIsl"&&C.minIsl>C.maxIsl)C.minIsl=C.maxIsl; if(k==="hiddenMode"&&el.value==="starts"&&C.startMode==="dice")C.startMode="given"; rr(); });
   document.querySelectorAll("[data-t]").forEach(c=>c.onclick=()=>{C[c.dataset.t]=!C[c.dataset.t];rr();});
   document.querySelectorAll("[data-t2]").forEach(c=>c.onclick=()=>{C[c.dataset.t2]=!C[c.dataset.t2];rr();});
-  document.querySelectorAll("[data-sm]").forEach(b=>b.onclick=()=>{ if(b.disabled)return; C.startMode=b.dataset.sm; if(S.map){ computeStarts(); if(C.hiddenMode==="starts"&&S.starts) applyHidden(S.map,"starts",S.starts); } rr();});
+  document.querySelectorAll("[data-sm]").forEach(b=>b.onclick=()=>{ if(b.disabled)return; C.startMode=b.dataset.sm; if(S.map){ if(C.hiddenMode==="starts"||S.map.hiddenMode==="starts"){ save(); doGenerate(); return; } computeStarts(); } rr();});
   document.querySelectorAll("[data-mm]").forEach(c=>c.onclick=()=>{C.missionMode=c.dataset.mm;rr();});
   const q=id=>document.getElementById(id);
   q("btnGen").onclick=doGenerate;
   if(q("btnRegen")) q("btnRegen").onclick=doGenerate;
   if(q("btnReset")) q("btnReset").onclick=()=>{ if(confirm("Erzeugte Karte verwerfen?")){ S.map=null; S.starts=null; save(); render(); } };
   if(q("btnLabels")) q("btnLabels").onclick=()=>{S.showLabels=!S.showLabels;rr();};
-  if(q("btnReveal")) q("btnReveal").onclick=()=>{S.reveal=!S.reveal;rr();};
   if(q("btnSave")) q("btnSave").onclick=()=>{ const name=prompt("Name für die Karte:",`${S.map.islands.length>1?"Inselwelt":"Insel"} ${C.players} Sp. · ${new Date().toLocaleDateString("de-DE")}`); if(!name)return; S.archive.unshift({name,date:new Date().toISOString(),map:S.map,starts:S.starts,cfg:JSON.parse(JSON.stringify(C))}); save(); alert("Gespeichert – siehe Tab „Karten“."); };
   if(q("btnPrintMap")) q("btnPrintMap").onclick=()=>printAll({map:true});
   if(q("btnStartGame")) q("btnStartGame").onclick=startGame;
 }
 
 /* ---------- Partie ---------- */
+const LIMITS={settle:5,city:4,road:15,ship:15};
+const TOOLN={settle:"Siedlung",city:"Stadt",road:"Straße",ship:"Schiff",remove:"Entfernen",robber:"Räuber",pirate:"Pirat"};
+const isLandT=t=>!!t&&t!=="sea"&&t!=="void"&&t!=="frame"&&t!=="hidden";
+let GEO=null, RV=null;
+function toast(msg){ let el=document.getElementById("toast"); if(!el){el=document.createElement("div");el.id="toast";document.body.appendChild(el);} el.textContent=msg; el.classList.add("show"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("show"),2600); }
+function geom(g){
+  const k=g.startedAt+":"+g.board.rows+"x"+g.board.cols; if(GEO&&GEO.k===k) return GEO;
+  const B=boardFromMap(g.board), Vm=B.vertices(), V=new Map(), E=new Map();
+  Vm.forEach(v=>V.set(v.id,{id:v.id,x:v.x,y:v.y,hk:v.hexes.map(h=>h.r+","+h.c),nb:[],edges:[]}));
+  Vm.forEach(v=>B.vertexNeighbors(v).forEach(n=>{ const id=v.id<n.id?v.id+"|"+n.id:n.id+"|"+v.id; if(E.has(id))return; const a=V.get(v.id),b=V.get(n.id); E.set(id,{id,a:a.id,b:b.id,hk:a.hk.filter(x=>b.hk.includes(x))}); a.nb.push(b.id); b.nb.push(a.id); a.edges.push(id); b.edges.push(id); }));
+  GEO={k,V,E}; return GEO;
+}
+function cellIdx(g){ const m=new Map(); g.board.cells.forEach(c=>m.set(c.r+","+c.c,c)); return m; }
+function pieces(g,pi){ const o={settle:0,city:0,road:0,ship:0}; Object.values(g.buildings).forEach(b=>{if(b.p===pi)o[b.type]++;}); Object.values(g.edges).forEach(e=>{if(e.p===pi)o[e.type]++;}); return o; }
+function canPlace(g,tool,id,pi){
+  const {V,E}=geom(g), C=cellIdx(g), pc=pieces(g,pi);
+  const blk=hk=>{ const rk=g.robber?g.robber.r+","+g.robber.c:null, pk=g.pirate?g.pirate.r+","+g.pirate.c:null; if(g.strictBlock!==false){ if(rk&&hk.includes(rk))return "Der Räuber steht auf diesem Feld – an seine Ecken und Kanten darf nicht gebaut werden."; if(pk&&hk.includes(pk))return "Der Pirat liegt auf diesem Feld – an seine Ecken und Kanten darf nicht gebaut werden."; } else if(pk&&tool==="ship"&&hk.includes(pk)) return "Der Pirat blockiert diese Kante – kein Schiff möglich."; return null; };
+  if((tool==="settle"||tool==="city")&&V.get(id)){ const e=blk(V.get(id).hk); if(e)return e; }
+  if((tool==="road"||tool==="ship")&&E.get(id)){ const e=blk(E.get(id).hk); if(e)return e; }
+  const ownEdgeAt=(vid,type)=>V.get(vid).edges.some(eid=>{const e=g.edges[eid];return e&&e.p===pi&&(!type||e.type===type);});
+  if(tool==="settle"){ const v=V.get(id); if(!v)return "Ungültige Kreuzung."; if(g.buildings[id])return "Hier steht schon ein Gebäude.";
+    if(!v.hk.some(k=>{const c=C.get(k);return c&&(isLandT(c.t)||c.t==="hidden");}))return "Siedlungen nur an Land.";
+    if(v.nb.some(n=>g.buildings[n]))return "Abstandsregel: Die Nachbarkreuzung ist schon bebaut.";
+    if(pc.settle>=LIMITS.settle)return "Keine Siedlung mehr übrig (max. 5).";
+    if(pc.settle+pc.city>=2&&!ownEdgeAt(id))return "Siedlung muss an eigener Straße oder eigenem Schiff liegen."; return null; }
+  if(tool==="city"){ const b=g.buildings[id]; if(!b||b.p!==pi||b.type!=="settle")return "Eine Stadt entsteht nur aus einer eigenen Siedlung."; if(pc.city>=LIMITS.city)return "Keine Stadt mehr übrig (max. 4)."; return null; }
+  if(tool==="road"||tool==="ship"){ const e=E.get(id); if(!e)return "Ungültige Kante."; if(g.edges[id])return "Diese Kante ist schon belegt.";
+    const ts=e.hk.map(k=>C.get(k)).filter(Boolean).map(c=>c.t);
+    if(tool==="road"&&!ts.some(t=>isLandT(t)||t==="hidden"))return "Straßen nur an Land.";
+    if(tool==="ship"&&!ts.some(t=>t==="sea"||t==="hidden"))return "Schiffe nur am Meer.";
+    if(pc[tool]>=LIMITS[tool])return `Keine ${tool==="road"?"Straße":"Schiffe"} mehr übrig (max. 15).`;
+    const conn=[e.a,e.b].some(vid=>{const b=g.buildings[vid]; if(b)return b.p===pi; return ownEdgeAt(vid,tool);});
+    if(!conn)return `${TOOLN[tool]} muss an ein eigenes Gebäude oder eine eigene ${tool==="road"?"Straße":"Schiffslinie"} anschließen.`; return null; }
+  return null;
+}
+function snapshot(g){ g.hist=g.hist||[]; g.hist.push(JSON.stringify({cells:g.board.cells,pools:g.board.pools,buildings:g.buildings,edges:g.edges,robber:g.robber||null,pirate:g.pirate||null})); if(g.hist.length>40)g.hist.shift(); g.log=(g.log||0)+1; }
+function undo(g){ if(!g.hist||!g.hist.length)return; const s=JSON.parse(g.hist.pop()); g.board.cells=s.cells; g.board.pools=s.pools; g.buildings=s.buildings; g.edges=s.edges; g.robber=s.robber||null; g.pirate=s.pirate||null; g.pending=[]; RV=null; }
+function queueReveal(g,hk){ const C=cellIdx(g); g.pending=g.pending||[]; hk.forEach(k=>{ const c=C.get(k); if(c&&c.t==="hidden"&&!g.pending.includes(k)) g.pending.push(k); }); }
 function startGame(){
-  const C=S.cfg; if(S.game&&S.game.log&&!confirm("Laufende Partie ersetzen?"))return;
+  const C=S.cfg; if(S.game&&!confirm("Laufende Partie ersetzen?"))return;
   const names=C.names.slice(0,C.players).map((n,i)=>n.trim()||PNAMES_DEF[i]);
   const ck=C.boxes.ck;
-  const players=names.map((n,i)=>({name:n,col:PCOL[i],settle:2,city:0,devVP:0,chips:0,metro:0,defender:0,longest:false,army:false,missions:[],missionDone:[]}));
+  const players=names.map((n,i)=>({name:n,col:PCOL[i],devVP:0,chips:0,metro:0,defender:0,longest:false,army:false,missions:[],missionDone:[]}));
   let dealt=null, open=null;
   if(C.missionMode==="secret"||C.missionMode==="must"){ dealt=dealMissions(S.map,C.players,S.starts,{boxes:C.boxes,tierB:C.missionMode==="must"?false:C.tierB,ck}); players.forEach((p,i)=>{p.missions=dealt[i];p.keep=null;p.missionDone=[];}); }
   if(C.missionMode==="open"){ const pool=shuffle(missionPool(S.map,C.boxes,C.tierB,ck)); open=pool.slice(0,3).map(m=>({id:m.id,name:m.name,text:m.text,vp:m.vp,end:!!m.end,by:null})); }
-  S.game={players,open,mode:C.missionMode,ck,target:targetVP(),startedAt:new Date().toISOString(),log:0};
-  S.tab="game"; save(); render();
+  const board=JSON.parse(JSON.stringify(S.map)); const buildings={};
+  if(S.starts) S.starts.forEach((arr,p)=>arr.forEach((v,i)=>{ buildings[v.id]={p,type:(i===1&&ck)?"city":"settle"}; }));
+  const des=board.cells.filter(c=>c.t==="desert").sort((a,b)=>(a.isl||0)-(b.isl||0))[0];
+  S.game={players,open,mode:C.missionMode,ck,sf:!!C.boxes.sf,target:targetVP(),startedAt:new Date().toISOString(),log:0,board,buildings,edges:{},cur:0,tool:S.starts?"road":"settle",zoom:1,hist:[],pending:[],robber:des?{r:des.r,c:des.c}:null,pirate:null,strictBlock:true};
+  GEO=null; RV=null; S.tab="game"; save(); render();
 }
-function vpOf(p,g){ let v=p.settle+2*p.city+p.devVP+p.chips+(p.longest?2:0)+(p.army&&!g.ck?2:0)+(g.ck?2*p.metro+p.defender:0); if(g.mode==="secret"||g.mode==="must"){ if(p.keep!=null&&p.missionDone[p.keep]) v+=p.missions[p.keep].vp; } if(g.open) g.open.forEach(m=>{ if(m.by===g.players.indexOf(p)) v+=m.vp; }); return v; }
+function vpOf(pi,g){ const p=g.players[pi], pc=pieces(g,pi); let v=pc.settle+2*pc.city+p.devVP+p.chips+(p.longest?2:0)+(p.army&&!g.ck?2:0)+(g.ck?2*p.metro+p.defender:0); if(g.mode==="secret"||g.mode==="must"){ if(p.keep!=null&&p.missionDone[p.keep]) v+=p.missions[p.keep].vp; } if(g.open) g.open.forEach(m=>{ if(m.by===pi) v+=m.vp; }); return v; }
+function gameSvg(g){
+  const size=30, base=mapSvg(g.board,null,{size,labels:S.showLabels});
+  const {V,E}=geom(g), C=cellIdx(g); const P=v=>({x:v.x/10*size+4,y:v.y/10*size+4}); let o="";
+  const hexPts=c=>hexCorners(c.r,c.c,size).map(p=>`${(p.x+4).toFixed(1)},${(p.y+4).toFixed(1)}`).join(" ");
+  const ctr=c=>{const q=hexCenter(c.r,c.c,size);return {x:q.x+4,y:q.y+4};};
+  const posTool=g.tool==="robber"||g.tool==="pirate";
+  if(!posTool) g.board.cells.filter(c=>c.t==="hidden").forEach(c=>{ o+=`<polygon class="hit" points="${hexPts(c)}" fill="transparent" pointer-events="all" data-hx="${c.r},${c.c}"/>`; });
+  // Räuber & Pirat
+  const fig=(pos,isPirate)=>{ if(!pos)return ""; const c=g.board.cells.find(x=>x.r===pos.r&&x.c===pos.c); if(!c)return ""; const q=ctr(c); const x=q.x-size*0.52, y=q.y+size*0.32; const k=size/30;
+    if(isPirate) return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${k.toFixed(2)})"><path d="M-9,4 L9,4 L6,9 L-6,9 Z" fill="#111" stroke="#fff" stroke-width="1.2"/><path d="M0,4 L0,-10 L8,-4 L0,-3 Z" fill="#111" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/><text x="3.6" y="-4.2" font-size="5" font-weight="800" fill="#fff" text-anchor="middle">☠</text></g>`;
+    return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${k.toFixed(2)})"><path d="M-7,9 L7,9 L7,6 L3,4 L4,-1 L2,-4 A4,4 0 1 0 -2,-4 L-4,-1 L-3,4 L-7,6 Z" fill="#2b2b2b" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></g>`; };
+  o+=fig(g.robber,false)+fig(g.pirate,true);
+  if(posTool){ g.board.cells.filter(c=>g.tool==="robber"?isLandT(c.t):c.t==="sea").forEach(c=>{ o+=`<polygon class="hit" points="${hexPts(c)}" fill="transparent" pointer-events="all" data-pos="${c.r},${c.c}"/>`; }); }
+  E.forEach(e=>{ const pe=g.edges[e.id]; if(!pe)return; const a=P(V.get(e.a)),b=P(V.get(e.b)); const L=(w,col,extra="")=>`<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" ${extra}/>`;
+    if(pe.type==="road") o+=L(size*0.3,"#111")+L(size*0.19,PCOL[pe.p]);
+    else { const mx=(a.x+b.x)/2,my=(a.y+b.y)/2; o+=L(size*0.3,"#111")+L(size*0.19,PCOL[pe.p],`stroke-dasharray="${size*0.16} ${size*0.1}"`)+`<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="${size*0.17}" fill="#fff" stroke="#111" stroke-width="1"/><text x="${mx.toFixed(1)}" y="${(my+size*0.1).toFixed(1)}" text-anchor="middle" font-size="${size*0.28}">⛵</text>`; } });
+  if(!posTool) E.forEach(e=>{ if(!e.hk.some(k=>{const c=C.get(k);return c&&c.t!=="void"&&c.t!=="frame";}))return; const a=P(V.get(e.a)),b=P(V.get(e.b)); o+=`<line class="hit" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="transparent" stroke-width="${size*0.36}" stroke-linecap="round" pointer-events="stroke" data-e="${e.id}"/>`; });
+  V.forEach(v=>{ const b=g.buildings[v.id]; if(!b)return; const p=P(v); const d=b.type==="settle"?"M-6,6 L-6,-1 L0,-7 L6,-1 L6,6 Z":"M-9,7 L-9,-2 L-4,-2 L-4,-8 L0,-12 L4,-8 L4,-2 L9,-2 L9,7 Z"; o+=`<path d="${d}" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) scale(${(size/30*1.05).toFixed(2)})" fill="${PCOL[b.p]}" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/>`; });
+  if(!posTool) V.forEach(v=>{ if(!v.hk.some(k=>{const c=C.get(k);return c&&(isLandT(c.t)||c.t==="hidden");}))return; const p=P(v); o+=`<circle class="hit" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${size*0.34}" fill="transparent" pointer-events="all" data-v="${v.id}"/>`; });
+  return base.replace("</svg>",o+"</svg>");
+}
 function renderGame(){
   const g=S.game; if(!g) return `<div class="box"><div class="hint">Noch keine Partie. Erzeuge im Generator einen Spielplan und starte die Partie von dort.</div></div>`;
   const C=S.cfg;
   let h=`<div class="box"><div class="target"><span>Siegpunktziel${g.mode==="must"?" (+ erfüllte Pflichtmission)":""}</span><span><button class="mini" data-tg="-1">−</button> <b>${g.target}</b> <button class="mini" data-tg="1">+</button></span></div>`;
-  if(g.open){ h+=`<div class="sectionTitle">Offene Erfolge – wer zuerst erfüllt, bekommt die SP</div>`; g.open.forEach((m,i)=>{ h+=`<div class="mcard ${m.by!=null?"done":""}"><span class="vp">${m.vp} SP</span><b>${esc(m.name)}</b><p>${esc(m.text)}</p><div class="row" style="margin-top:6px">${m.by!=null?`<span class="hint" style="margin:0">Erfüllt von <b style="color:${g.players[m.by].col}">${esc(g.players[m.by].name)}</b></span><button class="mini" data-oclr="${i}">zurücknehmen</button>`:g.players.map((p,pi)=>`<button class="mini" data-oby="${i}:${pi}" style="border-color:${p.col}">${esc(p.name)}</button>`).join("")}</div></div>`; }); }
+  // Spielbrett
+  const tools=[["settle","🏠 Siedlung"],["city","🏰 Stadt"],["road","🛣️ Straße"]].concat(g.sf?[["ship","⛵ Schiff"]]:[]).concat([["remove","✖ Weg"],["robber","🦹 Räuber"]]).concat(g.sf?[["pirate","🏴‍☠️ Pirat"]]:[]);
+  const lbl=pos=>{ if(!pos)return "nicht im Spiel"; const c=g.board.cells.find(x=>x.r===pos.r&&x.c===pos.c); return c?(c.label||"")+(isLandT(c.t)?" "+TERRAIN[c.t].n+(c.n?" "+c.n:""):" Meer"):"?"; };
+  h+=`<div class="sectionTitle">Spielbrett – Spieler wählen, Bauteil wählen, Kreuzung oder Kante antippen</div>
+    <div class="chips radio">${g.players.map((p,pi)=>`<div class="chip pch ${g.cur===pi?"on":""}" data-cur="${pi}"><i style="background:${p.col}"></i>${esc(p.name)}</div>`).join("")}</div>
+    <div class="seg tools" style="margin-top:8px">${tools.map(([k,l])=>`<button data-tool="${k}" class="${g.tool===k?"on":""}">${l}</button>`).join("")}</div>
+    ${g.tool==="robber"||g.tool==="pirate"?`<div class="hint">${g.tool==="robber"?"Landfeld antippen, auf das der Räuber zieht.":"Meerfeld antippen, auf das der Pirat zieht."} ${g.tool==="pirate"&&g.pirate?`<button class="mini" id="btnPirateOff">Pirat vom Plan nehmen</button>`:""}</div>`:""}
+    <div class="row" style="margin-top:8px;align-items:center;font-size:12.5px;color:var(--mut)"><span>🦹 Räuber: <b style="color:var(--ink)">${esc(lbl(g.robber))}</b></span>${g.sf?`<span>🏴‍☠️ Pirat: <b style="color:var(--ink)">${esc(lbl(g.pirate))}</b></span>`:""}</div>
+    <div class="chips" style="margin-top:8px"><div class="chip ${g.strictBlock!==false?"on":""}" id="btnStrict">Räuber${g.sf?" & Pirat":""} sperren alle Ecken &amp; Kanten ihres Felds</div></div>
+    ${g.strictBlock===false?`<div class="hint" style="margin-top:4px">Offizielle Regel: Nur der Pirat sperrt – und nur Schiffe an seinen Kanten.</div>`:""}
+    <div class="row" style="margin-top:8px;align-items:center"><button class="mini" id="btnUndo" ${g.hist&&g.hist.length?"":"disabled style='opacity:.4'"}>↶ Rückgängig</button><button class="mini" id="btnZoom">🔍 ${g.zoom===1?"1×":g.zoom===1.5?"1,5×":"2×"}</button><button class="mini ${S.showLabels?"on":""}" id="btnGLabels">Koordinaten</button><span class="hint" style="margin:0;flex:1;text-align:right">${(()=>{const pc=pieces(g,g.cur);return `übrig: 🏠 ${LIMITS.settle-pc.settle} · 🏰 ${LIMITS.city-pc.city} · 🛣️ ${LIMITS.road-pc.road}${g.sf?" · ⛵ "+(LIMITS.ship-pc.ship):""}`;})()}</span></div>
+    <div class="mapwrap gb" style="--z:${g.zoom}">${gameSvg(g)}</div>`;
+  if(hasHidden(g.board)) h+=`<div class="sectionTitle">Erkundung – Vorrat</div>${poolsHtml(g.board,{game:true})}<div class="hint">Wer mit Straße, Schiff oder Siedlung an ein „?“-Feld baut, bekommt automatisch die Aufdecken-Abfrage. Ein „?“-Feld lässt sich auch direkt antippen.</div>`;
+  h+=`</div>`;
+  if(g.open){ h+=`<div class="box"><div class="sectionTitle first">Offene Erfolge – wer zuerst erfüllt, bekommt die SP</div>`; g.open.forEach((m,i)=>{ h+=`<div class="mcard ${m.by!=null?"done":""}"><span class="vp">${m.vp} SP</span><b>${esc(m.name)}</b><p>${esc(m.text)}</p><div class="row" style="margin-top:6px">${m.by!=null?`<span class="hint" style="margin:0">Erfüllt von <b style="color:${g.players[m.by].col}">${esc(g.players[m.by].name)}</b></span><button class="mini" data-oclr="${i}">zurücknehmen</button>`:g.players.map((p,pi)=>`<button class="mini" data-oby="${i}:${pi}" style="border-color:${p.col}">${esc(p.name)}</button>`).join("")}</div></div>`; }); h+=`</div>`; }
+  h+=`<div class="box">`;
   g.players.forEach((p,pi)=>{
-    const vp=vpOf(p,g); const win=vp>=g.target&&(g.mode!=="must"||(p.keep!=null&&p.missionDone[p.keep]));
+    const vp=vpOf(pi,g), pc=pieces(g,pi); const win=vp>=g.target&&(g.mode!=="must"||(p.keep!=null&&p.missionDone[p.keep]));
     h+=`<div class="pl ${win?"win":""}" style="--pc:${p.col}"><div class="head"><b>${esc(p.name)}${win?" 🏆":""}</b><span class="tot">${vp}</span></div><div class="cnt">
-      ${[["settle","Siedlungen",1,5],["city","Städte",2,4],["devVP","SP-Karten",1,9],["chips","Catan-Chips (SP)",1,20]].filter(x=>x[0]!=="chips"||C.boxes.sf).map(([k,l])=>`<div class="c"><span>${l}</span><button data-dec="${pi}:${k}">−</button><b>${p[k]}</b><button data-inc="${pi}:${k}">+</button></div>`).join("")}
+      <div class="c"><span>Siedlungen (1)</span><b>${pc.settle}</b></div><div class="c"><span>Städte (2)</span><b>${pc.city}</b></div>
+      ${[["devVP","SP-Karten"],["chips","Catan-Chips (SP)"]].filter(x=>x[0]!=="chips"||C.boxes.sf).map(([k,l])=>`<div class="c"><span>${l}</span><button data-dec="${pi}:${k}">−</button><b>${p[k]}</b><button data-inc="${pi}:${k}">+</button></div>`).join("")}
       ${g.ck?`<div class="c"><span>Metropolen (2 SP)</span><button data-dec="${pi}:metro">−</button><b>${p.metro}</b><button data-inc="${pi}:metro">+</button></div><div class="c"><span>Verteidiger (1 SP)</span><button data-dec="${pi}:defender">−</button><b>${p.defender}</b><button data-inc="${pi}:defender">+</button></div>`:""}
       <div class="tog ${p.longest?"on":""}" data-lg="${pi}">Längste Handelsstraße (2)</div>
       ${!g.ck?`<div class="tog ${p.army?"on":""}" data-ar="${pi}">Größte Rittermacht (2)</div>`:""}
@@ -782,11 +915,37 @@ function renderGame(){
     h+=`</div>`;
   });
   h+=`<div class="row" style="margin-top:12px"><button class="mini" id="btnPrintGame" style="flex:1">🖨️ Missionskarten & Regeln drucken</button><button class="mini" id="btnEndGame" style="flex:1;color:var(--red2)">🏁 Partie beenden</button></div></div>`;
+  if(g.pending&&g.pending.length) h+=renderReveal(g);
+  return h;
+}
+function renderReveal(g){
+  const C=cellIdx(g); let cell=null;
+  while(g.pending.length){ cell=C.get(g.pending[0]); if(cell&&cell.t==="hidden")break; g.pending.shift(); cell=null; }
+  if(!cell) return "";
+  const key=g.pending[0]; if(!RV||RV.key!==key) RV={key,t:null,n:null,harbor:null,to:null};
+  const p=g.board.pools; const landOpts=Object.keys(p.land).filter(k=>p.land[k]>0); const seaOk=cell.kind!=="land"&&p.sea>0;
+  const adjLand=neighbors(cell.r,cell.c).map(([r,c])=>C.get(r+","+c)).filter(c=>c&&isLandT(c.t));
+  const chipCounts={}; p.chips.forEach(n=>chipCounts[n]=(chipCounts[n]||0)+1); const chipKeys=Object.keys(chipCounts).map(Number).sort((a,b)=>a-b);
+  const harbCounts={}; p.harbors.forEach(x=>harbCounts[x]=(harbCounts[x]||0)+1);
+  const who=g.players[g.cur];
+  let h=`<div class="ovl"><div class="card"><div class="sectionTitle first">Feld ${esc(cell.label||"")} aufdecken</div><div class="hint" style="margin-top:0"><b style="color:${who.col}">${esc(who.name)}</b> zieht ein Plättchen${cell.kind==="land"?" vom Landstapel":" vom Stapel"}, legt es auf das Feld und trägt hier ein, was gezogen wurde.</div>
+    <div class="sectionTitle">Gezogenes Feld</div><div class="chips radio">${landOpts.map(k=>`<div class="chip ${RV.t===k?"on":""}" data-rvt="${k}"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${TERRAIN[k].c}"></i>${TERRAIN[k].n} <span style="color:var(--mut2)">×${p.land[k]}</span></div>`).join("")}${seaOk?`<div class="chip ${RV.t==="sea"?"on":""}" data-rvt="sea"><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${TERRAIN.sea.c}"></i>Meer <span style="color:var(--mut2)">×${p.sea}</span></div>`:""}</div>`;
+  if(!landOpts.length&&!seaOk) h+=`<div class="warn">Der Vorrat ist leer – es gibt nichts mehr zu ziehen.</div>`;
+  if(RV.t&&isLandT(RV.t)&&RV.t!=="desert"){ h+=`<div class="sectionTitle">Gezogener Zahlenchip</div>${chipKeys.length?`<div class="chips radio">${chipKeys.map(n=>`<div class="chip ${RV.n===n?"on":""}" data-rvn="${n}" style="${n===6||n===8?"color:var(--red2)":""}">${n}${chipCounts[n]>1?` <span style="color:var(--mut2)">×${chipCounts[n]}</span>`:""}</div>`).join("")}</div>`:`<div class="hint" style="margin-top:0">Keine Chips mehr im Stapel – das Feld bleibt ohne Zahl.</div>`}`; }
+  if(RV.t==="desert") h+=`<div class="hint">Wüste: kein Zahlenchip, kein Rohstoff für den Entdecker.</div>`;
+  if(RV.t==="sea"){
+    if(adjLand.length&&p.harbors.length){
+      h+=`<div class="sectionTitle">Hafen? (Meerfeld grenzt an Land)</div><div class="chips radio"><div class="chip ${!RV.harbor?"on":""}" data-rvh="">kein Hafen</div>${Object.keys(harbCounts).map(t=>`<div class="chip ${RV.harbor===t?"on":""}" data-rvh="${esc(t)}">${esc(t)}${harbCounts[t]>1?` <span style="color:var(--mut2)">×${harbCounts[t]}</span>`:""}</div>`).join("")}</div>`;
+      if(RV.harbor) h+=`<div class="sectionTitle">Hafen zeigt auf</div><div class="chips radio">${adjLand.map(c=>`<div class="chip ${RV.to&&RV.to.r===c.r&&RV.to.c===c.c?"on":""}" data-rvto="${c.r},${c.c}">${esc(c.label||"")} ${TERRAIN[c.t].n}${c.n?" "+c.n:""}</div>`).join("")}</div><div class="hint">Hafenplättchen ziehen und mit der Spitze zum gewählten Landfeld legen.</div>`;
+    } else h+=`<div class="hint">Kein Hafen: ${!adjLand.length?"Das Feld grenzt an kein aufgedecktes Landfeld.":"Es sind keine Hafenplättchen mehr übrig."}</div>`;
+  }
+  const ok=!!RV.t&&(RV.t!=="sea"||!RV.harbor||!!RV.to)&&!(isLandT(RV.t)&&RV.t!=="desert"&&chipKeys.length&&!RV.n);
+  h+=`<div class="row" style="margin-top:12px"><button class="act sec" id="rvLater" style="flex:1">später</button><button class="act" id="rvOk" style="flex:2" ${ok?"":"disabled"}>✔ Aufdecken</button></div></div></div>`;
   return h;
 }
 function bindGame(){
   const g=S.game; if(!g)return; const rr=()=>{save();render();};
-  const caps={settle:5,city:4,devVP:9,chips:30,metro:3,defender:9};
+  const caps={devVP:9,chips:30,metro:3,defender:9};
   document.querySelectorAll("[data-inc]").forEach(b=>b.onclick=()=>{const [pi,k]=b.dataset.inc.split(":"); const p=g.players[pi]; if(p[k]<caps[k])p[k]++; rr();});
   document.querySelectorAll("[data-dec]").forEach(b=>b.onclick=()=>{const [pi,k]=b.dataset.dec.split(":"); const p=g.players[pi]; if(p[k]>0)p[k]--; rr();});
   document.querySelectorAll("[data-lg]").forEach(b=>b.onclick=()=>{const pi=+b.dataset.lg; const was=g.players[pi].longest; g.players.forEach(p=>p.longest=false); g.players[pi].longest=!was; rr();});
@@ -798,9 +957,40 @@ function bindGame(){
   document.querySelectorAll("[data-undone]").forEach(b=>b.onclick=()=>{const p=g.players[+b.dataset.undone]; p.missionDone[p.keep]=false; p.show=false; rr();});
   document.querySelectorAll("[data-oby]").forEach(b=>b.onclick=()=>{const [i,pi]=b.dataset.oby.split(":").map(Number); g.open[i].by=pi; rr();});
   document.querySelectorAll("[data-oclr]").forEach(b=>b.onclick=()=>{g.open[+b.dataset.oclr].by=null;rr();});
+  // Brett
+  document.querySelectorAll("[data-cur]").forEach(c=>c.onclick=()=>{g.cur=+c.dataset.cur;rr();});
+  document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{g.tool=b.dataset.tool;rr();});
+  const {V,E}=geom(g);
+  document.querySelectorAll("[data-v]").forEach(el=>el.onclick=()=>{ const id=el.dataset.v, pi=g.cur, t=g.tool;
+    if(t==="remove"){ const b=g.buildings[id]; if(!b){toast("Hier steht nichts.");return;} snapshot(g); if(b.type==="city")b.type="settle"; else delete g.buildings[id]; rr(); return; }
+    if(t==="road"||t==="ship"){ toast(`Für ${t==="road"?"Straßen":"Schiffe"} eine Kante zwischen zwei Kreuzungen antippen.`); return; }
+    const err=canPlace(g,t,id,pi); if(err){toast(err);return;}
+    snapshot(g); if(t==="settle"){ g.buildings[id]={p:pi,type:"settle"}; queueReveal(g,V.get(id).hk); } else g.buildings[id].type="city"; rr(); });
+  document.querySelectorAll("[data-e]").forEach(el=>el.onclick=()=>{ const id=el.dataset.e, pi=g.cur, t=g.tool;
+    if(t==="remove"){ if(!g.edges[id]){toast("Hier liegt nichts.");return;} snapshot(g); delete g.edges[id]; rr(); return; }
+    if(t==="settle"||t==="city"){ toast(`Für ${TOOLN[t]} eine Kreuzung (Ecke) antippen.`); return; }
+    const err=canPlace(g,t,id,pi); if(err){toast(err);return;}
+    snapshot(g); g.edges[id]={p:pi,type:t}; queueReveal(g,E.get(id).hk); rr(); });
+  document.querySelectorAll("[data-hx]").forEach(el=>el.onclick=()=>{ queueReveal(g,[el.dataset.hx]); rr(); });
+  document.querySelectorAll("[data-pos]").forEach(el=>el.onclick=()=>{ const [r,c]=el.dataset.pos.split(",").map(Number); const cur=g.tool==="robber"?g.robber:g.pirate; if(cur&&cur.r===r&&cur.c===c){toast(`${TOOLN[g.tool]} steht schon hier.`);return;} snapshot(g); if(g.tool==="robber")g.robber={r,c}; else g.pirate={r,c}; rr(); });
   const q=id=>document.getElementById(id);
-  if(q("btnPrintGame")) q("btnPrintGame").onclick=()=>printAll({missions:true,rules:true});
-  if(q("btnEndGame")) q("btnEndGame").onclick=()=>{ if(confirm("Partie beenden? Der Siegpunktstand wird gelöscht.")){S.game=null;rr();} };
+  if(q("btnPirateOff")) q("btnPirateOff").onclick=()=>{snapshot(g);g.pirate=null;rr();};
+  if(q("btnStrict")) q("btnStrict").onclick=()=>{g.strictBlock=g.strictBlock===false;rr();};
+  if(q("btnUndo")) q("btnUndo").onclick=()=>{undo(g);rr();};
+  if(q("btnZoom")) q("btnZoom").onclick=()=>{g.zoom=g.zoom===1?1.5:g.zoom===1.5?2:1;rr();};
+  if(q("btnGLabels")) q("btnGLabels").onclick=()=>{S.showLabels=!S.showLabels;rr();};
+  // Aufdecken
+  document.querySelectorAll("[data-rvt]").forEach(c=>c.onclick=()=>{RV.t=c.dataset.rvt;RV.n=null;RV.harbor=null;RV.to=null;render();});
+  document.querySelectorAll("[data-rvn]").forEach(c=>c.onclick=()=>{RV.n=+c.dataset.rvn;render();});
+  document.querySelectorAll("[data-rvh]").forEach(c=>c.onclick=()=>{RV.harbor=c.dataset.rvh||null; const C=cellIdx(g); const cell=C.get(RV.key); const adj=neighbors(cell.r,cell.c).map(([r,cc])=>C.get(r+","+cc)).filter(x=>x&&isLandT(x.t)); RV.to=RV.harbor&&adj.length===1?{r:adj[0].r,c:adj[0].c}:null; render();});
+  document.querySelectorAll("[data-rvto]").forEach(c=>c.onclick=()=>{const [r,cc]=c.dataset.rvto.split(",").map(Number);RV.to={r,c:cc};render();});
+  if(q("rvLater")) q("rvLater").onclick=()=>{g.pending.shift();RV=null;rr();};
+  if(q("rvOk")) q("rvOk").onclick=()=>{ const C=cellIdx(g); const cell=C.get(RV.key); snapshot(g);
+    const okk=revealCell(g.board,cell,{t:RV.t,n:RV.n,harbor:RV.harbor||null,to:RV.to||null});
+    if(!okk){ g.hist.pop(); toast("Aufdecken nicht möglich – Vorrat prüfen."); return; }
+    const who=g.players[g.cur]; const T=TERRAIN[RV.t];
+    if(RV.t==="gold") toast(`${who.name} erhält 1 Rohstoff nach Wahl (Gold).`); else if(T&&T.res) toast(`${who.name} erhält 1× ${T.res}.`);
+    g.pending.shift(); RV=null; rr(); };
 }
 
 /* ---------- Archiv ---------- */
@@ -846,7 +1036,8 @@ function rulesHtml(){
   <h4>Begriffe</h4><p><b>Gebäude</b> = Siedlung oder Stadt. <b>Grenzt ans Meer</b> = die Kreuzung berührt ein Meerfeld oder den Rahmen. <b>Insel</b> = zusammenhängende Landfläche. <b>Alleinherrscher</b>: Wegen der Abstandsregel gibt es an jedem Feld höchstens drei bebaubare Ecken – alle drei gehören dir. <b>Hafenpunkte</b>: Siedlung am Hafen 1, Stadt am Hafen 2.</p>
   <h4>Startpositionen (optional)</h4><p>Die App schlägt ausgeglichene Startplätze vor (Summe der Würfelwahrscheinlichkeiten und Rohstoffvielfalt). Spieler 1 setzt Siedlung 1 zuerst, danach reihum; die zweite Siedlung in umgekehrter Reihenfolge. Straßen bzw. Schiffe werden frei angelegt. Bei Städte &amp; Ritter ist die zweite Siedlung wie gewohnt eine Stadt.</p>
   <h4>Siegpunktziel</h4><p>Grundspiel 10 · Städte &amp; Ritter 13 · Inselkarten +2 · Missionen (geheim/offen) +2 · Pflichtmission −1. Das Ziel ist im Tracker jederzeit anpassbar.</p>
-  <h4>Verdeckte Felder</h4><p>Verdeckte Landfelder werden mit der Rückseite nach oben gelegt, ihre Zahlenchips gemischt als verdeckter Stapel bereitgelegt. Wer mit Straße oder Schiff erstmals eine Ecke eines verdeckten Felds erreicht, deckt es auf, legt den obersten Chip darauf und erhält einen Rohstoff dieses Felds.</p>
+  <h4>Räuber &amp; Pirat (Hausregel)</h4><p>An die Ecken und Kanten des Felds, auf dem der Räuber steht oder der Pirat liegt, darf nicht gebaut werden – keine Siedlung, Stadt, Straße oder kein Schiff. (Offiziell sperrt nur der Pirat, und nur Schiffe an seinen Kanten; in der App umschaltbar.)</p>
+  <h4>Verdeckte Felder (Erkundung)</h4><p>Die „?“-Felder bleiben leer. Die übrigen Land- und Meerplättchen werden gemischt und verdeckt gestapelt, die zugehörigen Zahlenchips ebenfalls; Hafenplättchen liegen als Vorrat bereit. Wer mit Straße, Schiff oder Siedlung erstmals eine Ecke eines „?“-Felds erreicht, zieht das oberste Plättchen und legt es dort hin. Ist es ein Landfeld (außer Wüste), zieht er zusätzlich einen Zahlenchip und erhält einen Rohstoff dieses Felds (Gold: einen nach Wahl). Ist es ein Meerfeld, das an ein aufgedecktes Landfeld grenzt, darf er einen Hafen ziehen und mit der Spitze zu diesem Landfeld legen (optional). Ein Schiff, das durch das Aufdecken an Land liegt, bleibt stehen. Gezogenes wird in der App eingetragen, die den Vorrat mitführt.</p>
   </div>`;
 }
 function printAll(opt){
@@ -854,7 +1045,7 @@ function printAll(opt){
   if(opt.map&&m){
     h+=`<div class="page"><h2>Catan – Spielplan</h2><div class="meta">${new Date().toLocaleDateString("de-DE")} · ${C.players} Spieler · ${m.inv.landUsed} Landfelder, ${m.inv.seaUsed} Meerfelder, ${m.inv.harbors} Häfen${m.islands.length>1?" · "+m.islands.length+" Inseln":""} · 6/8 ${C.redAdjacent?"dürfen":"nie"} benachbart</div>
       ${mapSvg(m,S.starts,{labels:true,print:true,size:30})}${legendHtml(m)}
-      ${m.hiddenStack.length?`<h3>Verdeckte Felder</h3><div class="meta">Chips gemischt als Stapel: ${m.hiddenStack.join(", ")} – Felder mit „?“ mit Rückseite nach oben legen.</div>`:""}`;
+      ${hasHidden(m)?`<h3>Verdeckte Felder – Vorrat</h3><div class="meta">„?“-Felder bleiben leer bzw. mit Rückseite nach oben. Diese Teile gemischt verdeckt bereitlegen; wer erkundet, zieht.</div>${poolsHtml(m)}`:""}`;
     if(S.starts){ h+=`<h3>Startpositionen</h3><div class="sl">${S.starts.map((arr,p)=>`<div><b style="color:${PCOL[p]}">●</b> <b>${esc(C.names[p]||PNAMES_DEF[p])}</b> (${arr.reduce((a,v)=>a+v.val,0).toFixed(1)} Pkt)<br>${arr.map((v,i)=>`${i+1}: ${v.hexes.map(x=>x.t==="sea"||x.t==="frame"?"Küste":((TERRAIN[x.t].n+(x.n?" "+x.n:""))+" ["+x.label+"]")).join(" / ")}${v.harbor?" · Hafen "+v.harbor:""}`).join("<br>")}</div>`).join("")}</div>`; }
     h+=`</div>`;
   }
