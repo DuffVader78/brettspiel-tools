@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d0f13">
+<title>TAC · Turnier & Rangliste</title>
+<style>
+  :root{
+    --bg:#0d0f13; --bg2:#151922; --card:#1c2230; --card2:#232b3d;
+    --line:#2c3547; --ink:#f2f5fa; --mut:#9aa7bd; --mut2:#6b7791;
+    --acc:#2fc4b2; --acc2:#5fe0cf; --red:#e23b3b; --red2:#ff5a4d; --green:#3ecf8e; --amber:#f5a623; --blue:#4aa8ff;
+    --shadow:0 8px 30px rgba(0,0,0,.45); --r:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(1200px 500px at 50% -200px,rgba(47,196,178,.13),transparent 60%),var(--bg);
+    color:var(--ink);min-height:100vh;padding:0 0 40px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;margin:0 auto;padding:0 12px}
+  header{text-align:center;padding:18px 16px 4px}
+  h1{margin:0;font-size:23px;letter-spacing:5px;font-weight:800}
+  h1 .hl{color:var(--acc2)}
+  .sub{color:var(--mut);font-size:12.5px;margin-top:3px}
+  .sync{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mut2);margin-top:4px}
+  .sync i{width:8px;height:8px;border-radius:50%;background:var(--mut2);display:inline-block}
+  .sync.on i{background:var(--green)} .sync.off i{background:var(--amber)} .sync.err i{background:var(--red2)}
+  .tabs{display:flex;gap:6px;margin:12px 0 4px}
+  .tab{flex:1;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-weight:700;font-size:12.5px;cursor:pointer;text-align:center;white-space:nowrap}
+  .tab.active{background:linear-gradient(180deg,var(--acc2),#1c9486);color:#04201c;border-color:var(--acc)}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-top:12px;box-shadow:var(--shadow)}
+  .sectionTitle{font-size:11.5px;color:var(--mut);letter-spacing:1px;text-transform:uppercase;font-weight:800;margin:14px 0 8px}
+  .sectionTitle.first{margin-top:0}
+  label.fld{display:block;font-size:11.5px;color:var(--mut);margin:10px 0 5px;letter-spacing:.4px;text-transform:uppercase}
+  select,input[type=text],input[type=tel]{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--ink);padding:11px;border-radius:10px;font-size:16px;outline:none}
+  select:focus,input:focus{border-color:var(--acc)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .grow{flex:1;min-width:120px}
+  .hint{font-size:12.5px;color:var(--mut2);margin-top:8px;line-height:1.5}
+  .warn{font-size:12.5px;color:var(--amber);margin-top:8px;line-height:1.5}
+  button{font-family:inherit}
+  button.act{width:100%;padding:13px;border:none;border-radius:14px;font-size:15.5px;font-weight:800;cursor:pointer;color:#04201c;margin-top:12px;
+    background:linear-gradient(180deg,var(--acc2),#1c9486);box-shadow:0 6px 20px rgba(47,196,178,.25);transition:transform .08s}
+  button.act:active{transform:scale(.98)}
+  button.act:disabled{opacity:.4;box-shadow:none;cursor:default}
+  button.act.sec{background:var(--card2);color:var(--ink);border:1px solid var(--line);box-shadow:none;font-size:14px;padding:11px}
+  .mini{padding:8px 11px;font-size:12.5px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer;font-weight:600}
+  .mini.on{border-color:var(--acc);color:var(--acc)}
+  .mini.go{border-color:var(--acc);background:rgba(47,196,178,.15);color:var(--acc2)}
+  .mini.bad{color:var(--red2)}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:20px;cursor:pointer;border:1.5px solid var(--line);background:var(--bg2);font-size:13.5px;font-weight:600;color:var(--mut);user-select:none}
+  .chip.on{color:var(--ink);border-color:var(--acc);background:rgba(47,196,178,.12)}
+  .chip.dim{opacity:.45}
+  .chip small{color:var(--mut2);font-weight:500}
+  table.rk{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.rk th{font-size:10.5px;color:var(--mut2);text-transform:uppercase;letter-spacing:.5px;text-align:right;padding:4px 5px;font-weight:700}
+  table.rk th:nth-child(2),table.rk td:nth-child(2){text-align:left}
+  table.rk td{padding:8px 5px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+  table.rk td:nth-child(2){white-space:normal;font-weight:600}
+  table.rk tr.me td{background:rgba(47,196,178,.09)}
+  table.rk tr.prov td{color:var(--mut2)}
+  table.rk td.z{font-weight:800;color:var(--acc2);font-size:15px}
+  table.rk tr.prov td.z{color:var(--mut)}
+  table.rk tr[data-act]{cursor:pointer}
+  .up{color:var(--green)} .down{color:var(--red2)} .flat{color:var(--mut2)}
+  .tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:8px;border:1px solid var(--line);color:var(--mut2);margin-left:5px;font-weight:600;vertical-align:1px}
+  .tag.live{border-color:var(--amber);color:var(--amber)} .tag.free{border-color:var(--green);color:var(--green)}
+  .game{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:var(--bg2);margin-top:8px;font-size:13px}
+  .game .l{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .game .l+.l{margin-top:3px}
+  .game .w{font-weight:700} .game .x{color:var(--mut)}
+  .game .sc{font-weight:800;min-width:18px;text-align:right}
+  .game .meta{font-size:11px;color:var(--mut2);margin-top:5px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .dl{font-size:11.5px;font-weight:700;margin-left:4px}
+  .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch;margin-top:8px}
+  .side{border:2px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center;background:var(--bg2);cursor:pointer;font-weight:700;font-size:14.5px;line-height:1.5}
+  .side.win{border-color:var(--green);background:rgba(62,207,142,.1)}
+  .side.lose{border-color:var(--line);opacity:.85}
+  .side small{display:block;font-weight:500;color:var(--mut2);font-size:11.5px}
+  .vs .mid{display:flex;align-items:center;color:var(--mut2);font-size:12px;font-weight:700}
+  .nums{display:flex;gap:6px}
+  .nums button{flex:1;padding:11px 0;border-radius:10px;border:1.5px solid var(--line);background:var(--bg2);color:var(--mut);font-weight:800;font-size:15px;cursor:pointer}
+  .nums button.on{border-color:var(--acc);color:var(--ink);background:rgba(47,196,178,.15)}
+  .nums button:disabled{opacity:.25}
+  .big{font-size:34px;font-weight:800;color:var(--acc2);line-height:1}
+  .pin{font-size:44px;font-weight:800;letter-spacing:10px;color:var(--acc2);text-align:center;margin:10px 0}
+  .stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:10px}
+  .stat div{border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--bg2);text-align:center}
+  .stat b{display:block;font-size:19px} .stat span{font-size:10.5px;color:var(--mut2);text-transform:uppercase;letter-spacing:.5px}
+  .ovl{position:fixed;inset:0;background:rgba(8,10,14,.93);z-index:50;overflow-y:auto;padding:14px}
+  .ovl .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;max-width:560px;margin:0 auto 40px;box-shadow:var(--shadow)}
+  .foot{text-align:center;color:var(--mut2);font-size:11px;margin-top:20px;padding:0 12px}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#e9fbf8;color:#04201c;padding:10px 16px;border-radius:12px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60;max-width:90vw;text-align:center}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .qr{background:#fff;border-radius:12px;padding:6px;display:inline-block;line-height:0}
+  .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:19px;letter-spacing:2px;font-weight:700;color:var(--acc2)}
+  .br{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+  .br .col{flex:0 0 190px}
+  .br h4{margin:0 0 4px;font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
+  a{color:var(--acc2)}
+  @media print{ body{background:#fff;color:#000} .tabs,.foot,button{display:none!important} .box{box-shadow:none;border-color:#999;background:#fff} table.rk td{border-color:#bbb} table.rk td.z{color:#000} }
+</style>
+</head>
+<body>
+<header>
+  <h1>T<span class="hl">A</span>C</h1>
+  <div class="sub" id="subline">Turnier · Rangliste · TAC-Zahl</div>
+  <div id="syncline"></div>
+</header>
+<div class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <div id="app"></div>
+</div>
+<div class="foot" id="foot"></div>
+<div id="ovl"></div>
+<div id="toast"></div>
+
+<script>
+/* ===== TAC-Turnier · Rechenkern (reines JS, ohne DOM) ===== */
+"use strict";
+const TACDEF = { start:1000, scale:400, kSteps:[[4,40],[10,30],[1e9,20]], mMin:0.7, mMax:1.3, gamma:0.3, minGames:3 };
+
+function tacSettings(meta){
+  const S = Object.assign({}, TACDEF);
+  if(meta){ if(typeof meta.gamma==="number") S.gamma=meta.gamma; if(typeof meta.minGames==="number") S.minGames=meta.minGames; }
+  return S;
+}
+/* K-Faktor nach Anzahl bereits gespielter Partien */
+function tacK(n,S){ for(const [lim,k] of S.kSteps){ if(n<lim) return k; } return S.kSteps[S.kSteps.length-1][1]; }
+/* Siegerwartung von A gegen B */
+function tacExpect(ra,rb,S){ return 1/(1+Math.pow(10,(rb-ra)/S.scale)); }
+/* Kugelfaktor: fehlende Kugeln des Verlierers (1..8) -> mMin..mMax */
+function tacMargin(missing,S){ const m=Math.max(1,Math.min(8,missing)); return S.mMin+(S.mMax-S.mMin)*(m-1)/7; }
+function tacArr(x){ if(Array.isArray(x)) return x.slice(); if(x&&typeof x==="object") return Object.keys(x).sort((a,b)=>a-b).map(k=>x[k]); return []; }
+function tacGamesSorted(games){ return Object.keys(games||{}).map(id=>Object.assign({id},games[id])).filter(g=>g&&g.w).sort((x,y)=>(x.t||0)-(y.t||0)||(x.id<y.id?-1:1)); }
+/* Kugeln des Verliererteams im Haus (0..7) */
+function tacLoserHome(g){ const lm=tacArr(g.lm); if(lm.length) return Math.min(7,lm.reduce((a,b)=>a+(+b||0),0)); return Math.max(0,Math.min(7,+g.lh||0)); }
+
+/* Einzelne Partie bewerten. sides: {a:[ids], b:[ids]} Wertungseinheiten (Spieler oder je ein Team).
+   R: Map id->{r,n}. Liefert {E, M, K-abhängige deltas{id:d}} ohne R zu verändern. */
+function tacRateGame(g, sideA, sideB, R, S){
+  const get=id=>R.get(id)||{r:S.start,n:0}; const kn=id=>{ const e=get(id); return e.nk!=null?e.nk:e.n; };
+  const mean=ids=>ids.reduce((a,id)=>a+get(id).r,0)/ids.length;
+  const ra=mean(sideA), rb=mean(sideB);
+  const win=g.w==="a"?sideA:sideB, lose=g.w==="a"?sideB:sideA;
+  const Ew=tacExpect(g.w==="a"?ra:rb, g.w==="a"?rb:ra, S);
+  const home=tacLoserHome(g), missing=8-home, M=tacMargin(missing,S);
+  const d={};
+  win.forEach(id=>{ d[id]= tacK(kn(id),S)*M*(1-Ew); });
+  const lm=tacArr(g.lm);
+  lose.forEach((id,i)=>{ let f=1; if(lose.length===2&&lm.length===2){ const own=+lm[i]||0, par=+lm[1-i]||0; f=1+S.gamma*(par-own)/4; } d[id]= -tacK(kn(id),S)*M*(1-Ew)*f; });
+  return {Ew, M, missing, home, d, ra, rb};
+}
+
+/* Komplette Wertung aus dem Partieprotokoll. unit: "player" | "team". ids: bekannte Einheiten (auch ohne Spiel).
+   init: optionale Startwerte {id:{r,n}} (übernommene Zahl und bereits anderswo gespielte Partien). */
+function tacCompute(games, unit, ids, S, init){
+  const R=new Map(); const mk=id=>{ let e=R.get(id); if(!e){ const i=(init&&init[id])||null; const r0=i&&typeof i.r==="number"?i.r:S.start; e={id,r:r0,r0,n:0,nk:i&&i.n>0?i.n:0,w:0,l:0,kd:0,home:0,hist:[],last:[]}; R.set(id,e);} return e; };
+  (ids||[]).forEach(mk);
+  const perGame={}; const partner={}; const versus={};
+  const bump=(o,a,b,f)=>{ (o[a]=o[a]||{}); const e=(o[a][b]=o[a][b]||{n:0,w:0,d:0}); f(e); };
+  tacGamesSorted(games).forEach(g=>{
+    const pa=tacArr(g.a), pb=tacArr(g.b);
+    const sideA=unit==="team"?[g.ta]:pa, sideB=unit==="team"?[g.tb]:pb;
+    if(sideA.some(x=>!x)||sideB.some(x=>!x)||!sideA.length||!sideB.length) return;
+    sideA.concat(sideB).forEach(mk);
+    const res=tacRateGame(g,sideA,sideB,R,S); perGame[g.id]=res;
+    const win=g.w==="a"?sideA:sideB, lose=g.w==="a"?sideB:sideA; const lm=tacArr(g.lm);
+    win.forEach(id=>{ const e=R.get(id); e.r+=res.d[id]; e.n++; e.nk++; e.w++; e.kd+=res.missing; e.home+=unit==="team"?8:4; e.hist.push({g:g.id,t:g.t,r:e.r,d:res.d[id]}); });
+    lose.forEach((id,i)=>{ const e=R.get(id); e.r+=res.d[id]; e.n++; e.nk++; e.l++; e.kd-=res.missing; e.home+=unit==="team"?res.home:(lm.length===2?(+lm[i]||0):res.home/2); e.hist.push({g:g.id,t:g.t,r:e.r,d:res.d[id]}); });
+    if(unit==="player"){
+      [[pa,g.w==="a"],[pb,g.w==="b"]].forEach(([team,won])=>{ if(team.length===2){ bump(partner,team[0],team[1],e=>{e.n++; if(won)e.w++; e.d+=res.d[team[0]];}); bump(partner,team[1],team[0],e=>{e.n++; if(won)e.w++; e.d+=res.d[team[1]];}); } });
+      pa.forEach(x=>pb.forEach(y=>{ bump(versus,x,y,e=>{e.n++; if(g.w==="a")e.w++;}); bump(versus,y,x,e=>{e.n++; if(g.w==="b")e.w++;}); }));
+    } else { bump(versus,g.ta,g.tb,e=>{e.n++; if(g.w==="a")e.w++;}); bump(versus,g.tb,g.ta,e=>{e.n++; if(g.w==="b")e.w++;}); }
+  });
+  R.forEach(e=>{ e.trend=e.hist.slice(-3).reduce((a,h)=>a+h.d,0); e.prov=e.nk<S.minGames; });
+  return {R, perGame, partner, versus};
+}
+/* Rangliste: gewertete zuerst (TAC-Zahl absteigend), dann vorläufige */
+function tacRanking(R, filter){
+  const all=[...R.values()].filter(e=>!filter||filter(e.id));
+  const cmp=(x,y)=>y.r-x.r||y.kd-x.kd||y.w-x.w||(x.id<y.id?-1:1);
+  const q=all.filter(e=>!e.prov&&e.n>0).sort(cmp), p=all.filter(e=>e.prov&&e.n>0).sort(cmp), z=all.filter(e=>e.n===0).sort(cmp);
+  q.forEach((e,i)=>e.rank=i+1); p.forEach(e=>e.rank=null); z.forEach(e=>e.rank=null);
+  return q.concat(p,z);
+}
+
+/* ---------- Partieempfehlungen ---------- */
+/* Einzel: free = [{id, since}] ; liefert Tische [{a:[x,y], b:[u,v], E}] + Rest */
+function tacSuggestPlayers(free, comp, S){
+  const R=comp.R; const info=id=>R.get(id)||{r:S.start,n:0};
+  let pool=free.slice().sort((x,y)=>info(x.id).n-info(y.id).n||(x.since||0)-(y.since||0)).map(x=>x.id);
+  const pc=(a,b)=>((comp.partner[a]||{})[b]||{n:0}).n, vc=(a,b)=>((comp.versus[a]||{})[b]||{n:0}).n;
+  const tables=[];
+  while(pool.length>=4){
+    const seed=pool[0], cand=pool.slice(1,9); let best=null;
+    for(let i=0;i<cand.length;i++)for(let j=i+1;j<cand.length;j++)for(let k=j+1;k<cand.length;k++){
+      const four=[seed,cand[i],cand[j],cand[k]];
+      [[0,1,2,3],[0,2,1,3],[0,3,1,2]].forEach(o=>{ const a=[four[o[0]],four[o[1]]], b=[four[o[2]],four[o[3]]];
+        const E=tacExpect((info(a[0]).r+info(a[1]).r)/2,(info(b[0]).r+info(b[1]).r)/2,S);
+        const cost=Math.abs(E-0.5)*2 + 0.18*(pc(a[0],a[1])+pc(b[0],b[1])) + 0.04*(vc(a[0],b[0])+vc(a[0],b[1])+vc(a[1],b[0])+vc(a[1],b[1])) + 0.03*(i+j+k);
+        if(!best||cost<best.cost) best={cost,a,b,E}; });
+    }
+    tables.push({a:best.a,b:best.b,E:best.E}); const used=new Set(best.a.concat(best.b)); pool=pool.filter(id=>!used.has(id));
+  }
+  return {tables, rest:pool};
+}
+/* Teams: free = [{id, since}] */
+function tacSuggestTeams(free, comp, S){
+  const R=comp.R; const info=id=>R.get(id)||{r:S.start,n:0};
+  let pool=free.slice().sort((x,y)=>info(x.id).n-info(y.id).n||(x.since||0)-(y.since||0)).map(x=>x.id);
+  const vc=(a,b)=>((comp.versus[a]||{})[b]||{n:0}).n; const tables=[];
+  while(pool.length>=2){ const seed=pool[0]; let best=null;
+    pool.slice(1,7).forEach((o,i)=>{ const E=tacExpect(info(seed).r,info(o).r,S); const cost=Math.abs(E-0.5)*2+0.25*vc(seed,o)+0.03*i; if(!best||cost<best.cost)best={cost,o,E}; });
+    tables.push({ta:seed,tb:best.o,E:best.E}); pool=pool.filter(id=>id!==seed&&id!==best.o); }
+  return {tables, rest:pool};
+}
+
+/* ---------- Liga ---------- */
+function tacShuffle(a,rng){ rng=rng||Math.random; a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function tacRoundRobin(teams, dbl){
+  const t=teams.slice(); if(t.length%2) t.push(""); const n=t.length, rounds=[];
+  for(let r=0;r<n-1;r++){ const ms=[]; for(let i=0;i<n/2;i++){ const x=t[i], y=t[n-1-i]; if(x&&y) ms.push(r%2?[y,x]:[x,y]); } rounds.push(ms); t.splice(1,0,t.pop()); }
+  const out=rounds.slice(); if(dbl) rounds.forEach(ms=>out.push(ms.map(([x,y])=>[y,x])));
+  return out;
+}
+/* teams in Setzreihenfolge (oder gemischt); nGroups Gruppen im Schlangenprinzip */
+function tacMakeLeague(teams, nGroups, dbl){
+  nGroups=Math.max(1,Math.min(nGroups,Math.floor(teams.length/2)||1));
+  const groups=[]; for(let i=0;i<nGroups;i++) groups.push({name:String.fromCharCode(65+i),teams:[],matches:[]});
+  teams.forEach((t,i)=>{ const row=Math.floor(i/nGroups), col=i%nGroups; groups[row%2?nGroups-1-col:col].teams.push(t); });
+  groups.forEach(g=>{ tacRoundRobin(g.teams,dbl).forEach((ms,r)=>ms.forEach((m,i)=>g.matches.push({id:"g"+g.name+"r"+(r+1)+"m"+(i+1),round:r+1,a:m[0],b:m[1]}))); });
+  return {groups, dbl:!!dbl};
+}
+/* results: {matchId:{w:teamId,l:teamId,missing}} */
+function tacLeagueTable(group, results, ppw){
+  ppw=ppw||2; const row={}; group.teams.forEach(t=>row[t]={id:t,sp:0,w:0,l:0,pts:0,kd:0,home:0});
+  const played=[];
+  group.matches.forEach(m=>{ const r=results[m.id]; if(!r||!row[r.w]||!row[r.l])return; played.push(r);
+    row[r.w].sp++; row[r.w].w++; row[r.w].pts+=ppw; row[r.w].kd+=r.missing; row[r.w].home+=8;
+    row[r.l].sp++; row[r.l].l++; row[r.l].kd-=r.missing; row[r.l].home+=8-r.missing; });
+  const rows=Object.values(row);
+  const h2h=(x,y)=>{ let s=0; played.forEach(r=>{ if(r.w===x.id&&r.l===y.id)s++; if(r.w===y.id&&r.l===x.id)s--; }); return s; };
+  rows.sort((x,y)=>y.pts-x.pts||y.kd-x.kd||(-h2h(x,y))||y.home-x.home||(x.id<y.id?-1:1));
+  rows.forEach((r,i)=>r.pos=i+1);
+  return rows;
+}
+
+/* ---------- Turnierbaum (einfaches K.-o.) ---------- */
+function tacSeedOrder(n){ let o=[1,2]; while(o.length<n){ const m=o.length*2+1, nx=[]; o.forEach(s=>{nx.push(s);nx.push(m-s);}); o=nx; } return o; }
+/* seeds: Teams in Setzreihenfolge (Platz 1 zuerst). Freilose gehen an die Topgesetzten. */
+function tacMakeBracket(seeds, third){
+  let size=2; while(size<seeds.length) size*=2;
+  const order=tacSeedOrder(size), slots=order.map(s=>seeds[s-1]||"");
+  const rounds=[]; let cur=[];
+  for(let i=0;i<size/2;i++) cur.push({id:"r1m"+(i+1),a:slots[2*i],b:slots[2*i+1]});
+  rounds.push(cur); let r=2;
+  while(cur.length>1){ const nx=[]; for(let i=0;i<cur.length/2;i++) nx.push({id:"r"+r+"m"+(i+1),from:[cur[2*i].id,cur[2*i+1].id]}); rounds.push(nx); cur=nx; r++; }
+  return {rounds, third:!!third&&size>=4, size};
+}
+/* results: {matchId:{w,l}} -> aufgelöste Paarungen je Runde, Sieger, Platz 3 */
+function tacResolveBracket(br, results){
+  const win={}, los={}, out=[];
+  br.rounds.forEach((ms,ri)=>{ out.push(ms.map(m=>{ let a,b;
+      if(ri===0){ a=m.a||""; b=m.b||""; } else { a=win[m.from[0]]||""; b=win[m.from[1]]||""; }
+      const bye=ri===0&&(!a||!b); let w="",l=""; const r=results[m.id];
+      if(bye){ w=a||b; } else if(r&&((r.w===a&&r.l===b)||(r.w===b&&r.l===a))){ w=r.w; l=r.l; }
+      win[m.id]=w; los[m.id]=l; return {id:m.id,a,b,w,bye,ready:!bye&&!!a&&!!b}; })); });
+  let third=null;
+  if(br.third&&br.rounds.length>=2){ const semi=br.rounds[br.rounds.length-2]; const a=los[semi[0].id]||"", b=los[semi[1].id]||""; const r=results["p3"]; let w=""; if(r&&((r.w===a&&r.l===b)||(r.w===b&&r.l===a))) w=r.w; third={id:"p3",a,b,w,ready:!!a&&!!b}; }
+  const fin=out[out.length-1][0];
+  return {rounds:out, third, champion:fin.w||""};
+}
+function tacRoundName(ri,total){ const left=total-ri; return left===1?"Finale":left===2?"Halbfinale":left===3?"Viertelfinale":left===4?"Achtelfinale":"Runde "+(ri+1); }
+/* Finalteams aus der Einzel-Rangliste: ranked = Spieler-IDs (bester zuerst) */
+function tacFormTeams(ranked, nTeams, method){
+  const top=ranked.slice(0,nTeams*2), teams=[];
+  for(let i=0;i<nTeams;i++){ teams.push(method==="strong"?[top[2*i],top[2*i+1]]:[top[i],top[2*nTeams-1-i]]); }
+  return teams.filter(t=>t[0]&&t[1]);
+}
+
+
+
+</script>
+<script>
+/* ===== Minimaler QR-Code-Erzeuger (Byte-Modus, Fehlerkorrektur M, Version 1–6) ===== */
+"use strict";
+function qrMatrix(text){
+  const bytes=[...new TextEncoder().encode(text)];
+  const CAP=[0,14,26,42,62,84,106]; let v=1; while(v<=6&&bytes.length>CAP[v]) v++; if(v>6) return null;
+  const EC=[null,[10,[[1,16]]],[16,[[1,28]]],[26,[[1,44]]],[18,[[2,32]]],[24,[[2,43]]],[16,[[4,27]]]];
+  const ecLen=EC[v][0], groups=EC[v][1], totalData=groups.reduce((a,g)=>a+g[0]*g[1],0);
+  const bits=[]; const push=(val,len)=>{ for(let i=len-1;i>=0;i--) bits.push((val>>i)&1); };
+  push(4,4); push(bytes.length,8); bytes.forEach(b=>push(b,8));
+  for(let i=0;i<4&&bits.length<totalData*8;i++) bits.push(0); while(bits.length%8) bits.push(0);
+  const data=[]; for(let i=0;i<bits.length;i+=8){ let x=0; for(let j=0;j<8;j++) x=(x<<1)|bits[i+j]; data.push(x); }
+  for(let p=0;data.length<totalData;p++) data.push(p%2?0x11:0xEC);
+  const EXP=new Array(512), LOG=new Array(256); let x=1; for(let i=0;i<255;i++){ EXP[i]=x; LOG[x]=i; x<<=1; if(x&256) x^=0x11D; } for(let i=255;i<512;i++) EXP[i]=EXP[i-255];
+  const mul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
+  let gen=[1]; for(let i=0;i<ecLen;i++){ const ng=new Array(gen.length+1).fill(0); gen.forEach((c,j)=>{ ng[j]^=c; ng[j+1]^=mul(c,EXP[i]); }); gen=ng; }
+  const rs=d=>{ const r=new Array(ecLen).fill(0); d.forEach(b=>{ const f=b^r.shift(); r.push(0); if(f) for(let i=0;i<ecLen;i++) r[i]^=mul(gen[i+1],f); }); return r; };
+  const blocks=[]; let off=0; groups.forEach(g=>{ for(let i=0;i<g[0];i++){ const dd=data.slice(off,off+g[1]); off+=g[1]; blocks.push({d:dd,e:rs(dd)}); } });
+  const cw=[]; const maxD=Math.max(...blocks.map(b=>b.d.length));
+  for(let i=0;i<maxD;i++) blocks.forEach(b=>{ if(i<b.d.length) cw.push(b.d[i]); }); for(let i=0;i<ecLen;i++) blocks.forEach(b=>cw.push(b.e[i]));
+  const n=17+4*v, M=[], F=[]; for(let i=0;i<n;i++){ M.push(new Array(n).fill(0)); F.push(new Array(n).fill(false)); }
+  const set=(r,c,val)=>{ M[r][c]=val?1:0; F[r][c]=true; };
+  const finder=(r0,c0)=>{ for(let r=-1;r<=7;r++) for(let c=-1;c<=7;c++){ const rr=r0+r, cc=c0+c; if(rr<0||cc<0||rr>=n||cc>=n) continue; set(rr,cc,r>=0&&r<=6&&c>=0&&c<=6&&(r===0||r===6||c===0||c===6||(r>=2&&r<=4&&c>=2&&c<=4))); } };
+  finder(0,0); finder(0,n-7); finder(n-7,0);
+  for(let i=8;i<n-8;i++){ set(6,i,i%2===0); set(i,6,i%2===0); }
+  if(v>=2){ const a=n-7; for(let r=-2;r<=2;r++) for(let c=-2;c<=2;c++) set(a+r,a+c,Math.max(Math.abs(r),Math.abs(c))!==1); }
+  set(n-8,8,1);
+  for(let i=0;i<9;i++){ if(!F[8][i]) set(8,i,0); if(!F[i][8]) set(i,8,0); }
+  for(let i=0;i<8;i++){ if(!F[8][n-1-i]) set(8,n-1-i,0); if(!F[n-1-i][8]) set(n-1-i,8,0); }
+  const all=[]; cw.forEach(b=>{ for(let i=7;i>=0;i--) all.push((b>>i)&1); });
+  let k=0, up=true;
+  for(let c=n-1;c>0;c-=2){ if(c===6) c--; for(let i=0;i<n;i++){ const r=up?n-1-i:i; for(let j=0;j<2;j++){ const cc=c-j; if(!F[r][cc]){ M[r][cc]=k<all.length?all[k]:0; k++; } } } up=!up; }
+  const MASK=[(r,c)=>(r+c)%2===0,(r,c)=>r%2===0,(r,c)=>c%3===0,(r,c)=>(r+c)%3===0,(r,c)=>(Math.floor(r/2)+Math.floor(c/3))%2===0,(r,c)=>(r*c)%2+(r*c)%3===0,(r,c)=>((r*c)%2+(r*c)%3)%2===0,(r,c)=>((r+c)%2+(r*c)%3)%2===0];
+  const fmtBits=m=>{ const d=m; let rem=d<<10; for(let i=14;i>=10;i--) if((rem>>i)&1) rem^=0x537<<(i-10); return ((d<<10)|rem)^0x5412; };
+  const build=m=>{ const Q=M.map(r=>r.slice()); for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(!F[r][c]&&MASK[m](r,c)) Q[r][c]^=1;
+    const fb=fmtBits(m), bit=i=>(fb>>i)&1;
+    for(let i=0;i<=5;i++) Q[i][8]=bit(i); Q[7][8]=bit(6); Q[8][8]=bit(7); Q[8][7]=bit(8); for(let i=9;i<15;i++) Q[8][14-i]=bit(i);
+    for(let i=0;i<8;i++) Q[8][n-1-i]=bit(i); for(let i=8;i<15;i++) Q[n-15+i][8]=bit(i); Q[n-8][8]=1; return Q; };
+  const penalty=Q=>{ let p=0;
+    for(let r=0;r<n;r++){ let run=1; for(let c=1;c<n;c++){ if(Q[r][c]===Q[r][c-1]){ run++; if(run===5)p+=3; else if(run>5)p++; } else run=1; } }
+    for(let c=0;c<n;c++){ let run=1; for(let r=1;r<n;r++){ if(Q[r][c]===Q[r-1][c]){ run++; if(run===5)p+=3; else if(run>5)p++; } else run=1; } }
+    for(let r=0;r<n-1;r++) for(let c=0;c<n-1;c++){ const q=Q[r][c]; if(q===Q[r][c+1]&&q===Q[r+1][c]&&q===Q[r+1][c+1]) p+=3; }
+    const pat=[1,0,1,1,1,0,1,0,0,0,0], tap=[0,0,0,0,1,0,1,1,1,0,1];
+    for(let r=0;r<n;r++) for(let c=0;c<=n-11;c++){ let a=true,b=true,a2=true,b2=true; for(let i=0;i<11;i++){ if(Q[r][c+i]!==pat[i])a=false; if(Q[r][c+i]!==tap[i])b=false; if(Q[c+i][r]!==pat[i])a2=false; if(Q[c+i][r]!==tap[i])b2=false; } if(a)p+=40; if(b)p+=40; if(a2)p+=40; if(b2)p+=40; }
+    let dark=0; Q.forEach(r=>r.forEach(x=>dark+=x)); p+=Math.floor(Math.abs(dark*100/(n*n)-50)/5)*10; return p; };
+  let best=null; for(let m=0;m<8;m++){ const Q=build(m), p=penalty(Q); if(!best||p<best.p) best={p,Q}; }
+  return best.Q;
+}
+function qrSvg(text, px){
+  const Q=qrMatrix(text); if(!Q) return ""; const n=Q.length, q=4; let d="";
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(Q[r][c]) d+="M"+(c+q)+" "+(r+q)+"h1v1h-1z";
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(n+2*q)+' '+(n+2*q)+'" width="'+(px||220)+'" height="'+(px||220)+'" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>';
+}
+
+
+</script>
+<script>
+"use strict";
+/* ================= Konfiguration ================= */
+/* Adresse der Firebase-Echtzeitdatenbank (ohne Schrägstrich am Ende). Leer = nur Testmodus auf diesem Gerät. */
+let FIREBASE_URL = "https://brettspiel-tools-default-rtdb.europe-west1.firebasedatabase.app";
+(function(){ const m=/[?&]db=([^&#]+)/.exec(location.search); if(m) FIREBASE_URL=decodeURIComponent(m[1]); FIREBASE_URL=FIREBASE_URL.replace(/\/+$/,""); })();
+
+/* ================= Helfer ================= */
+const $=id=>document.getElementById(id);
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+const ALPHA="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function rid(n){ const a=new Uint32Array(n); crypto.getRandomValues(a); return [...a].map(x=>ALPHA[x%32]).join(""); }
+function nid(p){ return p+Date.now().toString(36)+rid(3).toLowerCase(); }
+function newPin(){ const a=new Uint32Array(1); crypto.getRandomValues(a); return String(a[0]%10000).padStart(4,"0"); }
+function fmtCode(t){ return String(t).replace(/(.{4})(?=.)/g,"$1-"); }
+function lsGet(k,d){ try{ const s=localStorage.getItem(k); return s==null?d:JSON.parse(s); }catch(e){ return d; } }
+function lsSet(k,v){ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+function toast(msg){ const el=$("toast"); el.textContent=msg; el.classList.add("show"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("show"),2800); }
+function ago(t){ if(!t) return ""; const m=Math.max(0,Math.round((Date.now()-t)/60000)); if(m<1) return "gerade eben"; if(m<60) return "vor "+m+" min"; const h=Math.floor(m/60); if(h<24) return "vor "+h+" h"; return new Date(t).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})+" "+new Date(t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}); }
+function sg(d){ const r=Math.round(d); return (r>0?"+":r<0?"−":"±")+Math.abs(r); }
+function dcls(d){ const r=Math.round(d); return r>0?"up":r<0?"down":"flat"; }
+function tSet(root,path,val){ const ks=String(path).split("/").filter(Boolean); if(!ks.length) return (val==null?{}:val); let o=root; for(let i=0;i<ks.length-1;i++){ if(o[ks[i]]==null||typeof o[ks[i]]!=="object") o[ks[i]]={}; o=o[ks[i]]; } const k=ks[ks.length-1]; if(val==null){ if(Array.isArray(o)) o[k]=null; else delete o[k]; } else o[k]=val; return root; }
+function stamp(v,remote){ if(v==="@now") return remote?{".sv":"timestamp"}:Date.now(); if(Array.isArray(v)) return v.map(x=>stamp(x,remote)); if(v&&typeof v==="object"){ const o={}; for(const k in v) o[k]=stamp(v[k],remote); return o; } return v; }
+
+/* ================= Speicherschicht ================= */
+class LocalStore{
+  constructor(tid,cb){ this.tid=tid; this.cb=cb; const t=lsGet("tac.local."+tid,{pub:{},pins:{}}); this.pub=t.pub||{}; this.pins=t.pins||{}; this.ready=true; this.online=true; this.local=true; this.out=[]; }
+  start(){ this.cb(); } stop(){}
+  save(){ lsSet("tac.local."+this.tid,{pub:this.pub,pins:this.pins}); }
+  set(path,val){ this.pub=tSet(this.pub,path,stamp(val,false)); this.save(); this.cb(); }
+  getPin(id){ return Promise.resolve(this.pins[id]||null); }
+  setPin(id,v){ if(v==null) delete this.pins[id]; else this.pins[id]=v; this.save(); return Promise.resolve(true); }
+  allPins(){ return Promise.resolve(Object.assign({},this.pins)); }
+  exists(){ return Promise.resolve(!!(this.pub&&this.pub.meta)); }
+  claim(){ return Promise.resolve(true); }
+}
+class FireStore{
+  constructor(tid,cb){ this.tid=tid; this.cb=cb; this.base=FIREBASE_URL+"/tac/"+tid; this.pub=null; this.ready=false; this.online=false; this.err=null; this.out=lsGet("tac.out."+tid,[]); this.busy=false; this.stopped=false; }
+  start(){ if(this.stopped) return; if(this.es){ try{this.es.close();}catch(e){} }
+    const es=this.es=new EventSource(this.base+"/pub.json");
+    const h=(e,patch)=>{ let d; try{ d=JSON.parse(e.data); }catch(x){ return; } if(!d) return; this.online=true; this.err=null;
+      if(patch){ Object.keys(d.data||{}).forEach(k=>{ this.pub=tSet(this.pub||{},d.path+"/"+k,d.data[k]); }); }
+      else { this.pub=tSet(this.pub||{},d.path,d.data); if(d.path==="/"){ this.ready=true; this.out.forEach(o=>{ this.pub=tSet(this.pub||{},o.p,o.v); }); } }
+      this.cb(); this.flush(); };
+    es.addEventListener("put",e=>h(e,false)); es.addEventListener("patch",e=>h(e,true));
+    es.addEventListener("cancel",()=>{ this.err="Zugriff verweigert"; this.cb(); });
+    es.addEventListener("auth_revoked",()=>{ this.err="Zugriff verweigert"; this.cb(); });
+    es.onopen=()=>{ this.online=true; this.cb(); };
+    es.onerror=()=>{ this.online=false; if(es.readyState===2&&!this.stopped){ clearTimeout(this._rt);
+        if(!this.ready){ this.req("pub/meta","GET").then(r=>{ if(r.status===401||r.status===403){ this.pub={}; this.ready=true; this.denied=true; this.cb(); } else this._rt=setTimeout(()=>this.start(),4000); }).catch(()=>{ this._rt=setTimeout(()=>this.start(),5000); }); }
+        else this._rt=setTimeout(()=>this.start(),5000); } this.cb(); };
+  }
+  claim(pw){ return fetch(FIREBASE_URL+"/tacok/"+this.tid+".json?x-http-method-override=PUT",{method:"POST",body:JSON.stringify(String(pw))}).then(r=>{ if(r.ok) return true; if(r.status===401||r.status===403) return false; throw new Error("http "+r.status); }); }
+  stop(){ this.stopped=true; clearTimeout(this._rt); clearTimeout(this._ft); if(this.es){ try{this.es.close();}catch(e){} } }
+  persist(){ lsSet("tac.out."+this.tid,this.out.length?this.out:null); }
+  req(path,method,body){ const url=this.base+"/"+path+".json"+(method==="GET"?"":"?x-http-method-override="+method); return fetch(url,method==="GET"?{cache:"no-store"}:{method:"POST",body:body==null?"":JSON.stringify(body)}); }
+  set(path,val){ const local=stamp(val,false); this.pub=tSet(this.pub||{},path,local); this.out.push({p:path,v:local,r:stamp(val,true)}); this.persist(); this.cb(); this.flush(); }
+  flush(){ if(this.busy||!this.out.length||this.stopped) return; this.busy=true; const o=this.out[0];
+    this.req("pub/"+o.p,o.r==null?"DELETE":"PUT",o.r).then(r=>{ if(r.ok){ this.out.shift(); this.persist(); this.busy=false; this.online=true; this.cb(); this.flush(); }
+        else if(r.status===401||r.status===403||r.status===400){ this.out.shift(); this.persist(); this.busy=false; toast("Speichern abgelehnt ("+r.status+")"); this.flush(); } else throw new Error("http "+r.status); })
+      .catch(()=>{ this.busy=false; this.online=false; this.cb(); clearTimeout(this._ft); this._ft=setTimeout(()=>this.flush(),4000); }); }
+  getPin(id){ return this.req("pins/"+id,"GET").then(r=>{ if(!r.ok) throw new Error("http"); return r.json(); }); }
+  setPin(id,v){ return this.req("pins/"+id,v==null?"DELETE":"PUT",v).then(r=>{ if(!r.ok) throw new Error("http"); return true; }); }
+  allPins(){ return this.req("pins","GET").then(r=>{ if(!r.ok) throw new Error("http"); return r.json(); }).then(x=>x||{}); }
+  exists(){ return this.req("pub/meta","GET").then(r=>{ if(!r.ok) throw new Error("http"); return r.json(); }).then(x=>!!x); }
+}
+
+/* ================= Zustand ================= */
+let T=null, store=null, DB={}, ME={pid:null,adm:false,admin:false}, ver=0, _c=null;
+function syncAdmin(){ ME.admin=!!(T&&(T.local||ME.adm||(ME.pid&&(DB.admins||{})[ME.pid]))); }
+let UI={tab:"home",f:{},G:null,sel:[],pair:0,showAll:false,prof:null,pins:null,ovl:null,form:null};
+function known(){ return lsGet("tac.known",[]); }
+function remember(){ if(!T||!DB.meta) return; const k=known().filter(x=>x.tid!==T.tid); k.unshift({tid:T.tid,name:DB.meta.name,local:!!T.local,fixed:!!DB.meta.fixed,last:Date.now()}); lsSet("tac.known",k.slice(0,12)); }
+function saveSess(){ if(T) lsSet("tac.sess."+T.tid,{pid:ME.pid,adm:ME.adm}); }
+function openT(tid,local){ closeT(true); T={tid,local:!!local}; const s=lsGet("tac.sess."+tid,{}); ME={pid:s.pid||null,adm:!!(s.adm||s.admin)||(!local&&!!lsGet("tac.master",null)),admin:false}; DB={}; syncAdmin(); UI.tab="over"; UI.G=null; UI.sel=[]; UI.prof=null; UI.pins=null;
+  store=local?new LocalStore(tid,onData):new FireStore(tid,onData); if(!local){ try{ history.replaceState(null,"","#t="+tid); }catch(e){} } store.start(); render(); }
+function closeT(silent){ if(store) store.stop(); store=null; T=null; DB={}; ME={pid:null,adm:false,admin:false}; UI.tab="home"; UI.ovl=null; if(!silent){ try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} render(); } }
+let _rq=false, _missT=null;
+function onData(){ DB=(store&&store.pub)||{}; ver++; if(store&&store.ready&&DB.meta){ remember(); if(ME.pid&&!(DB.players||{})[ME.pid]&&!_missT){ _missT=setTimeout(()=>{ _missT=null; if(ME.pid&&store&&store.ready&&DB.meta&&!(DB.players||{})[ME.pid]){ ME.pid=null; saveSess(); render(); } },8000); } } if(!_rq){ _rq=true; requestAnimationFrame(()=>{ _rq=false; render(); }); } }
+const fixed=()=>!!(DB.meta&&DB.meta.fixed);
+const PL=()=>DB.players||{}, TM=()=>DB.teams||{}, GM=()=>DB.games||{}, TB=()=>DB.tables||{}, ST=()=>DB.stages||{};
+const pname=id=>(PL()[id]||{}).name||"?";
+function tname(id){ const t=TM()[id]; if(!t) return "?"; return t.name||tacArr(t.p).map(pname).join(" & "); }
+function tplayers(id){ const t=TM()[id]; return t?tacArr(t.p):[]; }
+const uname=id=>fixed()?tname(id):pname(id);
+function activePlayers(){ return Object.keys(PL()).filter(id=>!PL()[id].out).sort((a,b)=>pname(a).localeCompare(pname(b),"de")); }
+function activeTeams(){ return Object.keys(TM()).filter(id=>!TM()[id].out&&!TM()[id].fin).sort((a,b)=>tname(a).localeCompare(tname(b),"de")); }
+function myTeam(){ if(!ME.pid) return null; return activeTeams().find(id=>tplayers(id).includes(ME.pid))||null; }
+function C(){ if(_c&&_c.k===ver) return _c.v; const S=tacSettings(DB.meta||{}); const unit=fixed()?"team":"player";
+  const ids=unit==="team"?activeTeams():activePlayers(); const comp=tacCompute(GM(),unit,ids,S,initMap(unit));
+  const exists=id=>unit==="team"?!!TM()[id]&&!TM()[id].fin:!!PL()[id];
+  const rank=tacRanking(comp.R,id=>exists(id)&&(comp.R.get(id).n>0||!((unit==="team"?TM():PL())[id]||{}).out));
+  const v={S,unit,comp,rank}; _c={k:ver,v}; return v; }
+function initMap(unit){ const o={}, src=unit==="team"?TM():PL(); Object.keys(src).forEach(id=>{ const r=src[id]; if(r&&typeof r.r0==="number") o[id]={r:r.r0,n:r.n0||0}; }); return o; }
+function playingSet(){ const s=new Set(); Object.values(TB()).forEach(t=>{ tacArr(t.a).concat(tacArr(t.b)).forEach(p=>s.add(p)); if(t.ta) s.add(t.ta); if(t.tb) s.add(t.tb); }); return s; }
+function sideNames(g,side){ if(fixed()||g.ta) { const tid=side==="a"?g.ta:g.tb; if(tid&&TM()[tid]) return tname(tid); } return tacArr(side==="a"?g.a:g.b).map(pname).join(" & "); }
+function canEnter(g){ if(ME.admin) return true; if(!ME.pid) return false; return tacArr(g.a).concat(tacArr(g.b)).includes(ME.pid); }
+
+/* ================= Rendern ================= */
+function render(){
+  syncAdmin();
+  const act=document.activeElement, aid=act&&act.id, sel=act&&act.selectionStart;
+  const inT=!!T;
+  $("subline").textContent=inT&&DB.meta?DB.meta.name:"Turnier · Rangliste · TAC-Zahl";
+  $("syncline").innerHTML=inT?syncHtml():"";
+  $("tabs").innerHTML=inT&&DB.meta?[["over","🏆 Übersicht"],["play","🎲 Partie"],["me","👤 Ich"]].concat(Object.keys(ST()).length||ME.admin?[["tour","🗂 Turnier"]]:[]).concat([["more","⚙️ Mehr"]]).map(([k,l])=>`<button class="tab ${UI.tab===k?"active":""}" data-act="tab" data-k="${k}">${l}</button>`).join(""):"";
+  let h="";
+  if(!inT) h=vHome();
+  else if(!store.ready) h=`<div class="box"><div class="hint" style="margin:0">Verbinde mit dem Turnier …${store.err?"<br><span class='warn'>"+esc(store.err)+"</span>":""}</div><button class="act sec" data-act="leave">Abbrechen</button></div>`;
+  else if(!DB.meta) h=`<div class="box"><b>Turnier nicht gefunden</b><div class="hint">Unter dem Code <span class="code">${esc(fmtCode(T.tid))}</span> gibt es kein Turnier. Bitte den Link oder Code prüfen.</div><button class="act sec" data-act="leave">Zurück</button></div>`;
+  else h=UI.tab==="over"?vOver():UI.tab==="play"?vPlay():UI.tab==="me"?vMe():UI.tab==="tour"?vTour():vMore();
+  $("app").innerHTML=h;
+  $("ovl").innerHTML=UI.ovl?`<div class="ovl"><div class="card">${UI.ovl}</div></div>`:(UI.prof&&inT&&DB.meta?`<div class="ovl"><div class="card">${vProfile(UI.prof,false)}<button class="act sec" data-act="closeProf">Schließen</button></div></div>`:"");
+  $("foot").textContent=inT?(T.local?"Testmodus · Daten nur auf diesem Gerät":"Live-Turnier · Änderungen erscheinen auf allen Geräten"):"Läuft im Browser · Live-Turniere brauchen Internet";
+  if(aid){ const el=$(aid); if(el&&el!==document.activeElement){ el.focus(); try{ if(sel!=null) el.setSelectionRange(sel,sel); }catch(e){} } }
+}
+function syncHtml(){ if(T.local) return `<span class="sync"><i></i>Testmodus (nur dieses Gerät)</span>`; const n=store.out.length;
+  if(store.err) return `<span class="sync err"><i></i>${esc(store.err)}</span>`;
+  if(!store.online) return `<span class="sync off"><i></i>offline${n?" · "+n+" Änderung"+(n>1?"en":"")+" warten":""}</span>`;
+  return `<span class="sync on"><i></i>live${n?" · sende …":""}</span>`; }
+const inp=(key,ph,extra)=>`<input type="text" id="f_${key}" data-f="${key}" placeholder="${esc(ph||"")}" value="${esc(UI.f[key]||"")}" autocomplete="off" ${extra||""}>`;
+
+/* ---------- Start ---------- */
+function vHome(){
+  const k=known(); let h="";
+  if(k.length){ h+=`<div class="box"><div class="sectionTitle first">Meine Turniere auf diesem Gerät</div>${k.map(x=>`<div class="game"><div class="l"><span class="w">${esc(x.name||"Turnier")}</span><span class="x">${x.local?"Testmodus":esc(fmtCode(x.tid))}</span></div><div class="row" style="margin-top:8px"><button class="mini go" data-act="open" data-tid="${esc(x.tid)}" data-local="${x.local?1:""}">Öffnen</button><button class="mini bad" data-act="forget" data-tid="${esc(x.tid)}" data-local="${x.local?1:""}">Aus Liste entfernen</button></div></div>`).join("")}</div>`; }
+  h+=`<div class="box"><div class="sectionTitle first">Einem Turnier beitreten</div>${inp("code","Turniercode, z. B. K7M2-QX9P-4TAB",'autocapitalize="characters"')}<button class="act" data-act="join" ${FIREBASE_URL?"":"disabled"}>Beitreten</button>${FIREBASE_URL?"":`<div class="warn">Keine Datenbank eingetragen – nur der Testmodus ist verfügbar.</div>`}<div class="hint">Am einfachsten: den Einladungslink oder QR-Code der Turnierleitung öffnen.</div></div>`;
+  const master=lsGet("tac.master",null);
+  if(!master&&!UI.f.showCreate) return h+`<div class="box"><div class="row" style="justify-content:space-between"><span class="hint" style="margin:0">Eigenes Turnier oder nur ausprobieren?</span><button class="mini" data-act="setf" data-k="showCreate" data-v="1">Turnier anlegen …</button></div></div>`;
+  h+=`<div class="box"><div class="sectionTitle first">Neues Turnier anlegen</div>
+    ${FIREBASE_URL?(master?`<div class="hint" style="margin:0">Betreiber-Passwort ist auf diesem Gerät gespeichert. <button class="mini" data-act="forgetMaster">vergessen</button></div>`:`<div class="hint" style="margin:0 0 8px">Live-Turniere kann nur der Betreiber dieser Seite anlegen. Wer ein eigenes Turnier möchte, fragt ihn – er richtet es ein und gibt die Turnierleitung weiter.</div><input type="password" id="f_master" data-f="master" placeholder="Betreiber-Passwort" value="${esc(UI.f.master||"")}" autocomplete="off">`):""}
+    <label class="fld">Name des Turniers</label>${inp("tname","z. B. TAC-Freizeit 2027")}
+    <label class="fld">Teams</label><div class="chips"><div class="chip ${!UI.f.fixed?"on":""}" data-act="setf" data-k="fixed" data-v="">Wechselnde Partner (Einzel-Rating)</div><div class="chip ${UI.f.fixed?"on":""}" data-act="setf" data-k="fixed" data-v="1">Feste Teams</div></div>
+    <div class="hint">${UI.f.fixed?"Jedes Team hat eine TAC-Zahl. Liga und Turnierbaum lassen sich später jederzeit dazuschalten.":"Jeder Spieler hat seine eigene TAC-Zahl und kann mit jedem zusammenspielen. Ein Finalbaum aus der Rangliste lässt sich später dazuschalten."}</div>
+    ${!UI.f.fixed?`<label class="fld">Eigene Kugeln bei Niederlage</label><div class="chips">${[["0.3","klein (±30 %)"],["0.6","deutlich (±60 %)"],["0","zählen nicht"]].map(([v,l])=>`<div class="chip ${(UI.f.gamma||"0.3")===v?"on":""}" data-act="setf" data-k="gamma" data-v="${v}">${l}</div>`).join("")}</div>`:""}
+    <label class="fld">Turnierleitung</label><div class="chips"><div class="chip ${UI.f.noplay?"":"on"}" data-act="setf" data-k="noplay" data-v="${UI.f.noplay?"":"1"}">Ich spiele selbst mit</div><div class="chip ${UI.f.firstAdmin?"on":""}" data-act="setf" data-k="firstAdmin" data-v="${UI.f.firstAdmin?"":"1"}">Erste Anmeldung wird Turnierleitung</div></div>
+    ${UI.f.noplay?"":`<div style="height:8px"></div>${inp("aname","Dein Name (Vorname oder Spitzname)")}`}
+    ${UI.f.firstAdmin?`<div class="hint">Für Turniere „auf Zuruf“: Du legst an, schickst den Link weiter, und wer sich als Erstes anmeldet, bekommt die Rechte der Turnierleitung. Du selbst behältst über Admin-PIN und Betreiber-Passwort immer Zugriff.</div>`:""}
+    <button class="act" data-act="create" data-local="" ${FIREBASE_URL?"":"disabled"}>Live-Turnier anlegen</button>
+    <button class="act sec" data-act="create" data-local="1">Als Test nur auf diesem Gerät anlegen</button>
+    <div class="hint">Im Testmodus bleibt alles auf diesem Gerät – gut zum Ausprobieren oder als Turnier-Tablet ohne Internet.</div></div>`;
+  return h;
+}
+
+/* ---------- Übersicht ---------- */
+function gameHtml(g,c){ const res=c.comp.perGame[g.id]; const home=tacLoserHome(g); const aw=g.w==="a";
+  const dl=(ids)=>res?ids.map(id=>res.d[id]!=null?`<span class="dl ${dcls(res.d[id])}">${sg(res.d[id])}</span>`:"").join(""):"";
+  const names=(side)=>{ if(c.unit==="team"){ const tid=side==="a"?g.ta:g.tb; return esc(tname(tid))+(res?dl([tid]):""); } return tacArr(side==="a"?g.a:g.b).map(id=>esc(pname(id))+(res?dl([id]):"")).join(" · "); };
+  const lm=tacArr(g.lm); const det=c.unit==="player"&&lm.length===2?` (${lm.join("+")})`:"";
+  const st=g.st&&ST()[g.st]?`<span class="tag">${esc(ST()[g.st].name||"Turnier")}</span>`:"";
+  const edit=(ME.admin||(ME.pid&&g.by===ME.pid))?`<button class="mini" data-act="editGame" data-id="${g.id}">✎</button>`:"";
+  return `<div class="game"><div class="l"><span class="${aw?"w":"x"}">${names("a")}</span><span class="sc">${aw?8:home}</span></div><div class="l"><span class="${!aw?"w":"x"}">${names("b")}</span><span class="sc">${!aw?8:home}</span></div><div class="meta"><span>${ago(g.t)}${det?" · Verlierer im Haus"+det:""}${st}</span>${edit}</div></div>`; }
+function tableHtml(id,t){ const g={a:t.a,b:t.b,ta:t.ta,tb:t.tb}; return `<div class="game"><div class="l"><span class="w">${esc(sideNames(g,"a"))}</span><span class="x">gegen</span></div><div class="l"><span class="w">${esc(sideNames(g,"b"))}</span><span class="tag live">läuft</span></div><div class="meta"><span>seit ${ago(t.t).replace("vor ","")}</span><span>${canEnter(g)?`<button class="mini go" data-act="tableResult" data-id="${id}">Ergebnis eintragen</button> <button class="mini bad" data-act="tableCancel" data-id="${id}">✖</button>`:""}</span></div></div>`; }
+function suggestions(c){ const play=playingSet();
+  if(c.unit==="player"){ const free=activePlayers().filter(id=>PL()[id].free&&!play.has(id)).map(id=>({id,since:PL()[id].free})); return {free,sg:tacSuggestPlayers(free,c.comp,c.S)}; }
+  const free=activeTeams().filter(id=>TM()[id].free&&!play.has(id)).map(id=>({id,since:TM()[id].free})); return {free,sg:tacSuggestTeams(free,c.comp,c.S)}; }
+function vOver(){
+  const c=C(), play=playingSet(); let h="";
+  // eigener Status
+  const myUnit=c.unit==="team"?myTeam():ME.pid;
+  if(myUnit){ const e=c.comp.R.get(myUnit)||{r:c.S.start,n:0}; const rec=c.unit==="team"?TM()[myUnit]:PL()[myUnit]; const isPlay=play.has(myUnit), isFree=!!(rec&&rec.free)&&!isPlay;
+    h+=`<div class="box"><div class="row" style="justify-content:space-between"><div><div class="sectionTitle first" style="margin-bottom:2px">${esc(uname(myUnit))}</div><span class="big">${Math.round(e.r)}</span> <span class="hint" style="margin:0">${e.prov?"vorläufig":"Platz "+(e.rank||"–")} · ${e.n} Partie${e.n===1?"":"n"}</span></div>
+      <div>${isPlay?`<span class="tag live">spielt gerade</span>`:`<button class="mini ${isFree?"on":"go"}" data-act="free" data-id="${myUnit}" data-v="${isFree?"":"1"}">${isFree?"✓ frei gemeldet – zurücknehmen":"🙋 Ich bin frei"}</button>`}</div></div></div>`; }
+  else if(!ME.pid&&!ME.admin){ h+=`<div class="box"><div class="hint" style="margin:0">Du schaust als Gast zu. Unter <b>👤 Ich</b> kannst du dich anmelden und mitspielen.</div></div>`; }
+  else if(c.unit==="team"&&ME.pid&&!myUnit){ h+=`<div class="box"><div class="hint" style="margin:0">Du hast noch kein Team. Unter <b>👤 Ich</b> kannst du eines gründen.</div></div>`; }
+  // laufende Partien
+  const tb=Object.keys(TB()).sort((a,b)=>(TB()[a].t||0)-(TB()[b].t||0));
+  if(tb.length){ h+=`<div class="box"><div class="sectionTitle first">Laufende Partien</div>${tb.map(id=>tableHtml(id,TB()[id])).join("")}</div>`; }
+  // Empfehlungen
+  const {free,sg:sug}=suggestions(c); const need=c.unit==="team"?2:4;
+  if(free.length){ h+=`<div class="box"><div class="sectionTitle first">Partieempfehlung · ${free.length} frei</div>`;
+    sug.tables.forEach((t,i)=>{ const g=c.unit==="team"?{ta:t.ta,tb:t.tb,a:tplayers(t.ta),b:tplayers(t.tb)}:{a:t.a,b:t.b};
+      h+=`<div class="game"><div class="l"><span class="w">${esc(sideNames(g,"a"))}</span><span class="x">${Math.round(t.E*100)} %</span></div><div class="l"><span class="w">${esc(sideNames(g,"b"))}</span><span class="x">${Math.round((1-t.E)*100)} %</span></div><div class="meta"><span>Siegchance laut TAC-Zahl</span>${ME.pid||ME.admin?`<button class="mini go" data-act="startSug" data-i="${i}">▶ Tisch starten</button>`:""}</div></div>`; });
+    if(sug.rest.length) h+=`<div class="hint">Wartet${sug.rest.length>1?"n":""}: ${sug.rest.map(id=>esc(uname(id))).join(", ")}${sug.tables.length?"":` – es fehl${need-sug.rest.length===1?"t":"en"} noch ${need-sug.rest.length}`}.</div>`;
+    if(ME.admin) h+=`<div class="hint">Als Turnierleitung kannst du unter „🎲 Partie“ jeden als frei melden oder Tische direkt setzen.</div>`;
+    h+=`</div>`; }
+  // Rangliste
+  h+=`<div class="box"><div class="sectionTitle first">Rangliste${c.unit==="team"?" · Teams":""}</div>`;
+  if(!c.rank.length) h+=`<div class="hint" style="margin:0">Noch ${c.unit==="team"?"keine Teams":"niemand angemeldet"}.</div>`;
+  else { h+=`<table class="rk"><tr><th>#</th><th>${c.unit==="team"?"Team":"Name"}</th><th>TAC-Zahl</th><th>Sp</th><th>S–N</th><th>Kugeln</th><th></th></tr>`;
+    c.rank.forEach(e=>{ const tr=Math.round(e.trend||0); const st=play.has(e.id)?`<span class="tag live">spielt</span>`:(((c.unit==="team"?TM():PL())[e.id]||{}).free?`<span class="tag free">frei</span>`:"");
+      h+=`<tr class="${e.id===myUnit?"me ":""}${e.prov?"prov":""}" data-act="prof" data-id="${e.id}"><td>${e.rank||"–"}</td><td>${esc(uname(e.id))}${e.prov&&e.n>0?`<span class="tag">vorläufig</span>`:""}${st}</td><td class="z">${Math.round(e.r)}</td><td>${e.n}</td><td>${e.w}–${e.l}</td><td>${e.kd>0?"+":""}${e.kd}</td><td class="${dcls(tr)}">${e.n?(tr>0?"▲":tr<0?"▼":"•"):""}</td></tr>`; });
+    h+=`</table><div class="hint">Kugeln = fehlende Kugeln der Gegner minus eigene fehlende. Pfeil = Tendenz der letzten drei Partien. „Vorläufig“ bis ${c.S.minGames} Partien. Zeile antippen für Details.</div>`; }
+  h+=`</div>`;
+  // letzte Partien
+  const gs=tacGamesSorted(GM()).reverse();
+  if(gs.length){ const show=UI.showAll?gs:gs.slice(0,8); h+=`<div class="box"><div class="sectionTitle first">Letzte Partien · ${gs.length} insgesamt</div>${show.map(g=>gameHtml(g,c)).join("")}${gs.length>8?`<button class="act sec" data-act="toggleAll">${UI.showAll?"Weniger zeigen":"Alle "+gs.length+" zeigen"}</button>`:""}</div>`; }
+  return h;
+}
+
+/* ---------- Partie ---------- */
+function newG(o){ return Object.assign({a:[],b:[],ta:null,tb:null,w:null,lm:[null,null],lh:null,editId:null,tableId:null,st:null,m:null,refree:false,t:null},o||{}); }
+function vPlay(){
+  if(UI.G) return vResult();
+  if(!ME.pid&&!ME.admin) return `<div class="box"><div class="hint" style="margin:0">Zum Eintragen bitte unter <b>👤 Ich</b> anmelden.</div></div>`;
+  const c=C(), play=playingSet(); let h=`<div class="box">`;
+  if(c.unit==="player"){
+    const ids=activePlayers(); h+=`<div class="sectionTitle first">1 · Vier Spieler wählen (${UI.sel.length}/4)</div>`;
+    if(ids.length<4) h+=`<div class="hint" style="margin:0">Es braucht mindestens vier angemeldete Spieler.</div>`;
+    h+=`<div class="chips">${ids.map(id=>{ const on=UI.sel.includes(id); const busy=play.has(id); return `<div class="chip ${on?"on":""} ${busy&&!on?"dim":""}" data-act="selP" data-id="${id}">${esc(pname(id))}${busy?" <small>spielt</small>":PL()[id].free?" <small>frei</small>":""}</div>`; }).join("")}</div>`;
+    if(UI.sel.length===4){ const s=UI.sel, opts=[[0,1,2,3],[0,2,1,3],[0,3,1,2]];
+      h+=`<div class="sectionTitle">2 · Wer spielt mit wem?</div><div class="chips">${opts.map((o,i)=>{ const a=[s[o[0]],s[o[1]]], b=[s[o[2]],s[o[3]]]; const r=tacRateGame({w:"a",lm:[2,2]},a,b,c.comp.R,c.S); const Ea=r.Ew; return `<div class="chip ${UI.pair===i?"on":""}" data-act="pair" data-i="${i}" style="flex:1 1 100%;justify-content:space-between"><span>${esc(pname(a[0]))} &amp; ${esc(pname(a[1]))} <small>gegen</small> ${esc(pname(b[0]))} &amp; ${esc(pname(b[1]))}</span><small>${Math.round(Ea*100)}:${Math.round((1-Ea)*100)}</small></div>`; }).join("")}</div>
+        <div class="row"><button class="act sec" data-act="startSel" style="flex:1">▶ Tisch starten</button><button class="act" data-act="resultSel" style="flex:1">Ergebnis eintragen</button></div>`; }
+    if(ME.admin){ h+=`<div class="sectionTitle">Turnierleitung · frei melden</div><div class="chips">${ids.filter(id=>!play.has(id)).map(id=>`<div class="chip ${PL()[id].free?"on":""}" data-act="free" data-id="${id}" data-v="${PL()[id].free?"":"1"}">${esc(pname(id))}</div>`).join("")}</div>`; }
+  } else {
+    const ids=activeTeams(); h+=`<div class="sectionTitle first">Zwei Teams wählen (${UI.sel.length}/2)</div>`;
+    if(ids.length<2) h+=`<div class="hint" style="margin:0">Es braucht mindestens zwei Teams. Teams entstehen unter „👤 Ich“${ME.admin?" oder „⚙️ Mehr“":""}.</div>`;
+    h+=`<div class="chips">${ids.map(id=>{ const on=UI.sel.includes(id); const busy=play.has(id); return `<div class="chip ${on?"on":""} ${busy&&!on?"dim":""}" data-act="selP" data-id="${id}">${esc(tname(id))}${busy?" <small>spielt</small>":TM()[id].free?" <small>frei</small>":""}</div>`; }).join("")}</div>`;
+    if(UI.sel.length===2){ const E=tacExpect((c.comp.R.get(UI.sel[0])||{r:c.S.start}).r,(c.comp.R.get(UI.sel[1])||{r:c.S.start}).r,c.S);
+      h+=`<div class="hint">Siegchance laut TAC-Zahl: ${Math.round(E*100)} : ${Math.round((1-E)*100)}</div><div class="row"><button class="act sec" data-act="startSel" style="flex:1">▶ Tisch starten</button><button class="act" data-act="resultSel" style="flex:1">Ergebnis eintragen</button></div>`; }
+    if(ME.admin){ h+=`<div class="sectionTitle">Turnierleitung · frei melden</div><div class="chips">${ids.filter(id=>!play.has(id)).map(id=>`<div class="chip ${TM()[id].free?"on":""}" data-act="free" data-id="${id}" data-v="${TM()[id].free?"":"1"}">${esc(tname(id))}</div>`).join("")}</div>`; }
+  }
+  h+=`</div>`;
+  const tb=Object.keys(TB()); if(tb.length) h+=`<div class="box"><div class="sectionTitle first">Laufende Partien</div>${tb.map(id=>tableHtml(id,TB()[id])).join("")}</div>`;
+  return h;
+}
+function gValid(G){ if(!G.w) return false; if(C().unit==="player") return G.lm[0]!=null&&G.lm[1]!=null&&G.lm[0]+G.lm[1]<=7; return G.lh!=null; }
+function vResult(){
+  const G=UI.G, c=C(); const g={a:G.a,b:G.b,ta:G.ta,tb:G.tb};
+  let h=`<div class="box"><div class="sectionTitle first">${G.editId?"Ergebnis korrigieren":"Ergebnis eintragen"}${G.st&&ST()[G.st]?" · "+esc(ST()[G.st].name||""):""}</div>
+    <div class="hint" style="margin:0">Wer hat gewonnen? Team antippen.</div>
+    <div class="vs"><div class="side ${G.w==="a"?"win":G.w?"lose":""}" data-act="win" data-w="a">${esc(sideNames(g,"a")).replace(" &amp; ","<br>")}${G.w==="a"?"<small>🏆 Sieger · 8 im Haus</small>":""}</div><div class="mid">vs</div><div class="side ${G.w==="b"?"win":G.w?"lose":""}" data-act="win" data-w="b">${esc(sideNames(g,"b")).replace(" &amp; ","<br>")}${G.w==="b"?"<small>🏆 Sieger · 8 im Haus</small>":""}</div></div>`;
+  if(G.w){ const lose=G.w==="a"?G.b:G.a;
+    if(c.unit==="player"){ h+=`<div class="sectionTitle">Kugeln der Verlierer im Haus</div>`;
+      lose.forEach((id,i)=>{ const other=G.lm[1-i]; h+=`<label class="fld" style="margin-top:${i?10:0}px">${esc(pname(id))}</label><div class="nums">${[0,1,2,3,4].map(n=>`<button class="${G.lm[i]===n?"on":""}" data-act="lm" data-i="${i}" data-n="${n}" ${other!=null&&other+n>7?"disabled":""}>${n}</button>`).join("")}</div>`; });
+      h+=`<div class="hint">Zusammen höchstens 7 – sonst hätte das Team gewonnen.</div>`; }
+    else { h+=`<div class="sectionTitle">Kugeln des Verliererteams im Haus</div><div class="nums">${[0,1,2,3,4,5,6,7].map(n=>`<button class="${G.lh===n?"on":""}" data-act="lh" data-n="${n}">${n}</button>`).join("")}</div>`; }
+    if(gValid(G)){ // Vorschau
+      const games=Object.assign({},GM()); if(G.editId) delete games[G.editId]; const ids=c.unit==="team"?activeTeams():activePlayers(); const base=G.editId?tacCompute(games,c.unit,ids,c.S,initMap(c.unit)):c.comp;
+      const sa=c.unit==="team"?[G.ta]:G.a, sb=c.unit==="team"?[G.tb]:G.b; const r=tacRateGame({w:G.w,lm:c.unit==="player"?G.lm:[],lh:G.lh},sa,sb,base.R,c.S);
+      h+=`<div class="sectionTitle">Das bedeutet${G.editId?" (ungefähr)":""}</div><div class="chips">${sa.concat(sb).map(id=>`<div class="chip on" style="cursor:default">${esc(uname(id))} <span class="dl ${dcls(r.d[id])}">${sg(r.d[id])}</span></div>`).join("")}</div>
+        <div class="hint">Erwartung des Siegers ${Math.round(r.Ew*100)} % · Kugelfaktor ×${r.M.toFixed(2).replace(".",",")} (${r.missing} fehlende Kugel${r.missing===1?"":"n"})</div>`; }
+    if(!G.editId&&!G.st) h+=`<div class="chips" style="margin-top:10px"><div class="chip ${G.refree?"on":""}" data-act="refree">Alle danach wieder als frei melden</div></div>`;
+  }
+  h+=`<div class="row"><button class="act sec" data-act="cancelG" style="flex:1">Abbrechen</button><button class="act" data-act="saveG" style="flex:2" ${gValid(G)?"":"disabled"}>✔ Speichern</button></div>`;
+  if(G.editId&&ME.admin) h+=`<button class="act sec" data-act="delGame" data-id="${G.editId}" style="color:var(--red2)">🗑 Partie löschen</button>`;
+  return h+`</div>`;
+}
+
+/* ---------- Ich / Profil ---------- */
+function spark(hist,S,r0){ if(hist.length<2) return ""; S={start:r0!=null?Math.round(r0):S.start}; const pts=[S.start].concat(hist.map(x=>x.r)); const mn=Math.min(...pts), mx=Math.max(...pts), W=300, H=70, pad=6; const sx=i=>pad+i*(W-2*pad)/(pts.length-1), sy=v=>H-pad-(mx===mn?0.5:(v-mn)/(mx-mn))*(H-2*pad);
+  const y0=sy(S.start); return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;margin-top:10px"><line x1="${pad}" x2="${W-pad}" y1="${y0.toFixed(1)}" y2="${y0.toFixed(1)}" stroke="#2c3547" stroke-width="1" stroke-dasharray="4 4"/><polyline fill="none" stroke="#5fe0cf" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="${pts.map((v,i)=>sx(i).toFixed(1)+","+sy(v).toFixed(1)).join(" ")}"/><circle cx="${sx(pts.length-1).toFixed(1)}" cy="${sy(pts[pts.length-1]).toFixed(1)}" r="4" fill="#5fe0cf" stroke="#1c2230" stroke-width="2"/><text x="${pad}" y="${Math.max(10,y0-4).toFixed(1)}" font-size="9" fill="#6b7791">${S.start}</text></svg>`; }
+function vProfile(id,own){
+  const c=C(), e=c.comp.R.get(id)||{r:c.S.start,n:0,w:0,l:0,kd:0,hist:[],prov:true}; const isTeam=c.unit==="team";
+  let h=`<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="sectionTitle first" style="margin-bottom:2px">${esc(uname(id))}${isTeam?` · ${tplayers(id).map(p=>esc(pname(p))).join(" & ")}`:""}</div><span class="big">${Math.round(e.r)}</span> <span class="hint" style="margin:0">TAC-Zahl${e.prov?" · vorläufig":""}</span></div></div>
+    <div class="stat"><div><b>${e.rank||"–"}</b><span>Platz</span></div><div><b>${e.n}</b><span>Partien</span></div><div><b>${e.w}–${e.l}</b><span>Siege–Ndl.</span></div><div><b>${e.kd>0?"+":""}${e.kd}</b><span>Kugeln</span></div></div>${spark(e.hist||[],c.S,e.r0)}${(()=>{ const rec=(isTeam?TM():PL())[id]||{}; return typeof rec.r0==="number"?`<div class="hint">Startzahl ${Math.round(rec.r0)}${rec.from?" – übernommen aus „"+esc(rec.from)+"“"+(rec.n0?" ("+rec.n0+" Partien)":""):" (von der Turnierleitung gesetzt)"}</div>`:""; })()}`;
+  if(!isTeam){ const pr=c.comp.partner[id]||{}; const ks=Object.keys(pr).sort((a,b)=>pr[b].n-pr[a].n||pr[b].d-pr[a].d);
+    if(ks.length) h+=`<div class="sectionTitle">Bilanz mit Partnern</div><table class="rk"><tr><th></th><th>Partner</th><th>Sp</th><th>Siege</th><th>± Zahl</th></tr>${ks.map(k=>`<tr><td></td><td>${esc(pname(k))}</td><td>${pr[k].n}</td><td>${pr[k].w}</td><td class="${dcls(pr[k].d)}">${sg(pr[k].d)}</td></tr>`).join("")}</table>`; }
+  const gs=tacGamesSorted(GM()).filter(g=>isTeam?(g.ta===id||g.tb===id):tacArr(g.a).concat(tacArr(g.b)).includes(id)).reverse();
+  if(gs.length) h+=`<div class="sectionTitle">Partien</div>${gs.slice(0,own?30:8).map(g=>gameHtml(g,c)).join("")}`;
+  return h;
+}
+function vMe(){
+  const c=C(); let h="";
+  if((T.local||ME.adm)&&activePlayers().length){ h+=`<div class="box"><label class="fld" style="margin-top:0">${T.local?"Ansicht als Spieler (Testmodus)":"Turnierleitung: Ansicht als"}</label><select data-chg="viewAs"><option value="">– niemand –</option>${activePlayers().map(id=>`<option value="${id}" ${ME.pid===id?"selected":""}>${esc(pname(id))}</option>`).join("")}</select></div>`; }
+  if(!ME.pid){
+    h+=`<div class="box"><div class="sectionTitle first">Neu dabei? Anmelden</div>${inp("regname","Dein Name (Vorname oder Spitzname)")}<button class="act" data-act="register">Mitmachen</button><div class="hint">Du bekommst eine 4-stellige PIN. Damit kommst du auch auf einem anderen Gerät wieder in dein Profil.</div></div>`;
+    if(activePlayers().length) h+=`<div class="box"><div class="sectionTitle first">Schon angemeldet? Einloggen</div><select data-chg="loginId" id="f_loginId"><option value="">Name wählen …</option>${activePlayers().map(id=>`<option value="${id}" ${UI.f.loginId===id?"selected":""}>${esc(pname(id))}</option>`).join("")}</select><div style="height:8px"></div><input type="tel" id="f_loginPin" data-f="loginPin" maxlength="4" inputmode="numeric" placeholder="PIN (4 Ziffern)" value="${esc(UI.f.loginPin||"")}" autocomplete="off"><button class="act sec" data-act="login">Einloggen</button><div class="hint">PIN vergessen? Die Turnierleitung kann sie nachschauen.</div></div>`;
+    return h; }
+  if(c.unit==="team"){ const mt=myTeam();
+    if(mt){ h+=`<div class="box">${vProfile(mt,true)}</div>`; }
+    else { const taken=new Set(); activeTeams().forEach(t=>tplayers(t).forEach(p=>taken.add(p))); const cand=activePlayers().filter(id=>id!==ME.pid&&!taken.has(id));
+      h+=`<div class="box"><div class="sectionTitle first">Team gründen</div><div class="hint" style="margin:0 0 8px">Angemeldet als <b>${esc(pname(ME.pid))}</b>. Wähle deinen Partner – er oder sie muss schon angemeldet sein.</div><select data-chg="tpartner" id="f_tpartner"><option value="">Partner wählen …</option>${cand.map(id=>`<option value="${id}" ${UI.f.tpartner===id?"selected":""}>${esc(pname(id))}</option>`).join("")}</select><div style="height:8px"></div>${inp("tmname","Teamname (optional)")}<button class="act" data-act="mkTeam">Team gründen</button></div>`; } }
+  else { h+=`<div class="box">${vProfile(ME.pid,true)}</div>`;
+    const me=c.comp.R.get(ME.pid)||{n:0}, rec=PL()[ME.pid]||{};
+    if(!T.local&&DB.meta.carry!==false&&me.n===0&&typeof rec.r0!=="number"){ const src=known().filter(x=>!x.local&&!x.fixed&&x.tid!==T.tid&&(lsGet("tac.sess."+x.tid,{}).pid));
+      if(src.length) h+=`<div class="box"><div class="sectionTitle first">Startzahl mitbringen</div><div class="hint" style="margin:0 0 8px">Du spielst auf diesem Gerät schon in einem anderen Turnier mit. Deine TAC-Zahl von dort kannst du als Startwert übernehmen – solange du hier noch keine Partie gespielt hast.</div>${src.map(x=>`<button class="act sec" data-act="carry" data-tid="${esc(x.tid)}">Aus „${esc(x.name||"Turnier")}“ übernehmen</button>`).join("")}</div>`; } }
+  h+=`<div class="box"><div class="row" style="justify-content:space-between"><span class="hint" style="margin:0">Angemeldet als <b>${esc(pname(ME.pid))}</b></span><span><button class="mini" data-act="showPin">PIN anzeigen</button> <button class="mini" data-act="logout">Abmelden</button></span></div></div>`;
+  return h;
+}
+
+/* ---------- Turnier (Liga / Baum) ---------- */
+function stageResults(sid){ const res={}; tacGamesSorted(GM()).forEach(g=>{ if(g.st===sid&&g.m){ res[g.m]={w:g.w==="a"?g.ta:g.tb,l:g.w==="a"?g.tb:g.ta,missing:8-tacLoserHome(g),gid:g.id}; } }); return res; }
+function stageStruct(s){ try{ return JSON.parse(s.json); }catch(e){ return null; } }
+function matchLine(sid,m,a,b,res,label){ const r=res[m]; const can=a&&b&&(ME.admin||(ME.pid&&tplayers(a).concat(tplayers(b)).includes(ME.pid)));
+  if(r) return `<div class="game"><div class="l"><span class="${r.w===a?"w":"x"}">${esc(tname(a))}</span><span class="sc">${r.w===a?8:8-r.missing}</span></div><div class="l"><span class="${r.w===b?"w":"x"}">${esc(tname(b))}</span><span class="sc">${r.w===b?8:8-r.missing}</span></div>${label||ME.admin?`<div class="meta"><span>${label||""}</span>${ME.admin?`<button class="mini" data-act="editGame" data-id="${r.gid}">✎</button>`:""}</div>`:""}</div>`;
+  return `<div class="game"><div class="l"><span>${a?esc(tname(a)):"<span class='x'>offen</span>"}</span></div><div class="l"><span>${b?esc(tname(b)):"<span class='x'>offen</span>"}</span></div><div class="meta"><span>${label||""}</span>${can?`<button class="mini go" data-act="stageMatch" data-sid="${sid}" data-m="${m}" data-a="${a}" data-b="${b}">Ergebnis</button>`:""}</div></div>`; }
+function vTour(){
+  let h=""; const sids=Object.keys(ST()).sort((a,b)=>(ST()[a].t||0)-(ST()[b].t||0));
+  if(!sids.length&&!ME.admin) return `<div class="box"><div class="hint" style="margin:0">Noch keine Liga und kein Turnierbaum angelegt.</div></div>`;
+  sids.forEach(sid=>{ const s=ST()[sid], X=stageStruct(s); if(!X) return; const res=stageResults(sid);
+    h+=`<div class="box"><div class="row" style="justify-content:space-between"><div class="sectionTitle first" style="margin:0">${s.type==="liga"?"Liga":"Turnierbaum"} · ${esc(s.name||"")}</div>${ME.admin?`<button class="mini bad" data-act="delStage" data-id="${sid}">löschen</button>`:""}</div>`;
+    if(s.type==="liga"){ X.groups.forEach(g=>{ const tab=tacLeagueTable(g,res,s.ppw||2);
+        h+=`<div class="sectionTitle">${X.groups.length>1?"Gruppe "+g.name:"Tabelle"}</div><table class="rk"><tr><th>#</th><th>Team</th><th>Sp</th><th>S–N</th><th>Pkt</th><th>Kugeln</th></tr>${tab.map(r=>`<tr><td>${r.pos}</td><td>${esc(tname(r.id))}</td><td>${r.sp}</td><td>${r.w}–${r.l}</td><td class="z">${r.pts}</td><td>${r.kd>0?"+":""}${r.kd}</td></tr>`).join("")}</table>`;
+        const rounds={}; g.matches.forEach(m=>{ (rounds[m.round]=rounds[m.round]||[]).push(m); });
+        Object.keys(rounds).forEach(r=>{ const open=rounds[r].filter(m=>!res[m.id]).length; h+=`<div class="sectionTitle">${X.groups.length>1?"Gruppe "+g.name+" · ":""}Spieltag ${r}${open?"":" ✓"}</div>${rounds[r].map(m=>matchLine(sid,m.id,m.a,m.b,res,"")).join("")}`; }); });
+      h+=`<div class="hint">Rangfolge: Punkte (${s.ppw||2} pro Sieg), dann Kugeldifferenz, dann direkter Vergleich.</div>`; }
+    else { const R=tacResolveBracket(X,res); if(R.champion) h+=`<div class="game" style="border-color:var(--green);text-align:center"><b>🏆 ${esc(tname(R.champion))}</b></div>`;
+      h+=`<div class="br">${R.rounds.map((ms,ri)=>`<div class="col"><h4>${tacRoundName(ri,R.rounds.length)}</h4>${ms.map(m=>m.bye?`<div class="game"><div class="l"><span class="w">${esc(tname(m.a||m.b))}</span><span class="x">Freilos</span></div></div>`:matchLine(sid,m.id,m.a,m.b,res,"")).join("")}</div>`).join("")}${R.third?`<div class="col"><h4>Spiel um Platz 3</h4>${matchLine(sid,"p3",R.third.a,R.third.b,res,"")}</div>`:""}</div>`; }
+    h+=`</div>`; });
+  if(ME.admin) h+=vStageForms();
+  return h;
+}
+function vStageForms(){
+  const f=UI.f, c=C(); let h=`<div class="box"><div class="sectionTitle first">Turnierleitung · Phase anlegen</div><div class="chips">${fixed()?`<div class="chip ${f.stype==="liga"?"on":""}" data-act="setf" data-k="stype" data-v="liga">Liga</div>`:""}<div class="chip ${f.stype==="ko"?"on":""}" data-act="setf" data-k="stype" data-v="ko">${fixed()?"Turnierbaum":"Finalbaum aus der Rangliste"}</div></div>`;
+  const nT=activeTeams().length;
+  if(f.stype==="liga"&&fixed()){
+    h+=`<label class="fld">Name</label>${inp("sname","z. B. Vorrunde")}<label class="fld">Gruppen (${nT} Teams)</label><div class="chips">${[1,2,3,4,6,8].filter(n=>n*2<=nT||n===1).map(n=>`<div class="chip ${(+f.groups||1)===n?"on":""}" data-act="setf" data-k="groups" data-v="${n}">${n}</div>`).join("")}</div>
+      <div class="chips" style="margin-top:8px"><div class="chip ${f.dbl?"on":""}" data-act="setf" data-k="dbl" data-v="${f.dbl?"":"1"}">Hin- und Rückrunde</div><div class="chip ${f.seedR?"on":""}" data-act="setf" data-k="seedR" data-v="${f.seedR?"":"1"}">Gruppen nach TAC-Zahl mischen (sonst gelost)</div></div>
+      ${(()=>{ const g=Math.max(1,+f.groups||1), per=Math.ceil(nT/g); const games=Math.round(g*per*(per-1)/2*(f.dbl?2:1)); return `<div class="hint">Etwa ${games} Partien, ${per-1+(per%2?1:0)}${f.dbl?" × 2":""} Spieltage.</div>`; })()}
+      <button class="act" data-act="mkLiga" ${nT>=2?"":"disabled"}>Liga anlegen</button>`; }
+  if(f.stype==="ko"){
+    h+=`<label class="fld">Name</label>${inp("sname","z. B. Finalrunde")}`;
+    if(fixed()){ const ligas=Object.keys(ST()).filter(s=>ST()[s].type==="liga");
+      h+=`<label class="fld">Teilnehmer</label><div class="chips">${[["all","alle "+nT+" Teams"]].concat([4,8,16].filter(n=>n<nT).map(n=>["top"+n,"Top "+n+" nach TAC-Zahl"])).concat(ligas.length?[["lg1","Gruppensieger"],["lg2","beste 2 je Gruppe"]]:[]).map(([v,l])=>`<div class="chip ${(f.src||"all")===v?"on":""}" data-act="setf" data-k="src" data-v="${v}">${l}</div>`).join("")}</div>
+        <label class="fld">Setzen</label><div class="chips"><div class="chip ${!f.seedR?"on":""}" data-act="setf" data-k="seedR" data-v="">gelost</div><div class="chip ${f.seedR?"on":""}" data-act="setf" data-k="seedR" data-v="1">nach TAC-Zahl (1 gegen Letzten)</div></div>`; }
+    else { const q=c.rank.filter(e=>!e.prov).length;
+      h+=`<label class="fld">Finalteams (${q} gewertete Spieler)</label><div class="chips">${[2,4,8].filter(n=>n*2<=Math.max(q,4)).map(n=>`<div class="chip ${(+f.nfin||4)===n?"on":""}" data-act="setf" data-k="nfin" data-v="${n}">${n} Teams (Top ${n*2})</div>`).join("")}</div>
+        <label class="fld">Teams bilden</label><div class="chips"><div class="chip ${f.fmeth!=="strong"?"on":""}" data-act="setf" data-k="fmeth" data-v="">ausgeglichen (1. mit Letztem)</div><div class="chip ${f.fmeth==="strong"?"on":""}" data-act="setf" data-k="fmeth" data-v="strong">nach Stärke (1. mit 2.)</div></div>
+        <div class="hint">Die Finalpartien zählen weiter für die TAC-Zahl jedes Einzelnen.</div>`; }
+    h+=`<div class="chips" style="margin-top:8px"><div class="chip ${f.third?"on":""}" data-act="setf" data-k="third" data-v="${f.third?"":"1"}">Spiel um Platz 3</div></div><button class="act" data-act="mkKo">Baum ${fixed()&&!f.seedR?"auslosen":"anlegen"}</button>`; }
+  return h+`</div>`;
+}
+
+/* ---------- Mehr / Admin ---------- */
+function joinUrl(){ return location.origin+location.pathname+location.search+"#t="+T.tid; }
+function vMore(){
+  const c=C(); let h="";
+  if(!T.local){ const url=joinUrl(); h+=`<div class="box" style="text-align:center"><div class="sectionTitle first">Einladung</div><div class="qr">${qrSvg(url,210)||""}</div><div class="code" style="margin-top:10px">${esc(fmtCode(T.tid))}</div><div class="hint" style="word-break:break-all">${esc(url)}</div><div class="row" style="justify-content:center;margin-top:8px"><button class="mini go" data-act="share">Link teilen</button><button class="mini" data-act="copy">Link kopieren</button></div></div>`; }
+  h+=`<div class="box"><div class="sectionTitle first">So wird gewertet</div><div class="hint" style="margin:0">Alle starten bei <b>1000</b>${!fixed()&&DB.meta.carry!==false&&!T.local?" (wer mag, bringt seine Zahl aus einem anderen Turnier als Startwert mit)":""}. ${fixed()?"Die Stärke eines Teams ist seine TAC-Zahl.":"Die Stärke eines Teams ist der Mittelwert beider Partner."} Daraus ergibt sich die Siegchance: 100 Punkte Vorsprung bedeuten 64 %, 200 Punkte 76 %.<br><br>
+    Wer gewinnt, bekommt Punkte – umso mehr, je unwahrscheinlicher der Sieg war. Wer verliert, gibt entsprechend ab. Die Höhe zählt mit: Fehlen dem Verlierer viele Kugeln, wiegt die Partie bis zu 30 % mehr, bei einem knappen 8:7 bis zu 30 % weniger.${!fixed()&&c.S.gamma>0?` Beim Verliererteam verliert weniger, wer mehr eigene Kugeln im Haus hat (bis ±${Math.round(c.S.gamma*100)} %).`:""}<br><br>
+    Die ersten Partien schlagen stärker aus (Faktor 40 in Partie 1–4, 30 bis Partie 10, danach 20), damit auch späte Einsteiger schnell richtig einsortiert werden. Bis ${c.S.minGames} Partien gilt die Zahl als vorläufig. Unterschiede unter etwa 50 Punkten sind nicht aussagekräftig – TAC bleibt ein Kartenspiel.</div></div>`;
+  if(!ME.admin){ h+=`<div class="box"><div class="sectionTitle first">Turnierleitung</div><input type="password" id="f_apin" data-f="apin" placeholder="Admin-PIN" value="${esc(UI.f.apin||"")}" autocomplete="off"><button class="act sec" data-act="adminLogin">Als Turnierleitung anmelden</button><div class="hint">Wer von der Turnierleitung Rechte bekommen hat, braucht das nicht – einfach unter „👤 Ich“ mit Name und PIN einloggen.</div></div>`; }
+  else {
+    h+=`<div class="box"><div class="sectionTitle first">Turnierleitung · Spieler</div>${inp("addname","Name nachtragen")}<button class="act sec" data-act="addPlayer">Spieler hinzufügen</button>
+      <div style="margin-top:10px">${Object.keys(PL()).sort((a,b)=>pname(a).localeCompare(pname(b),"de")).map(id=>{ const p=PL()[id]; const adm=!!(DB.admins||{})[id]; return `<div class="game"><div class="l"><span class="${p.out?"x":"w"}">${esc(p.name)}${p.out?" (ausgeschieden)":""}${adm?'<span class="tag free">Leitung</span>':""}${typeof p.r0==="number"?`<span class="tag">Start ${Math.round(p.r0)}</span>`:""}</span><span class="code" style="font-size:15px">${UI.pins?esc(UI.pins[id]||"–"):"••••"}</span></div><div class="row" style="margin-top:6px"><button class="mini" data-act="renameP" data-id="${id}">umbenennen</button><button class="mini" data-act="outP" data-id="${id}" data-v="${p.out?"":"1"}">${p.out?"wieder aufnehmen":"herausnehmen"}</button><button class="mini" data-act="newPin" data-id="${id}">neue PIN</button><button class="mini ${adm?"on":""}" data-act="grant" data-id="${id}" data-v="${adm?"":"1"}">${adm?"Leitung entziehen":"zur Leitung machen"}</button>${!fixed()?`<button class="mini" data-act="setR0" data-id="${id}">Startzahl</button>`:""}</div></div>`; }).join("")}</div>
+      <div class="row" style="margin-top:8px"><button class="mini go" data-act="loadPins">${UI.pins?"PINs verbergen":"PINs anzeigen"}</button>${UI.pins?`<span class="hint" style="margin:0">Admin-PIN: <b>${esc(UI.pins._admin||"–")}</b></span>`:""}</div></div>`;
+    if(fixed()||Object.keys(TM()).length){ const taken=new Set(); activeTeams().forEach(t=>tplayers(t).forEach(p=>taken.add(p))); const cand=activePlayers().filter(id=>!taken.has(id));
+      h+=`<div class="box"><div class="sectionTitle first">Turnierleitung · Teams</div>${fixed()?`<div class="row"><select class="grow" data-chg="at1" id="f_at1"><option value="">Spieler 1 …</option>${cand.map(id=>`<option value="${id}" ${UI.f.at1===id?"selected":""}>${esc(pname(id))}</option>`).join("")}</select><select class="grow" data-chg="at2" id="f_at2"><option value="">Spieler 2 …</option>${cand.map(id=>`<option value="${id}" ${UI.f.at2===id?"selected":""}>${esc(pname(id))}</option>`).join("")}</select></div><div style="height:8px"></div>${inp("atname","Teamname (optional)")}<button class="act sec" data-act="adminTeam">Team anlegen</button>`:""}
+        ${Object.keys(TM()).filter(id=>!TM()[id].out).map(id=>`<div class="game"><div class="l"><span class="w">${esc(tname(id))}${TM()[id].fin?'<span class="tag">Finalteam</span>':""}</span><span class="x">${tplayers(id).map(p=>esc(pname(p))).join(" & ")}</span></div><div class="row" style="margin-top:6px"><button class="mini" data-act="renameT" data-id="${id}">umbenennen</button>${fixed()?`<button class="mini" data-act="setR0" data-id="${id}" data-team="1">Startzahl${typeof TM()[id].r0==="number"?" "+Math.round(TM()[id].r0):""}</button>`:""}<button class="mini bad" data-act="outT" data-id="${id}">auflösen</button></div></div>`).join("")}</div>`; }
+    h+=`<div class="box"><div class="sectionTitle first">Turnierleitung · Einstellungen</div>
+      ${!fixed()?`<label class="fld" style="margin-top:0">Eigene Kugeln bei Niederlage</label><div class="chips">${[[0.3,"klein (±30 %)"],[0.6,"deutlich (±60 %)"],[0,"zählen nicht"]].map(([v,l])=>`<div class="chip ${c.S.gamma===v?"on":""}" data-act="setMeta" data-k="gamma" data-v="${v}">${l}</div>`).join("")}</div>`:""}
+      <label class="fld">Vorläufig bis … Partien</label><div class="chips">${[1,2,3,4,5].map(n=>`<div class="chip ${c.S.minGames===n?"on":""}" data-act="setMeta" data-k="minGames" data-v="${n}">${n}</div>`).join("")}</div>
+      ${!fixed()&&!T.local?`<label class="fld">Startzahl aus anderem Turnier mitbringen</label><div class="chips"><div class="chip ${DB.meta.carry!==false?"on":""}" data-act="setMetaB" data-k="carry" data-v="1">erlaubt</div><div class="chip ${DB.meta.carry===false?"on":""}" data-act="setMetaB" data-k="carry" data-v="">nicht erlaubt</div></div>`:""}
+      ${DB.meta.firstAdmin?`<div class="warn">Offen: Die erste Anmeldung wird Turnierleitung. <button class="mini" data-act="setMetaB" data-k="firstAdmin" data-v="">abschalten</button></div>`:""}
+      <div class="hint">Änderungen wirken rückwirkend – alle Zahlen werden aus dem Partieprotokoll neu berechnet.</div>
+      <div class="row" style="margin-top:10px"><button class="mini" data-act="export">⬇ Sicherung (JSON)</button><button class="mini" data-act="print">🖨 Rangliste drucken</button>${T.local?`<button class="mini" data-act="demo">🎲 Demo-Daten erzeugen</button>`:""}</div></div>`;
+  }
+  h+=`<div class="box"><button class="act sec" style="margin-top:0" data-act="leave">Turnier verlassen (zur Startseite)</button>${ME.adm&&!T.local?`<button class="act sec" data-act="adminOut">Turnierleitung abmelden (Admin-PIN)</button>`:""}</div>`;
+  return h;
+}
+
+/* ================= Aktionen ================= */
+function setFree(id,on){ store.set((fixed()?"teams/":"players/")+id+"/free",on?"@now":null); }
+function startTable(g){ const id=nid("t"); const o={t:"@now",a:g.a,b:g.b,by:ME.pid||"admin"}; if(g.ta){ o.ta=g.ta; o.tb=g.tb; } store.set("tables/"+id,o);
+  (fixed()?[g.ta,g.tb]:g.a.concat(g.b)).forEach(x=>{ const rec=(fixed()?TM():PL())[x]; if(rec&&rec.free) setFree(x,false); }); toast("Tisch gestartet – viel Spaß!"); }
+function gFromSel(){ if(fixed()){ const [ta,tb]=UI.sel; return {ta,tb,a:tplayers(ta),b:tplayers(tb)}; } const s=UI.sel, o=[[0,1,2,3],[0,2,1,3],[0,3,1,2]][UI.pair]; return {a:[s[o[0]],s[o[1]]],b:[s[o[2]],s[o[3]]]}; }
+function register(name,login,creator){ name=String(name||"").trim().replace(/\s+/g," "); if(name.length<2){ toast("Bitte einen Namen eingeben."); return Promise.resolve(null); }
+  if(Object.values(PL()).some(p=>p.name.toLowerCase()===name.toLowerCase())){ toast("Den Namen gibt es schon – bitte einloggen oder einen Zusatz wählen."); return Promise.resolve(null); }
+  const pid=nid("p"), pin=newPin();
+  return store.setPin(pid,pin).then(()=>{ store.set("players/"+pid,{name,t:"@now"}); let first=false; if(login&&!creator&&DB.meta&&DB.meta.firstAdmin){ first=true; store.set("admins/"+pid,true); store.set("meta/firstAdmin",null); }
+    if(login){ ME.pid=pid; saveSess(); } if(UI.pins) UI.pins[pid]=pin; return {pid,pin,name,first}; }).catch(()=>{ toast("Keine Verbindung – bitte gleich nochmal versuchen."); return null; }); }
+function pinOvl(name,pin,admin){ UI.ovl=`<div class="sectionTitle first">${admin?"Admin-PIN der Turnierleitung":"PIN für "+esc(name)}</div><div class="pin">${esc(pin)}</div><div class="hint" style="text-align:center">${admin?"Mit dieser PIN meldest du dich auf anderen Geräten als Turnierleitung an. Bitte notieren!":"Bitte merken oder notieren. Mit Name und PIN kommst du auf jedem Gerät in dein Profil. Vergessen? Die Turnierleitung kann nachschauen."}</div><button class="act" data-act="closeOvl">Verstanden</button>`; }
+const ACT={
+  tab(d){ UI.tab=d.k; UI.G=null; render(); window.scrollTo(0,0); },
+  setf(d){ UI.f[d.k]=d.v; render(); },
+  open(d){ openT(d.tid,!!d.local); },
+  forget(d){ if(!confirm("Turnier aus der Liste dieses Geräts entfernen?"+(d.local?" Die Testdaten werden gelöscht.":" Das Turnier selbst bleibt bestehen."))) return; lsSet("tac.known",known().filter(x=>x.tid!==d.tid)); if(d.local) lsSet("tac.local."+d.tid,null); lsSet("tac.sess."+d.tid,null); render(); },
+  join(){ const code=String(UI.f.code||"").toUpperCase().replace(/[^A-Z0-9]/g,""); if(code.length<10){ toast("Der Code hat mindestens 10 Zeichen."); return; } openT(code,false); },
+  leave(){ closeT(false); },
+  create(d){ const name=String(UI.f.tname||"").trim()||"TAC-Turnier"; const an=String(UI.f.aname||"").trim(); const local=!!d.local;
+    if(!UI.f.noplay&&an.length<2){ toast("Bitte deinen Namen eintragen (oder „Ich spiele selbst mit“ abwählen)."); return; }
+    const master=local?null:(lsGet("tac.master",null)||String(UI.f.master||"")); if(!local&&!master){ toast("Bitte das Betreiber-Passwort eingeben."); return; }
+    const tid=(local?"LOKAL":"")+rid(local?7:12), apin=newPin(); const meta={name,fixed:!!UI.f.fixed,gamma:UI.f.fixed?0:parseFloat(UI.f.gamma||"0.3"),minGames:3,carry:true,t:"@now",v:2}; if(UI.f.firstAdmin) meta.firstAdmin=true;
+    const s=local?new LocalStore(tid,()=>{}):new FireStore(tid,()=>{});
+    const go=()=>{ lsSet("tac.sess."+tid,{pid:null,adm:true}); openT(tid,local); store.set("meta",meta);
+      const fin=(r)=>{ pinOvl("",apin,true); if(r&&r.pin) UI.ovl=UI.ovl.replace('<button class="act"',`<div class="sectionTitle">Deine Spieler-PIN (${esc(r.name)})</div><div class="pin" style="font-size:32px">${esc(r.pin)}</div><div class="hint" style="text-align:center">Die brauchst du nur, um dich auf einem anderen Gerät als Spieler einzuloggen.</div><button class="act"`); UI.f.tname=""; render(); };
+      if(!UI.f.noplay){ register(an,true,true).then(r=>{ if(r) store.set("admins/"+r.pid,true); fin(r); }); } else fin(); };
+    if(local){ s.setPin("_admin",apin).then(go); }
+    else { toast("Lege Turnier an …"); s.claim(master).then(ok=>{ if(!ok){ lsSet("tac.master",null); toast("Das Betreiber-Passwort stimmt nicht."); render(); return; } lsSet("tac.master",master); UI.f.master=""; return s.setPin("_admin",apin).then(go); }).catch(()=>toast("Keine Verbindung zur Datenbank. Internet prüfen.")); } },
+  forgetMaster(){ lsSet("tac.master",null); render(); },
+  prof(d){ UI.prof=d.id; render(); }, closeProf(){ UI.prof=null; render(); }, closeOvl(){ UI.ovl=null; render(); },
+  toggleAll(){ UI.showAll=!UI.showAll; render(); },
+  free(d){ setFree(d.id,!!d.v); },
+  selP(d){ const max=fixed()?2:4; const i=UI.sel.indexOf(d.id); if(i>=0) UI.sel.splice(i,1); else if(UI.sel.length<max) UI.sel.push(d.id); else toast(fixed()?"Es sind schon zwei Teams gewählt.":"Es sind schon vier gewählt."); UI.pair=0; render(); },
+  pair(d){ UI.pair=+d.i; render(); },
+  startSel(){ const g=gFromSel(); const play=playingSet(); if((fixed()?[g.ta,g.tb]:g.a.concat(g.b)).some(x=>play.has(x))){ if(!confirm("Mindestens einer spielt laut App schon an einem anderen Tisch. Trotzdem starten?")) return; } startTable(g); UI.sel=[]; UI.tab="over"; render(); },
+  resultSel(){ UI.G=newG(gFromSel()); render(); window.scrollTo(0,0); },
+  startSug(d){ const c=C(), t=suggestions(c).sg.tables[+d.i]; if(!t) return; startTable(c.unit==="team"?{ta:t.ta,tb:t.tb,a:tplayers(t.ta),b:tplayers(t.tb)}:{a:t.a,b:t.b}); },
+  tableResult(d){ const t=TB()[d.id]; if(!t) return; UI.G=newG({a:tacArr(t.a),b:tacArr(t.b),ta:t.ta||null,tb:t.tb||null,tableId:d.id,refree:true}); UI.tab="play"; render(); window.scrollTo(0,0); },
+  tableCancel(d){ if(confirm("Laufende Partie ohne Ergebnis abbrechen?")) store.set("tables/"+d.id,null); },
+  stageMatch(d){ UI.G=newG({ta:d.a,tb:d.b,a:tplayers(d.a),b:tplayers(d.b),st:d.sid,m:d.m}); UI.tab="play"; render(); window.scrollTo(0,0); },
+  win(d){ const G=UI.G; if(G.w!==d.w){ G.w=d.w; G.lm=[null,null]; G.lh=null; } render(); },
+  lm(d){ UI.G.lm[+d.i]=+d.n; render(); }, lh(d){ UI.G.lh=+d.n; render(); }, refree(){ UI.G.refree=!UI.G.refree; render(); },
+  cancelG(){ UI.G=null; render(); },
+  saveG(){ const G=UI.G, c=C(); if(!gValid(G)) return; if(!canEnter(G)){ toast("Nur Mitspieler dieser Partie oder die Turnierleitung dürfen eintragen."); return; }
+    const id=G.editId||nid("g"); const o={t:G.editId&&G.t?G.t:"@now",a:G.a,b:G.b,w:G.w,by:G.by||ME.pid||"admin"};
+    if(c.unit==="player"){ o.lm=G.lm.slice(); o.lh=G.lm[0]+G.lm[1]; } else o.lh=G.lh;
+    if(G.ta){ o.ta=G.ta; o.tb=G.tb; } if(G.st){ o.st=G.st; o.m=G.m; }
+    store.set("games/"+id,o); if(G.tableId) store.set("tables/"+G.tableId,null);
+    if(G.refree) (fixed()?[G.ta,G.tb]:G.a.concat(G.b)).forEach(x=>setFree(x,true));
+    const back=G.st?"tour":"over"; UI.G=null; UI.sel=[]; UI.tab=back; toast(G.editId?"Ergebnis korrigiert.":"Ergebnis gespeichert."); render(); window.scrollTo(0,0); },
+  editGame(d){ const g=GM()[d.id]; if(!g) return; const lm=tacArr(g.lm); UI.prof=null; UI.G=newG({a:tacArr(g.a),b:tacArr(g.b),ta:g.ta||null,tb:g.tb||null,w:g.w,lm:lm.length===2?lm:[null,null],lh:g.lh!=null?g.lh:null,editId:d.id,st:g.st||null,m:g.m||null,t:g.t,by:g.by}); UI.tab="play"; render(); window.scrollTo(0,0); },
+  delGame(d){ if(!confirm("Diese Partie endgültig löschen? Die Rangliste wird neu berechnet.")) return; store.set("games/"+d.id,null); UI.G=null; UI.tab="over"; render(); },
+  register(){ register(UI.f.regname,true).then(r=>{ if(r){ UI.f.regname=""; pinOvl(r.name,r.pin,false); if(r.first) UI.ovl=UI.ovl.replace('<button class="act"','<div class="warn" style="text-align:center">Du bist die erste Anmeldung und damit <b>Turnierleitung</b>: Unter „⚙️ Mehr“ kannst du Spieler nachtragen, Ergebnisse korrigieren und die Leitung weitergeben.</div><button class="act"'); render(); } }); },
+  login(){ const id=UI.f.loginId, pin=String(UI.f.loginPin||"").trim(); if(!id||pin.length!==4){ toast("Name wählen und 4-stellige PIN eingeben."); return; }
+    store.getPin(id).then(p=>{ if(p&&String(p)===pin){ ME.pid=id; saveSess(); UI.f.loginPin=""; toast("Hallo "+pname(id)+"!"); render(); } else toast("PIN stimmt nicht."); }).catch(()=>toast("Keine Verbindung.")); },
+  logout(){ ME.pid=null; saveSess(); render(); },
+  showPin(){ store.getPin(ME.pid).then(p=>{ pinOvl(pname(ME.pid),p||"–",false); render(); }).catch(()=>toast("Keine Verbindung.")); },
+  mkTeam(){ const p2=UI.f.tpartner; if(!p2){ toast("Bitte einen Partner wählen."); return; } const id=nid("m"); store.set("teams/"+id,{name:String(UI.f.tmname||"").trim(),p:[ME.pid,p2],t:"@now"}); UI.f.tpartner=""; UI.f.tmname=""; toast("Team gegründet."); },
+  adminLogin(){ const pin=String(UI.f.apin||"").trim(); if(!pin) return; const ok=()=>{ ME.adm=true; saveSess(); UI.f.apin=""; toast("Als Turnierleitung angemeldet."); render(); };
+    if(/^\d{4}$/.test(pin)) store.getPin("_admin").then(p=>{ if(p&&String(p)===pin) ok(); else toast("Admin-PIN stimmt nicht."); }).catch(()=>toast("Keine Verbindung."));
+    else store.claim(pin).then(y=>{ if(y){ lsSet("tac.master",pin); ok(); } else toast("Weder Admin-PIN noch Betreiber-Passwort."); }).catch(()=>toast("Keine Verbindung.")); },
+  adminOut(){ ME.adm=false; UI.pins=null; saveSess(); render(); },
+  grant(d){ const on=!!d.v; if(!on&&d.id===ME.pid&&!ME.adm&&!confirm("Du gibst damit deine eigenen Rechte als Turnierleitung ab. Fortfahren?")) return; store.set("admins/"+d.id,on?true:null); toast(on?pname(d.id)+" gehört jetzt zur Turnierleitung.":"Rechte entzogen."); },
+  setR0(d){ const team=!!d.team, rec=(team?TM():PL())[d.id]||{}; const v=prompt("Startzahl für "+(team?tname(d.id):pname(d.id))+" (leer = 1000):",typeof rec.r0==="number"?Math.round(rec.r0):""); if(v==null) return; const n=parseInt(v,10); const base=(team?"teams/":"players/")+d.id;
+    if(!v.trim()||isNaN(n)){ store.set(base+"/r0",null); store.set(base+"/n0",null); store.set(base+"/from",null); } else { store.set(base+"/r0",Math.max(400,Math.min(1800,n))); store.set(base+"/from",null); } },
+  carry(d){ const other=lsGet("tac.sess."+d.tid,{}).pid; if(!other||!ME.pid) return; toast("Lese deine Zahl …");
+    fetch(FIREBASE_URL+"/tac/"+d.tid+"/pub.json",{cache:"no-store"}).then(r=>{ if(!r.ok) throw new Error("http"); return r.json(); }).then(pub=>{ if(!pub||!pub.meta||pub.meta.fixed||!(pub.players||{})[other]){ toast("Dort gibt es keine Einzel-Zahl für dich."); return; }
+      const S2=tacSettings(pub.meta), init={}; Object.keys(pub.players).forEach(id=>{ const r=pub.players[id]; if(typeof r.r0==="number") init[id]={r:r.r0,n:r.n0||0}; });
+      const e=tacCompute(pub.games||{},"player",[other],S2,init).R.get(other); const r=Math.round(e.r), n=e.nk;
+      if(!n){ toast("Dort hast du noch keine Partie gespielt."); return; }
+      if(!confirm("Startzahl "+r+" aus „"+pub.meta.name+"“ ("+n+" Partie"+(n===1?"":"n")+") übernehmen? Das lässt sich nur von der Turnierleitung wieder ändern.")) return;
+      store.set("players/"+ME.pid+"/r0",r); store.set("players/"+ME.pid+"/n0",n); store.set("players/"+ME.pid+"/from",pub.meta.name); toast("Startzahl "+r+" übernommen."); }).catch(()=>toast("Das andere Turnier ist gerade nicht erreichbar.")); },
+  addPlayer(){ register(UI.f.addname,false).then(r=>{ if(r){ UI.f.addname=""; pinOvl(r.name,r.pin,false); render(); } }); },
+  loadPins(){ if(UI.pins){ UI.pins=null; render(); return; } store.allPins().then(p=>{ UI.pins=p; render(); }).catch(()=>toast("Keine Verbindung.")); },
+  renameP(d){ const n=prompt("Neuer Name:",pname(d.id)); if(n&&n.trim()) store.set("players/"+d.id+"/name",n.trim()); },
+  outP(d){ store.set("players/"+d.id+"/out",d.v?true:null); if(d.v) store.set("players/"+d.id+"/free",null); },
+  newPin(d){ const pin=newPin(); store.setPin(d.id,pin).then(()=>{ if(UI.pins) UI.pins[d.id]=pin; pinOvl(pname(d.id),pin,false); render(); }).catch(()=>toast("Keine Verbindung.")); },
+  adminTeam(){ const a=UI.f.at1,b=UI.f.at2; if(!a||!b||a===b){ toast("Bitte zwei verschiedene Spieler wählen."); return; } store.set("teams/"+nid("m"),{name:String(UI.f.atname||"").trim(),p:[a,b],t:"@now"}); UI.f.at1=UI.f.at2=UI.f.atname=""; },
+  renameT(d){ const n=prompt("Teamname:",tname(d.id)); if(n!=null) store.set("teams/"+d.id+"/name",n.trim()); },
+  outT(d){ if(confirm("Team auflösen? Gespielte Partien bleiben in der Wertung.")) { const used=Object.values(GM()).some(g=>g.ta===d.id||g.tb===d.id); store.set("teams/"+d.id+(used?"/out":""),used?true:null); } },
+  setMeta(d){ store.set("meta/"+d.k,parseFloat(d.v)); },
+  setMetaB(d){ store.set("meta/"+d.k,d.k==="firstAdmin"?(d.v?true:null):!!d.v); },
+  share(){ const url=joinUrl(); if(navigator.share){ navigator.share({title:DB.meta.name,text:"TAC-Turnier „"+DB.meta.name+"“ – hier mitmachen:",url}).catch(()=>{}); } else ACT.copy(); },
+  copy(){ const url=joinUrl(); (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>toast("Link kopiert.")).catch(()=>prompt("Link kopieren:",url)); },
+  export(){ const blob=new Blob([JSON.stringify({exported:new Date().toISOString(),tid:T.tid,pub:DB},null,1)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="tac-"+(DB.meta.name||"turnier").replace(/[^\wäöüÄÖÜß-]+/g,"_")+".json"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); },
+  print(){ UI.tab="over"; UI.showAll=false; render(); setTimeout(()=>window.print(),150); },
+  delStage(d){ if(confirm("Diese Phase löschen? Die gespielten Partien bleiben in der TAC-Zahl-Wertung.")) store.set("stages/"+d.id,null); },
+  mkLiga(){ const c=C(); let teams=activeTeams(); const order=id=>(c.comp.R.get(id)||{r:c.S.start}).r; teams=UI.f.seedR?teams.sort((a,b)=>order(b)-order(a)):tacShuffle(teams);
+    const L=tacMakeLeague(teams,Math.max(1,+UI.f.groups||1),!!UI.f.dbl); store.set("stages/"+nid("s"),{type:"liga",name:String(UI.f.sname||"").trim()||"Liga",t:"@now",ppw:2,json:JSON.stringify(L)}); UI.f.stype=""; UI.f.sname=""; toast("Liga angelegt."); },
+  mkKo(){ const c=C(), sid=nid("s"); const rOf=id=>(c.comp.R.get(id)||{r:c.S.start}).r; let seeds=[];
+    if(fixed()){ let teams=activeTeams(); const src=UI.f.src||"all"; const byR=teams.slice().sort((a,b)=>rOf(b)-rOf(a));
+      if(/^top/.test(src)) teams=byR.slice(0,+src.slice(3));
+      else if(src==="lg1"||src==="lg2"){ const ls=Object.keys(ST()).filter(s=>ST()[s].type==="liga").sort((a,b)=>(ST()[b].t||0)-(ST()[a].t||0))[0]; const X=stageStruct(ST()[ls]); const res=stageResults(ls); const rows=X.groups.map(g=>tacLeagueTable(g,res,ST()[ls].ppw||2)); const G=rows.length;
+        teams=rows.map(r=>r[0]&&r[0].id).filter(Boolean); if(src==="lg2"){ const ru=new Array(G); rows.forEach((r,j)=>{ const pj=(G%2===0)?(j^1):j; ru[G-1-pj]=r[1]&&r[1].id; }); teams=teams.concat(ru.filter(Boolean)); } seeds=teams; }
+      if(!seeds.length) seeds=UI.f.seedR?teams.slice().sort((a,b)=>rOf(b)-rOf(a)):tacShuffle(teams); }
+    else { const ranked=c.rank.filter(e=>!e.prov).map(e=>e.id); const n=+UI.f.nfin||4; if(ranked.length<n*2){ toast("Dafür braucht es "+(n*2)+" gewertete Spieler – aktuell "+ranked.length+"."); return; }
+      const pairs=tacFormTeams(ranked,n,UI.f.fmeth==="strong"?"strong":"balanced"); const made=pairs.map(p=>{ const id=nid("m"); store.set("teams/"+id,{name:"",p:p,t:"@now",fin:sid}); return {id,r:(rOf(p[0])+rOf(p[1]))/2}; }); seeds=made.sort((a,b)=>b.r-a.r).map(x=>x.id); }
+    if(seeds.length<2){ toast("Es braucht mindestens zwei Teams."); return; }
+    store.set("stages/"+sid,{type:"ko",name:String(UI.f.sname||"").trim()||(fixed()?"Turnierbaum":"Finale"),t:"@now",json:JSON.stringify(tacMakeBracket(seeds,!!UI.f.third))}); UI.f.stype=""; UI.f.sname=""; toast("Baum angelegt."); },
+  demo(){ if(Object.keys(GM()).length&&!confirm("Es gibt schon Partien. Trotzdem Demo-Daten dazu erzeugen?")) return;
+    const names=["Anna","Ben","Cem","Dana","Emil","Fine","Gregor","Hanna","Ivo","Jule","Karl","Lea","Milan","Nora","Ole","Pia","Quentin","Rosa","Sven","Tessa"]; const th={}; const ids=[]; let t0=Date.now()-3*86400000;
+    names.forEach(n=>{ if(Object.values(PL()).some(p=>p.name===n)) return; const id=nid("p")+ids.length; ids.push(id); th[id]=(Math.random()+Math.random()+Math.random()-1.5)*160; store.setPin(id,newPin()); store.set("players/"+id,{name:n,t:t0}); });
+    if(fixed()){ const tms=[]; for(let i=0;i+1<ids.length;i+=2){ const id=nid("m")+i; tms.push(id); store.set("teams/"+id,{name:"",p:[ids[i],ids[i+1]],t:t0}); }
+      for(let k=0;k<45;k++){ const s=tacShuffle(tms); const ta=s[0],tb=s[1]; const sa=(th[tplayers(ta)[0]]+th[tplayers(ta)[1]])/2, sb=(th[tplayers(tb)[0]]+th[tplayers(tb)[1]])/2; const aw=Math.random()<1/(1+Math.pow(10,(sb-sa)/400)); t0+=Math.round(40*60000*Math.random())+600000; store.set("games/"+nid("g")+k,{t:t0,ta,tb,a:tplayers(ta),b:tplayers(tb),w:aw?"a":"b",lh:Math.floor(Math.random()*8),by:"admin"}); } }
+    else { for(let k=0;k<70;k++){ const s=tacShuffle(ids.slice(0,k<45?16:20)); const a=[s[0],s[1]], b=[s[2],s[3]]; const sa=(th[a[0]]+th[a[1]])/2, sb=(th[b[0]]+th[b[1]])/2; const aw=Math.random()<1/(1+Math.pow(10,(sb-sa)/400)); const h=Math.floor(Math.random()*8); let x=Math.round(h*Math.random()); x=Math.max(h-4,Math.min(4,x)); t0+=Math.round(40*60000*Math.random())+600000; store.set("games/"+nid("g")+k,{t:t0,a,b,w:aw?"a":"b",lm:[x,h-x],lh:h,by:"admin"}); } }
+    toast("Demo-Daten erzeugt."); }
+};
+document.addEventListener("click",e=>{ const el=e.target.closest("[data-act]"); if(!el||el.disabled) return; const f=ACT[el.dataset.act]; if(f){ e.preventDefault(); f(el.dataset,el); } });
+document.addEventListener("input",e=>{ const el=e.target; if(el.dataset&&el.dataset.f){ UI.f[el.dataset.f]=el.value; } });
+document.addEventListener("change",e=>{ const el=e.target; if(el.dataset&&el.dataset.chg){ const k=el.dataset.chg; if(k==="viewAs"){ ME.pid=el.value||null; saveSess(); render(); } else { UI.f[k]=el.value; } } });
+document.addEventListener("keydown",e=>{ if(e.key!=="Enter") return; const el=e.target; if(!el.dataset||!el.dataset.f) return; const map={code:"join",regname:"register",loginPin:"login",apin:"adminLogin",addname:"addPlayer"}; const a=map[el.dataset.f]; if(a){ e.preventDefault(); ACT[a]({}); } });
+window.addEventListener("hashchange",()=>{ const m=/t=([A-Za-z0-9]+)/.exec(location.hash); if(m&&(!T||T.tid!==m[1].toUpperCase())) openT(m[1].toUpperCase(),false); });
+setInterval(()=>{ if(T&&store&&store.ready&&(UI.tab==="over"||UI.tab==="play")&&!UI.G&&!UI.ovl&&!(document.activeElement&&/INPUT|SELECT/.test(document.activeElement.tagName))) render(); },60000);
+(function init(){ const m=/t=([A-Za-z0-9]+)/.exec(location.hash); if(m&&FIREBASE_URL) openT(m[1].toUpperCase(),false); else render(); })();
+</script>
+</body>
+</html>
