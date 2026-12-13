@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d0f13">
+<title>GOLEM ARCANA · Zugbegleiter</title>
+<style>
+  :root{
+    --bg:#0d0f13; --bg2:#151922; --card:#1c2230; --card2:#232b3d;
+    --line:#2c3547; --ink:#f2f5fa; --mut:#9aa7bd; --mut2:#6b7791;
+    --ga:#38b6ff; --ga2:#86d4ff; --amber:#f5a623; --green:#3ecf8e;
+    --red:#e23b3b; --red2:#ff5a4d; --vio:#a78bfa;
+    --shadow:0 8px 30px rgba(0,0,0,.45); --r:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(1200px 500px at 50% -200px,rgba(56,182,255,.13),transparent 60%),var(--bg);
+    color:var(--ink);min-height:100vh;padding:0 0 90px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:720px;margin:0 auto;padding:0 14px}
+  header{text-align:center;padding:22px 16px 6px}
+  .stars{letter-spacing:8px;font-size:13px;opacity:.6}
+  h1{margin:2px 0 0;font-size:24px;letter-spacing:4px;font-weight:800}
+  h1 .hl{color:var(--ga2)}
+  .sub{color:var(--mut);font-size:13px;margin-top:4px}
+  .sync{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mut2);margin-top:5px}
+  .sync i{width:8px;height:8px;border-radius:50%;background:var(--mut2);display:inline-block}
+  .sync.on i{background:var(--green)} .sync.off i{background:var(--amber)} .sync.err i{background:var(--red2)}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-top:14px;box-shadow:var(--shadow)}
+  .sectionTitle{font-size:12px;color:var(--mut);letter-spacing:1px;text-transform:uppercase;font-weight:800;margin:16px 0 8px}
+  .sectionTitle:first-child{margin-top:0}
+  input[type=text],input[type=password]{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--ink);padding:12px;border-radius:10px;font-size:16px;outline:none}
+  input:focus{border-color:var(--ga)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .grow{flex:1;min-width:0}
+  button{font-family:inherit;color:inherit}
+  button.act{width:100%;padding:15px;border:none;border-radius:14px;font-size:16.5px;font-weight:800;letter-spacing:.4px;cursor:pointer;color:#06202f;margin-top:14px;
+    background:linear-gradient(180deg,var(--ga2),#2a9be0);box-shadow:0 6px 20px rgba(56,182,255,.3);transition:transform .08s}
+  button.act:active{transform:scale(.98)}
+  button.act:disabled{opacity:.4;box-shadow:none;cursor:default}
+  button.act.sec{background:var(--card2);border:1px solid var(--line);box-shadow:none;font-size:14.5px;padding:12px;color:var(--ink)}
+  button.act.good{background:linear-gradient(180deg,#4bd89b,#2b9e69);box-shadow:0 6px 20px rgba(62,207,142,.3);color:#04261a}
+  button.act.warnb{background:linear-gradient(180deg,#ffb84d,#e08a12);box-shadow:none;color:#2a1700}
+  .mini{padding:9px 12px;font-size:13px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer;font-weight:600}
+  .mini:disabled{opacity:.3;cursor:default}
+  .mini.on{border-color:var(--ga);color:var(--ga2)}
+  .hint{font-size:12px;color:var(--mut2);margin-top:10px;line-height:1.5}
+  .warn{font-size:12.5px;color:var(--amber);margin-top:10px;line-height:1.5}
+  .prow{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .prow .idx{flex:0 0 30px;height:30px;border-radius:8px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:var(--mut)}
+  .prow input{flex:1}
+  .del{background:transparent;border:none;color:var(--red2);font-size:20px;cursor:pointer;padding:4px 6px;line-height:1}
+  .addbtn{margin-top:10px;width:100%;padding:10px;border-radius:10px;border:1px dashed var(--line);background:transparent;color:var(--mut);cursor:pointer;font-weight:600}
+  .modecard{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:8px;cursor:pointer;background:var(--bg2)}
+  .modecard.on{border-color:var(--ga);background:rgba(56,182,255,.08)}
+  .modecard b{display:block;font-size:14.5px}
+  .modecard span{color:var(--mut);font-size:12.5px;line-height:1.45;display:block;margin-top:2px}
+  .modecard .tag{float:right;font-size:11px;font-weight:800;color:var(--ga2);letter-spacing:.5px;text-transform:uppercase;margin-left:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{padding:9px 13px;border-radius:20px;border:1.5px solid var(--line);background:var(--bg2);font-weight:700;font-size:14px;cursor:pointer;color:var(--ink)}
+  .chip.on{border-color:var(--ga);background:rgba(56,182,255,.14);color:var(--ga2)}
+  .chip.sm{padding:6px 10px;font-size:12.5px}
+  .chip small{font-weight:600;color:var(--mut2);margin-left:4px}
+  .chip:disabled{opacity:.35;cursor:default}
+  .badge{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;padding:2px 7px;border-radius:20px;background:var(--card2);color:var(--mut);border:1px solid var(--line);vertical-align:middle;margin-left:6px;white-space:nowrap}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+
+  /* Spielansicht */
+  .turn{display:flex;align-items:center;gap:12px}
+  .rnd{min-width:52px;height:52px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--ga2),#2a9be0);color:#06202f;font-weight:800}
+  .rnd b{font-size:19px;line-height:1} .rnd span{font-size:9px;letter-spacing:1px;text-transform:uppercase;opacity:.8}
+  .turn .who{flex:1;min-width:0} .turn .who b{font-size:17px;display:block} .turn .who span{color:var(--mut);font-size:12.5px}
+  .uplist{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-size:13px;line-height:1.55}
+  .uplist b{font-size:11.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--ga2)}
+  .uplist ul{margin:6px 0 0;padding-left:18px} .uplist li{margin:2px 0}
+  .uplist li.rem{color:var(--mut)}
+  .note{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:rgba(245,166,35,.09);border:1px solid rgba(245,166,35,.3);font-size:12.5px;margin-top:6px}
+  .note span{flex:1} .note b{color:var(--amber);white-space:nowrap}
+  .tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 0 2px;scrollbar-width:none} .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;padding:8px 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:13.5px;cursor:pointer;text-align:left;line-height:1.25}
+  .tab small{display:block;font-weight:600;font-size:11px;color:var(--mut2)}
+  .tab.on{border-color:var(--ga);background:rgba(56,182,255,.12)}
+  .tab.cur b::after{content:" ●";color:var(--green);font-size:10px}
+  .res{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .rs{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}
+  .rs .lb{font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--mut);font-weight:800}
+  .rs .vl{font-size:24px;font-weight:800;line-height:1.2} .rs .vl small{font-size:13px;color:var(--mut2);font-weight:700}
+  .rs.ap .vl{color:var(--ga2)} .rs.neg .vl{color:var(--red2)}
+  .rs .pm{display:flex;gap:4px;justify-content:center;margin-top:4px}
+  .pm button{flex:1;max-width:44px;padding:6px 0;border-radius:8px;border:1px solid var(--line);background:var(--card2);font-weight:800;font-size:13px;cursor:pointer}
+  .unit{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--fc,var(--line));border-radius:14px;margin-top:10px;overflow:hidden}
+  .unit.dead{opacity:.45}
+  .uhead{display:flex;align-items:center;gap:8px;padding:11px 12px 6px;cursor:pointer}
+  .uname{flex:1;min-width:0;font-weight:800;font-size:15.5px}
+  .ustat{font-size:12.5px;color:var(--mut);white-space:nowrap;font-weight:700}
+  .ustat b{color:var(--ink)} .ustat .up{color:var(--green)} .ustat .dn{color:var(--red2)}
+  .lpline{display:flex;align-items:center;gap:8px;padding:0 12px 10px}
+  .lpbar{flex:1;height:10px;border-radius:6px;background:var(--bg2);overflow:hidden;border:1px solid var(--line)}
+  .lpbar i{display:block;height:100%;background:linear-gradient(90deg,#3ecf8e,#7be0b1)} .lpbar i.mid{background:linear-gradient(90deg,#f5a623,#ffc866)} .lpbar i.low{background:linear-gradient(90deg,#e23b3b,#ff7a6e)}
+  .lpbtn{padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card2);font-weight:800;font-size:13.5px;cursor:pointer;white-space:nowrap}
+  .fxs{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
+  .fx{font-size:11.5px;font-weight:700;padding:4px 8px;border-radius:8px;background:rgba(167,139,250,.13);border:1px solid rgba(167,139,250,.35);color:#cdbcff}
+  .fx.cd{background:rgba(245,166,35,.1);border-color:rgba(245,166,35,.3);color:#ffd08a}
+  .fx.mv{background:rgba(56,182,255,.1);border-color:rgba(56,182,255,.3);color:var(--ga2)}
+  .ubody{border-top:1px solid var(--line);padding:10px 12px 12px;background:rgba(0,0,0,.12)}
+  .ab{display:flex;width:100%;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);cursor:pointer;margin-top:7px}
+  .ab:disabled{opacity:.4;cursor:default;text-decoration:line-through}
+  .ab .nm{flex:1;min-width:0} .ab .nm b{display:block;font-size:14.5px} .ab .nm span{display:block;font-size:12px;color:var(--mut);margin-top:1px;line-height:1.4}
+  .ab .cost{flex:0 0 auto;text-align:center;min-width:46px;padding:5px 6px;border-radius:10px;background:var(--card2);border:1px solid var(--line);font-weight:800;font-size:15px;line-height:1.1}
+  .ab .cost small{display:block;font-size:9.5px;letter-spacing:.6px;color:var(--mut);font-weight:800}
+  .ab.hot .cost{border-color:var(--amber);color:var(--amber)}
+  .pips{letter-spacing:2px;color:var(--amber);font-size:11px}
+  .ptxt{font-size:12px;color:var(--mut);line-height:1.5;margin-top:8px}
+  .ptxt b{color:var(--ink)}
+  .abl{font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--mut2);font-weight:800;margin-top:12px}
+  .abl:first-child{margin-top:0}
+  .logl{font-size:12.5px;line-height:1.5;padding:7px 0;border-top:1px solid var(--line);color:var(--mut)}
+  .logl:first-child{border-top:none}
+  .logr{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--ga2);font-weight:800;margin:14px 0 2px}
+  .win{text-align:center;padding:18px;border-radius:var(--r);margin-top:14px;background:linear-gradient(180deg,rgba(245,166,35,.14),var(--card));border:1px solid rgba(245,166,35,.4)}
+  .win b{font-size:19px;display:block;margin-top:4px} .win span{color:var(--mut);font-size:13px}
+
+  /* Armeen / Karten */
+  .army{border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;margin-top:8px;background:var(--bg2);display:block;width:100%;text-align:left;cursor:pointer}
+  .army b{font-size:14.5px} .army .ah{display:flex;gap:8px;align-items:baseline} .army .ah b{flex:1;min-width:0} .army .meta{font-size:12px;color:var(--ga2);font-weight:800;white-space:nowrap}
+  .army .ln{display:block;color:var(--mut);font-size:12.5px;line-height:1.45;margin-top:3px} .army .ln b{font-size:13.5px;color:var(--ink)}
+  .army.dup{border-color:var(--amber)}
+  .grow2{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+  .grow2:first-of-type{border-top:none}
+  .ck{flex:0 0 30px;height:30px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg2);cursor:pointer;font-weight:800;font-size:15px;color:var(--ga2)}
+  .ck.on{border-color:var(--ga);background:rgba(56,182,255,.18)}
+  .gi{flex:1;min-width:0} .gi b{font-size:14.5px} .gi .mt{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+  .gsub{padding:0 0 10px 38px}
+  .stat3{display:flex;gap:8px;margin-top:8px}
+  .stat3 div{flex:1;text-align:center;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:6px 4px;font-weight:800;font-size:16px}
+  .stat3 small{display:block;font-size:9.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--mut);font-weight:800}
+  table.tt{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:8px}
+  table.tt th,table.tt td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:center}
+  table.tt th{font-size:10.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--mut)} table.tt td:first-child,table.tt th:first-child{text-align:left}
+  .rules p{font-size:13.5px;line-height:1.6;margin:8px 0;color:#d5dcea} .rules b{color:var(--ink)}
+
+  /* Overlay */
+  .ovl{position:fixed;inset:0;background:rgba(8,10,14,.92);z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:0;backdrop-filter:blur(4px)}
+  .ovl .card{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:18px 16px 22px;max-width:560px;width:100%;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow)}
+  @media(min-width:600px){ .ovl{align-items:center;padding:18px} .ovl .card{border-radius:18px} }
+  .ovl h3{margin:0 0 2px;font-size:19px} .ovl h3 small{display:block;font-size:12.5px;color:var(--mut);font-weight:600;margin-top:2px}
+  .step{display:flex;align-items:center;gap:6px}
+  .step button{width:40px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card2);font-weight:800;font-size:14px;cursor:pointer}
+  .step b{min-width:46px;text-align:center;font-size:17px}
+  .frow{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}
+  .frow:first-of-type{border-top:none} .frow .grow b{display:block} .frow .grow span{display:block;color:var(--mut);font-size:12px}
+  .calc{border:1px solid var(--line);border-radius:12px;background:var(--bg2);padding:10px 12px;margin-top:8px}
+  .calc .hd{display:flex;align-items:baseline;gap:8px} .calc .hd b{flex:1;font-size:14.5px} .calc .pc{font-size:22px;font-weight:800;color:var(--ga2)}
+  .calc .ln{font-size:11.5px;color:var(--mut);line-height:1.5;margin-top:3px}
+  .calc .out{margin-top:6px;font-weight:800;font-size:14.5px} .out.hit{color:var(--green)} .out.miss{color:var(--red2)} .out.crit{color:var(--amber)}
+  .dice{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:6px}
+  .dice button{padding:10px 0;border-radius:8px;border:1px solid var(--line);background:var(--bg2);font-weight:800;font-size:15px;cursor:pointer}
+  .dice button.on{background:rgba(56,182,255,.25);border-color:var(--ga)}
+  .rollbig{text-align:center;font-size:44px;font-weight:800;letter-spacing:4px;margin-top:10px;color:var(--ga2)}
+  .qr{background:#fff;border-radius:12px;padding:6px;display:inline-block;line-height:0}
+  .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:18px;letter-spacing:2px;font-weight:700;color:var(--ga2)}
+  .foot{text-align:center;color:var(--mut2);font-size:11px;margin-top:26px;padding:0 14px}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#e6f5ff;color:#06202f;padding:10px 16px;border-radius:12px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60;max-width:90vw;text-align:center}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @keyframes pop{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .ovl .card.anim{animation:pop .22s ease both}
+</style>
+</head>
+<body>
+<header>
+  <div class="stars">✦ ✧ ✦</div>
+  <h1>GOLEM <span class="hl">ARCANA</span></h1>
+  <div class="sub">Zugbegleiter · Armeen · Trefferrechner</div>
+  <div id="syncline"></div>
+</header>
+<div class="wrap" id="app"></div>
+<div class="foot" id="foot"></div>
+<div id="toast"></div>
+<script>
+"use strict";
+/* ===== Minimaler QR-Code-Erzeuger (Byte-Modus, Fehlerkorrektur M, Version 1–6) ===== */
+function qrMatrix(text){
+  const bytes=[...new TextEncoder().encode(text)];
+  const CAP=[0,14,26,42,62,84,106]; let v=1; while(v<=6&&bytes.length>CAP[v]) v++; if(v>6) return null;
+  const EC=[null,[10,[[1,16]]],[16,[[1,28]]],[26,[[1,44]]],[18,[[2,32]]],[24,[[2,43]]],[16,[[4,27]]]];
+  const ecLen=EC[v][0], groups=EC[v][1], totalData=groups.reduce((a,g)=>a+g[0]*g[1],0);
+  const bits=[]; const push=(val,len)=>{ for(let i=len-1;i>=0;i--) bits.push((val>>i)&1); };
+  push(4,4); push(bytes.length,8); bytes.forEach(b=>push(b,8));
+  for(let i=0;i<4&&bits.length<totalData*8;i++) bits.push(0); while(bits.length%8) bits.push(0);
+  const data=[]; for(let i=0;i<bits.length;i+=8){ let x=0; for(let j=0;j<8;j++) x=(x<<1)|bits[i+j]; data.push(x); }
+  for(let p=0;data.length<totalData;p++) data.push(p%2?0x11:0xEC);
+  const EXP=new Array(512), LOG=new Array(256); let x=1; for(let i=0;i<255;i++){ EXP[i]=x; LOG[x]=i; x<<=1; if(x&256) x^=0x11D; } for(let i=255;i<512;i++) EXP[i]=EXP[i-255];
+  const mul=(a,b)=>a&&b?EXP[LOG[a]+LOG[b]]:0;
+  let gen=[1]; for(let i=0;i<ecLen;i++){ const ng=new Array(gen.length+1).fill(0); gen.forEach((c,j)=>{ ng[j]^=c; ng[j+1]^=mul(c,EXP[i]); }); gen=ng; }
+  const rs=d=>{ const r=new Array(ecLen).fill(0); d.forEach(b=>{ const f=b^r.shift(); r.push(0); if(f) for(let i=0;i<ecLen;i++) r[i]^=mul(gen[i+1],f); }); return r; };
+  const blocks=[]; let off=0; groups.forEach(g=>{ for(let i=0;i<g[0];i++){ const dd=data.slice(off,off+g[1]); off+=g[1]; blocks.push({d:dd,e:rs(dd)}); } });
+  const cw=[]; const maxD=Math.max(...blocks.map(b=>b.d.length));
+  for(let i=0;i<maxD;i++) blocks.forEach(b=>{ if(i<b.d.length) cw.push(b.d[i]); }); for(let i=0;i<ecLen;i++) blocks.forEach(b=>cw.push(b.e[i]));
+  const n=17+4*v, M=[], F=[]; for(let i=0;i<n;i++){ M.push(new Array(n).fill(0)); F.push(new Array(n).fill(false)); }
+  const set=(r,c,val)=>{ M[r][c]=val?1:0; F[r][c]=true; };
+  const finder=(r0,c0)=>{ for(let r=-1;r<=7;r++) for(let c=-1;c<=7;c++){ const rr=r0+r, cc=c0+c; if(rr<0||cc<0||rr>=n||cc>=n) continue; set(rr,cc,r>=0&&r<=6&&c>=0&&c<=6&&(r===0||r===6||c===0||c===6||(r>=2&&r<=4&&c>=2&&c<=4))); } };
+  finder(0,0); finder(0,n-7); finder(n-7,0);
+  for(let i=8;i<n-8;i++){ set(6,i,i%2===0); set(i,6,i%2===0); }
+  if(v>=2){ const a=n-7; for(let r=-2;r<=2;r++) for(let c=-2;c<=2;c++) set(a+r,a+c,Math.max(Math.abs(r),Math.abs(c))!==1); }
+  set(n-8,8,1);
+  for(let i=0;i<9;i++){ if(!F[8][i]) set(8,i,0); if(!F[i][8]) set(i,8,0); }
+  for(let i=0;i<8;i++){ if(!F[8][n-1-i]) set(8,n-1-i,0); if(!F[n-1-i][8]) set(n-1-i,8,0); }
+  const all=[]; cw.forEach(b=>{ for(let i=7;i>=0;i--) all.push((b>>i)&1); });
+  let k=0, up=true;
+  for(let c=n-1;c>0;c-=2){ if(c===6) c--; for(let i=0;i<n;i++){ const r=up?n-1-i:i; for(let j=0;j<2;j++){ const cc=c-j; if(!F[r][cc]){ M[r][cc]=k<all.length?all[k]:0; k++; } } } up=!up; }
+  const MASK=[(r,c)=>(r+c)%2===0,(r,c)=>r%2===0,(r,c)=>c%3===0,(r,c)=>(r+c)%3===0,(r,c)=>(Math.floor(r/2)+Math.floor(c/3))%2===0,(r,c)=>(r*c)%2+(r*c)%3===0,(r,c)=>((r*c)%2+(r*c)%3)%2===0,(r,c)=>((r+c)%2+(r*c)%3)%2===0];
+  const fmtBits=m=>{ const d=m; let rem=d<<10; for(let i=14;i>=10;i--) if((rem>>i)&1) rem^=0x537<<(i-10); return ((d<<10)|rem)^0x5412; };
+  const build=m=>{ const Q=M.map(r=>r.slice()); for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(!F[r][c]&&MASK[m](r,c)) Q[r][c]^=1;
+    const fb=fmtBits(m), bit=i=>(fb>>i)&1;
+    for(let i=0;i<=5;i++) Q[i][8]=bit(i); Q[7][8]=bit(6); Q[8][8]=bit(7); Q[8][7]=bit(8); for(let i=9;i<15;i++) Q[8][14-i]=bit(i);
+    for(let i=0;i<8;i++) Q[8][n-1-i]=bit(i); for(let i=8;i<15;i++) Q[n-15+i][8]=bit(i); Q[n-8][8]=1; return Q; };
+  const penalty=Q=>{ let p=0;
+    for(let r=0;r<n;r++){ let run=1; for(let c=1;c<n;c++){ if(Q[r][c]===Q[r][c-1]){ run++; if(run===5)p+=3; else if(run>5)p++; } else run=1; } }
+    for(let c=0;c<n;c++){ let run=1; for(let r=1;r<n;r++){ if(Q[r][c]===Q[r-1][c]){ run++; if(run===5)p+=3; else if(run>5)p++; } else run=1; } }
+    for(let r=0;r<n-1;r++) for(let c=0;c<n-1;c++){ const q=Q[r][c]; if(q===Q[r][c+1]&&q===Q[r+1][c]&&q===Q[r+1][c+1]) p+=3; }
+    const pat=[1,0,1,1,1,0,1,0,0,0,0], tap=[0,0,0,0,1,0,1,1,1,0,1];
+    for(let r=0;r<n;r++) for(let c=0;c<=n-11;c++){ let a=true,b=true,a2=true,b2=true; for(let i=0;i<11;i++){ if(Q[r][c+i]!==pat[i])a=false; if(Q[r][c+i]!==tap[i])b=false; if(Q[c+i][r]!==pat[i])a2=false; if(Q[c+i][r]!==tap[i])b2=false; } if(a)p+=40; if(b)p+=40; if(a2)p+=40; if(b2)p+=40; }
+    let dark=0; Q.forEach(r=>r.forEach(x=>dark+=x)); p+=Math.floor(Math.abs(dark*100/(n*n)-50)/5)*10; return p; };
+  let best=null; for(let m=0;m<8;m++){ const Q=build(m), p=penalty(Q); if(!best||p<best.p) best={p,Q}; }
+  return best.Q;
+}
+function qrSvg(text, px){
+  const Q=qrMatrix(text); if(!Q) return ""; const n=Q.length, q=4; let d="";
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(Q[r][c]) d+="M"+(c+q)+" "+(r+q)+"h1v1h-1z";
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(n+2*q)+' '+(n+2*q)+'" width="'+(px||220)+'" height="'+(px||220)+'" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>';
+}
+
+</script>
+<script>
+"use strict";
+/* ===== Golem Arcana – Daten aus Florians deutschen Karten (Grundbox + 6 Erweiterungen) ===== */
+const GA_SIZE={W:{n:"Kriegswicht",b:1,i:0},O:{n:"Oger",b:1,i:1},T:{n:"Titan",b:2,i:2},K:{n:"Koloss",b:4,i:3}};
+const GA_ARK={D:{n:"Durani",c:"#e9b949"},G:{n:"Gudanna",c:"#e2553b"},U:{n:"Urugal",c:"#a78bfa"},Z:{n:"Zikia",c:"#5fcf7a"}};
+const GA_SETS={gb:"Grundbox",ww:"Vorkämpfer des Westlichen Windes",ok:"Kabal der Onyx-Kliffe",gs:"Vorboten des Großen Stammes",pl:"Plünderer des Verfluchten Landes",ja:"Durani-Koloss Jagara",va:"Gudanna-Koloss Valkali"};
+/* Gelände: Bewegungskosten (Laufen) und Deckung nach Größe [Kriegswicht, Oger, Titan, Koloss] */
+const GA_TERRAIN=[
+ {k:"plain",n:"Ebene",bp:1,cov:[0,0,0,0],d:"Offenes Gelände ohne Bewuchs."},
+ {k:"light",n:"Leichte Deckung",bp:1,cov:[10,0,0,0],d:"Lichter Bewuchs, einzelne Pflanzen."},
+ {k:"medium",n:"Mittlere Deckung",bp:2,cov:[20,10,5,0],d:"Dichter Bewuchs."},
+ {k:"obst",n:"Hindernisse",bp:2,cov:[25,15,10,0],d:"Felsbrocken, Ruinen. Jedes Hindernis nimmt 1 Grundeinheit Platz weg."},
+ {k:"high",n:"Anhöhe",bp:2,cov:[0,0,0,0],d:"Erhöhtes Gelände. Blockiert Sichtlinien, außer Angreifer oder Ziel stehen selbst erhöht."},
+ {k:"shallow",n:"Flaches Wasser",bp:1,cov:[10,0,0,0],d:"Helles Wasser."},
+ {k:"deep",n:"Tiefes Wasser",bp:2,cov:[20,10,5,0],d:"Dunkles Wasser."},
+ {k:"block",n:"Blockiert",bp:null,cov:[0,0,0,0],d:"Nicht betretbar. Überfliegen erlaubt, landen nicht. Blockiert Sichtlinien."}
+];
+/* m: Bewegung {n,ap,bp,diag,fly}; a: Angriff {n,ap,acc,dmg,rng(0=Nahkampf),area,t(Text),ignDodge,ignArmor,opt:[{t,dmg,acc,ignArmorAll,zeroDmg}],e:{t,r,dot,dots[],dodge,armor,acc,dmgIn,dmgInMelee,dmgOutMelee,self}} */
+const GA_GOLEMS=[
+ {k:"hueter",n:"Geflügelter Hüter",ark:"D",sz:"T",set:"gb",lp:100,arm:14,dod:8,
+  p:"Verlässt der Hüter eine Region fliegend, erleiden alle Golems dort 10 Schaden.",
+  m:[{n:"Fliegen",ap:3,bp:2,fly:true},{n:"Laufen",ap:2,bp:2,diag:true}],
+  a:[{n:"Bebender Boden",ap:2,acc:75,dmg:25,rng:2,t:"Alle Bewegungen des Ziels verlieren 2 Bewegungspunkte für die nächsten 2 Runden.",e:{t:"Bewegungen −2 BP",r:2}},
+     {n:"Blitz",ap:1,acc:75,dmg:20,rng:3,t:"Ignoriert 15 Punkte der Ausweichfähigkeit des Ziels.",ignDodge:15},
+     {n:"Sensen-Hieb",ap:2,acc:75,dmg:35,rng:0}]},
+ {k:"ramme",n:"Feuerramme",ark:"D",sz:"O",set:"gb",lp:60,arm:12,dod:6,
+  p:"+1 Reichweite, wenn sie sich auf erhöhtem Gelände befindet.",
+  m:[{n:"Laufen",ap:2,bp:3}],
+  a:[{n:"Feuerregen",ap:3,acc:75,dmg:30,rng:3,area:true,t:"Trifft alle Golems in der Zielregion. Bietet die Region normale oder mittlere Deckung, +10 Schaden.",opt:[{t:"Zielregion hat normale oder mittlere Deckung",dmg:10,auto:"lm"}]},
+     {n:"Kanonenschlag",ap:2,acc:75,dmg:28,rng:2}]},
+ {k:"harpyie",n:"Goldene Harpyie",ark:"D",sz:"W",set:"gb",lp:50,arm:5,dod:12,
+  m:[{n:"Fliegen",ap:1,bp:2,fly:true,diag:true}],
+  a:[{n:"Flügelschlag",ap:2,acc:85,dmg:20,rng:0,t:"Verdrängt den Feind in eine angrenzende Region ihrer Wahl. Betrifft keine Kolosse."},
+     {n:"Klauenhieb",ap:1,acc:75,dmg:25,rng:0}]},
+ {k:"dschinn",n:"Teufels-Dschinn",ark:"G",sz:"T",set:"gb",lp:100,arm:12,dod:8,
+  p:"+15 auf Ausweichen gegen alle Fernangriffe.",pas:{dodgeVsRanged:15},
+  m:[{n:"Laufen",ap:2,bp:3}],
+  a:[{n:"Lava-Lanze",ap:3,acc:75,dmg:30,rng:3,t:"Ignoriert 10 Rüstungspunkte des Ziels.",ignArmor:10},
+     {n:"Flüssiges Feuer",ap:1,acc:85,dmg:25,rng:0,t:"Das Ziel erleidet die nächsten 3 Runden jeweils 5 Schaden.",e:{t:"Flüssiges Feuer",r:3,dot:5}},
+     {n:"Zerschmettern",ap:1,acc:75,dmg:35,rng:0}]},
+ {k:"viper",n:"Dünen-Viper",ark:"G",sz:"O",set:"gb",lp:75,arm:8,dod:12,
+  p:"+10 auf Ausweichen in Regionen ohne Deckung.",pas:{dodgeNoCover:10},
+  m:[{n:"Laufen",ap:1,bp:3,diag:true}],
+  a:[{n:"Stachel-Salve",ap:2,acc:75,dmg:28,rng:2},
+     {n:"Schlüpfriger Stoß",ap:1,acc:75,dmg:22,rng:0,t:"Trifft die Attacke, darf sich die Viper auf ein angrenzendes Feld bewegen."}]},
+ {k:"loewe",n:"Sandlöwe",ark:"G",sz:"W",set:"gb",lp:50,arm:4,dod:16,
+  m:[{n:"Laufen",ap:1,bp:3,diag:true}],
+  a:[{n:"Lähmender Schlag",ap:1,acc:95,dmg:10,rng:0,t:"Die Ausweichfähigkeit des Ziels wird für die nächsten 2 Runden um 15 reduziert.",e:{t:"Gelähmt: Ausweichen −15",r:2,dodge:-15}},
+     {n:"Beißen",ap:2,acc:75,dmg:31,rng:0}]},
+ {k:"sturmschuetze",n:"Sturmschütze",ark:"D",sz:"O",set:"ww",lp:70,arm:10,dod:4,
+  m:[{n:"Laufen",ap:2,bp:3,diag:true}],
+  a:[{n:"Scharfschütze",ap:2,acc:85,dmg:30,rng:4,t:"Hat sich der Sturmschütze in dieser Runde nicht bewegt, ignoriert der Angriff jegliche Rüstung.",opt:[{t:"Sturmschütze hat sich diese Runde nicht bewegt",ignArmorAll:true,auto:"still"}]},
+     {n:"Donnerkeil",ap:1,acc:70,dmg:25,rng:3,t:"Steht das Ziel in einer Region ohne Deckung, +10 Schaden.",opt:[{t:"Ziel steht in Region ohne Deckung",dmg:10,auto:"nocov"}]}]},
+ {k:"felskreischer",n:"Felskreischer",ark:"D",sz:"W",set:"ww",lp:50,arm:4,dod:14,
+  m:[{n:"Laufen",ap:1,bp:3,diag:true}],
+  a:[{n:"Der Vortex",ap:2,acc:80,dmg:15,rng:1,t:"Das Ziel wird um bis zu 2 Regionen versetzt (keine Kolosse). Gegen Verbündete: +20 Trefferwahrscheinlichkeit und 0 Schaden.",opt:[{t:"Ziel ist ein Verbündeter",acc:20,zeroDmg:true,auto:"ally"}]},
+     {n:"Ramme",ap:1,acc:85,dmg:20,rng:0}]},
+ {k:"mammut",n:"Schlachtmammut",ark:"D",sz:"T",set:"ww",lp:120,arm:14,dod:6,
+  p:"Seine Angriffe ignorieren den Ausweichbonus, den das Ziel durch indirekte Deckung (Regionen auf der Schusslinie) erhält.",pas:{ignLosCover:true},
+  m:[{n:"Laufen",ap:2,bp:3}],
+  a:[{n:"Minenfeld",ap:2,acc:85,dmg:0,rng:4,area:true,t:"Für 3 Runden: Gegnerische Golems in der Zielregion erleiden 15 Schaden pro Runde. Das Verlassen der Region kostet 1 zusätzlichen AP.",note:{t:"Minenfeld: Gegner in der Region 15 Schaden je Runde, Verlassen +1 AP",r:3}},
+     {n:"Manamörser",ap:3,acc:75,dmg:30,rng:3,area:true,t:"+10 Schaden, wenn die Zielregion einen Fluch oder Segen enthält.",opt:[{t:"Zielregion enthält Fluch oder Segen",dmg:10}]},
+     {n:"Adaptive Salve",ap:1,acc:80,dmg:30,rng:2,area:true,t:"Befinden sich gegnerische Golems in seiner Region, kann er mit der Salve nur diese anvisieren."}]},
+ {k:"zecke",n:"Gruft-Zecke",ark:"U",sz:"W",set:"ok",lp:45,arm:10,dod:5,
+  m:[{n:"Laufen",ap:1,bp:2,diag:true},{n:"Fliegen",ap:2,bp:2,fly:true}],
+  a:[{n:"Lebensraub",ap:2,acc:75,dmg:15,rng:0,t:"Trifft die Attacke, heilt sich die Zecke vollständig.",healFull:true},
+     {n:"Punktion",ap:1,acc:75,dmg:28,rng:0}]},
+ {k:"faengerin",n:"Seelenfängerin",ark:"U",sz:"O",set:"ok",lp:80,arm:8,dod:10,
+  m:[{n:"Laufen",ap:1,bp:3}],
+  a:[{n:"Wogender Fluch",ap:1,acc:75,dmg:0,rng:2,t:"Das Ziel erleidet in der nächsten Runde 5 Schaden, in der 2. Runde 10 und in der 3. Runde 15 (kumulierend).",e:{t:"Wogender Fluch",r:3,dots:[5,10,15]}},
+     {n:"Grimmige Ernte",ap:2,acc:80,dmg:30,rng:0,t:"Das Ziel wird in eine auswählbare angrenzende Region verdrängt. Betrifft keine Kolosse."}]},
+ {k:"huene",n:"Sturer Hüne",ark:"U",sz:"T",set:"ok",lp:100,arm:12,dod:6,
+  p:"Landet der Hüne einen Treffer, erlischt ein Abklingzeichen bei allen seinen Angriffen.",pas:{hitCdAtk:1},
+  m:[{n:"Laufen",ap:2,bp:2,diag:true}],
+  a:[{n:"Hieb-Hagel",ap:2,acc:80,dmg:25,rng:0,area:true,t:"Alle getroffenen Gegner erleiden die nächsten 2 Runden zusätzlich 5 Schaden aus Nahangriffen.",e:{t:"+5 Schaden aus Nahangriffen",r:2,dmgInMelee:5}},
+     {n:"Schwere Arme",ap:2,acc:70,dmg:22,rng:0,area:true,t:"Alle getroffenen Gegner verursachen 1 Runde lang mit ihren Nahangriffen 10 Schaden weniger.",e:{t:"Nahangriffe −10 Schaden",r:1,dmgOutMelee:-10}},
+     {n:"Stoß",ap:1,acc:90,dmg:20,rng:0}]},
+ {k:"erdkoepfer",n:"Erdköpfer",ark:"Z",sz:"T",set:"gs",lp:115,arm:14,dod:8,
+  p:"Ignoriert die Bewegungseinflüsse aller Geländearten.",
+  m:[{n:"Laufen",ap:1,bp:2}],
+  a:[{n:"Rotierende Fäuste",ap:1,acc:75,dmg:30,rng:0,t:"Stößt den Gegner 1 Region weit weg und reduziert die Abklingzeit von dessen Bewegungen um 1."},
+     {n:"Brechendes Beben",ap:2,acc:85,dmg:25,rng:0,area:true,t:"Alle getroffenen Ziele verlieren 1 Bewegungspunkt auf alle Bewegungen für die nächsten 2 Runden.",e:{t:"Bewegungen −1 BP",r:2}},
+     {n:"Niederschlagen",ap:2,acc:70,dmg:45,rng:0}]},
+ {k:"nachtschatten",n:"Nachtschatten",ark:"Z",sz:"W",set:"gs",lp:55,arm:4,dod:10,
+  m:[{n:"Laufen",ap:1,bp:0,diag:true}],
+  a:[{n:"Hinterhalt",ap:1,acc:85,dmg:10,rng:4,t:"Der Golem bewegt sich auf das Feld des Ziels. Trifft der Angriff, erhält er +5 Schaden für diese Runde.",eSelf:{t:"Hinterhalt: +5 Schaden diese Runde",r:1,dmgOut:5}},
+     {n:"Inzision",ap:1,acc:85,dmg:23,rng:0},
+     {n:"Aufschlitzen",ap:2,acc:75,dmg:31,rng:0}]},
+ {k:"pirscher",n:"Pirscher",ark:"Z",sz:"O",set:"gs",lp:75,arm:6,dod:14,
+  p:"Bewegt sich der Pirscher und trifft seine nächste Attacke, erleidet das Ziel 3 Runden lang je 5 Schaden.",
+  m:[{n:"Fliegen",ap:1,bp:3,fly:true,diag:true}],
+  a:[{n:"Ätzender Regen",ap:2,acc:75,dmg:20,rng:2,area:true,t:"Alle getroffenen Ziele fügen allen anderen Golems in der Region je 10 Schaden zu.",opt:[{t:"Pirscher hat sich vorher bewegt: Gift (3 Runden je 5 Schaden)",fx:{t:"Pirscher-Gift",r:3,dot:5},auto:"moved"}]},
+     {n:"Zerfleischen",ap:1,acc:75,dmg:25,rng:0,opt:[{t:"Pirscher hat sich vorher bewegt: Gift (3 Runden je 5 Schaden)",fx:{t:"Pirscher-Gift",r:3,dot:5},auto:"moved"}]}]},
+ {k:"hoehlenklaue",n:"Höhlenklaue",ark:"G",sz:"W",set:"pl",lp:55,arm:3,dod:12,
+  m:[{n:"Laufen",ap:1,bp:3,diag:true}],
+  a:[{n:"Tunnelhieb",ap:2,acc:80,dmg:20,rng:0,t:"Die Klaue bewegt sich zu einer beliebigen Region ohne Deckung."},
+     {n:"Klauengriff",ap:1,acc:75,dmg:25,rng:0}]},
+ {k:"zerstoerer",n:"Zerstörer",ark:"G",sz:"T",set:"pl",lp:95,arm:10,dod:14,
+  p:"Betritt der Zerstörer die Region eines Gegners, sinkt die Abklingzeit seiner Fähigkeiten um 1 und er ignoriert 1 Runde lang alle Durchbruchkosten.",
+  m:[{n:"Laufen",ap:1,bp:2,diag:true}],
+  a:[{n:"Sandsturm-Klinge",ap:2,acc:85,dmg:30,rng:0,t:"Für 2 Runden: Verlässt der Zerstörer eine Region, erleiden dort alle seine Gegner 10 Schaden und ihre Trefferwahrscheinlichkeit sinkt 1 Runde lang um 10.",eSelf:{t:"Sandsturm: beim Verlassen einer Region Gegner 10 Schaden, −10 Treffer",r:2}},
+     {n:"Der Ruf",ap:2,acc:80,dmg:15,rng:2,area:true,t:"Trifft Feinde und Verbündete. Getroffene Golems erleiden 2 Runden lang +10 Schaden durch Nahangriffe.",e:{t:"+10 Schaden aus Nahangriffen",r:2,dmgInMelee:10}},
+     {n:"Rundumschlag",ap:1,acc:80,dmg:30,rng:0}]},
+ {k:"erdnaga",n:"Erdnaga",ark:"G",sz:"O",set:"pl",lp:80,arm:8,dod:16,
+  p:"Befindet sich die Naga in einer Region mit einem gegnerischen Golem, kostet Fliegen 1 AP weniger.",
+  m:[{n:"Fliegen",ap:1,bp:2,fly:true,diag:true}],
+  a:[{n:"Treibwinde",ap:2,acc:85,dmg:25,rng:1,area:true,t:"Golems in der Zielregion werden zufällig um 1 Region verschoben (keine Kolosse). Die Naga darf sich in eine angrenzende Region bewegen."},
+     {n:"Stachel",ap:2,acc:80,dmg:30,rng:2}]},
+ {k:"jagara",n:"Jagara",ark:"D",sz:"K",set:"ja",lp:250,arm:18,dod:4,
+  p:"Beendet der Jagara seinen Zug in einer Region mit mittlerer Deckung oder Hindernissen, zerstört er diese Deckung und lässt nur normale Deckung zurück („Pfad der Zerstörung“-Karten).",
+  m:[{n:"Laufen (weit)",ap:5,bp:3},{n:"Laufen",ap:2,bp:1}],
+  a:[{n:"Apokalyptische Welle",ap:3,acc:75,dmg:20,rng:3,area:true,t:"Alle Golems in der Zielregion werden bis zu 2 Regionen weit in eine zufällige Richtung gestoßen."},
+     {n:"Wurf",ap:2,acc:65,dmg:30,rng:1,t:"Das Ziel wird bis zu 2 Regionen weit bewegt. Seine Bewegungspunkte reduzieren sich für 1 Runde um 2.",e:{t:"Bewegungen −2 BP",r:1}},
+     {n:"Auge der Durani",ap:2,acc:85,dmg:40,rng:4},
+     {n:"Fersenquetscher",ap:2,acc:75,dmg:31,rng:0,area:true}]},
+ {k:"valkali",n:"Valkali",ark:"G",sz:"K",set:"va",lp:225,arm:16,dod:6,masks:4,
+  p:"Ihre Angriffe hängen von den 4 gewählten Masken ab.",
+  m:[{n:"Laufen (weit)",ap:4,bp:3},{n:"Laufen",ap:2,bp:2}],a:[]}
+];
+const GA_MASKS=[
+ {k:"flucht",n:"Maske der Flucht",a:{n:"Bestrafung des Feiglings",ap:2,acc:75,dmg:20,rng:3,t:"Wird der Zielgolem in den nächsten 2 Runden getroffen, erleidet er +10 Schaden. Die Valkali erhält für diese Runde +1 Bewegungspunkt auf alle Bewegungen.",e:{t:"Feigling: +10 Schaden bei Treffern",r:2,dmgIn:10}}},
+ {k:"leid",n:"Maske des Leids",a:{n:"Die Gunst des Wesirs",ap:1,acc:85,dmg:0,rng:2,t:"Der Zielgolem (Feind oder Verbündeter) erhält 2 Runden lang +2 Bewegungspunkte, +10 Trefferwahrscheinlichkeit und +10 Schaden, erleidet aber in jeder Runde 15 Schaden.",e:{t:"Gunst des Wesirs: +2 BP, +10 Treffer, +10 Schaden",r:2,dot:15,acc:10,dmgOut:10}}},
+ {k:"ansturm",n:"Maske des Ansturms",a:{n:"Kriegerischer Ansturm",ap:1,acc:70,dmg:30,rng:1,t:"Bei einem Treffer reduzieren sich die Abklingzeichen dieses Angriffs um 1.",hitCdSelf:1}},
+ {k:"fressen",n:"Maske des Fressens",a:{n:"Teuflischer Flächenbrand",ap:3,acc:75,dmg:20,rng:3,area:true,t:"Betroffene feindliche Golems erleiden 2 Runden lang 5 Schaden und verursachen 5 Schaden bei allen Verbündeten in ihrer Region.",e:{t:"Flächenbrand (auch 5 Schaden an Verbündeten in der Region)",r:2,dot:5}}},
+ {k:"ruhe",n:"Maske der Ruhe",a:{n:"Meditativer Schritt",ap:0,acc:80,dmg:30,rng:0,area:true,t:"Für jeden von diesem Angriff getroffenen Golem werden die Abklingzeichen aller Bewegungen um 1 reduziert.",hitCdMove:1}},
+ {k:"wildheit",n:"Maske der Wildheit",a:{n:"Berserkerschlag",ap:2,acc:50,dmg:55,rng:1,t:"Dieser Angriff ignoriert die Deckungsboni des Ziels.",ignCover:true}}
+];
+/* Relikte: cost {ap|lp|mana}, sz = kleinste Golemgattung, die es tragen darf; con = Konstrukt, das beim Aktivieren erscheint */
+const GA_RELICS=[
+ {k:"blutpeitsche",n:"Die Blutpeitsche",set:"va",sz:"K",cost:{mana:25},rng:2,whip:true,t:"Die Armee des Zielgolems erhält in der nächsten Runde 2 AP, die des relikttragenden Golems in der nächsten Runde 4 AP. Nach Gebrauch ablegen.",once:true},
+ {k:"granat",n:"Gespaltener Granat",set:"va",sz:"K",cost:{ap:2},rng:1,t:"Die Rüstung aller Golems in der Region sinkt um 15, aber sie erhalten in jeder Runde 5 Rüstung zurück. Nach Gebrauch ablegen.",once:true,area:true,eT:{t:"Gespaltener Granat: Rüstung gesenkt",r:99,arm:-15,armStep:5}},
+ {k:"amukta",n:"Feuer von Amukta",set:"ww",sz:"W",cost:{lp:20},t:"Bei Aktivierung erhält dieser Golem 3 Bewegungspunkte. Dieser Bonus verringert sich in jeder folgenden Runde um 1.",eSelf:{t:"Feuer von Amukta: +3 BP, je Runde 1 weniger",r:3}},
+ {k:"zargin",n:"Zargins Gunst",set:"ww",sz:"O",cost:{ap:1},t:"Bei Aktivierung erhält dieser Golem +20 Trefferwahrscheinlichkeit für alle seine Angriffe, bis er Schaden erleidet.",eSelf:{t:"Zargins Gunst: +20 Treffer",r:99,acc:20,ud:1}},
+ {k:"danaarga",n:"Dana-Argas Rüstung",set:"ww",sz:"W",cost:{ap:1},t:"Für 2 Runden: Verbündete Golems hier erhalten +10 Rüstung gegen Fernangriffe, und dieser Golem erhält +10 Rüstung gegen Fernangriffe für jeden verbündeten Golem hier.",eSelf:{t:"Dana-Argas Rüstung: +10 Rüstung gegen Fernangriffe",r:2}},
+ {k:"vajra",n:"Vajras Vergeltung",set:"ww",sz:"T",cost:{mana:6},t:"Aktivieren: Karte umdrehen und in die Region des Golems legen. Vajras Türme erscheinen dort. Sie können angegriffen und zerstört werden.",con:{n:"Vajras Türme",lp:75,arm:0,dod:0,p:"Wird ein verbündeter Golem in dieser Region von einem Fernangriff getroffen, erleidet der angreifende Golem den gleichen Schaden."}},
+ {k:"dusaka",n:"Dusaka-Luls Klinge",set:"ok",sz:"O",cost:{lp:10},t:"2 Runden lang stiehlt dieser Golem bei jedem erfolgreichen Angriff 5 Mana von der Armee des Ziels. Nach dem Benutzen ablegen.",once:true,eSelf:{t:"Dusaka-Luls Klinge: je Treffer 5 Mana stehlen",r:2}},
+ {k:"onyx",n:"Onyx des Jhosa-Lata",set:"ok",sz:"O",cost:{ap:2},t:"In dieser Region versiegt die Manaquelle und alle Golems erleiden so viel Schaden, wie noch Mana in der Quelle war. Nach dem Benutzen ablegen.",once:true},
+ {k:"parasit",n:"Ossetischer Parasit",set:"ok",sz:"W",cost:{lp:10},rng:2,t:"Das Ziel des Relikts erleidet die nächsten 2 Runden bei seinen erfolgreichen Angriffen je 15 Schaden.",eT:{t:"Ossetischer Parasit: 15 Schaden je eigenem Treffer",r:2}},
+ {k:"akhir",n:"Akhirs Schlinge",set:"ok",sz:"T",cost:{mana:6},t:"Aktivieren: Karte umdrehen und in die Region des Golems legen. Der Schwarze Galgen erscheint. Er hält Feinde in dieser Region fest, ist angreifbar und zerstörbar.",con:{n:"Schwarzer Galgen",lp:80,arm:8,dod:0,p:"Würgende Schlinge: Die Durchbruchkosten für feindliche Golems in dieser Region werden um 2 erhöht.",a:[{n:"Totmanns Fluch",ap:0,acc:80,dmg:25,rng:0,area:true}]}},
+ {k:"ghora",n:"Ghoras Maske",set:"gs",sz:"W",cost:{mana:3},t:"Alle feindlichen Golems (in der Region) werden zufällig um 2 Regionen verdrängt. Nach dem Benutzen ablegen.",once:true},
+ {k:"zephir",n:"Zephir des Er-Haka",set:"gs",sz:"O",cost:{lp:5},t:"Alle Statuseffekte dieses Golems werden annulliert. Nach dem Benutzen ablegen.",once:true,clearFx:true},
+ {k:"nebelkelch",n:"Nebelkelch",set:"gs",sz:"W",cost:{mana:6},rng:3,t:"Das Ziel bewegt sich 3 Runden lang nach jeder durchgeführten Bewegung in ein zufälliges angrenzendes Feld. Nach dem Benutzen ablegen.",once:true,eT:{t:"Nebelkelch: nach jeder Bewegung 1 Feld zufällig",r:3}},
+ {k:"nihata",n:"Nihata-Lorbeerkranz",set:"gs",sz:"T",cost:{mana:4},t:"Aktivieren: Karte umdrehen und in die aktuelle Region des Golems legen. Dort wächst der Heilige Hain und schließt Golems in seinem Unterholz ein.",con:{n:"Heiliger Hain der Kajit-Ura",lp:40,arm:5,dod:10,a:[{n:"Heiliger Hain",ap:0,acc:85,dmg:0,rng:2,t:"Zieht 1 Golem in diese Region; dieser verliert 2 Bewegungspunkte. Kann 3-mal pro Runde ausgeführt werden."}]}},
+ {k:"salbung",n:"Zyamas Salbung",set:"pl",sz:"W",cost:{lp:20},t:"Der nächste Angriff dieses Golems erhält +10 Schaden. Trifft dieser Angriff, erhält dieser Golem +15 Lebenspunkte.",eSelf:{t:"Zyamas Salbung: nächster Angriff +10 Schaden",r:99,dmgOut:10,na:1,heal:15}},
+ {k:"davati",n:"Davatis Opfer",set:"pl",sz:"O",cost:{ap:0},t:"Bei Aktivierung erhält der Golem 2 Runden lang einen Schadensbonus auf alle Angriffe in Höhe seiner Grundrüstung, die dann bis Spielende auf 0 gesetzt wird.",armor0:true},
+ {k:"blutbrunnen",n:"Metrs Blutbrunnen",set:"pl",sz:"T",cost:{mana:8},t:"Aktivieren: Karte umdrehen und in die Region des Golems legen. Metrs Blutbrunnen erscheint dort. Er kann angegriffen und zerstört werden.",con:{n:"Metrs Blutbrunnen",lp:50,arm:5,dod:0,p:"Kontrolliert der Besitzer die Region zu Beginn seines Zuges (nicht umkämpft), erhält seine Armee 6 Mana."}},
+ {k:"laterne",n:"Laterne der Valli",set:"pl",sz:"T",cost:{lp:10},t:"Aktivieren: Karte umdrehen und in die Region des Golems legen. Die Arena der Valli erscheint dort. Sie kann angegriffen und zerstört werden.",con:{n:"Arena der Valli",lp:80,arm:5,dod:0,p:"Verbündete und gegnerische Golems in dieser Region erhalten +10 Trefferwahrscheinlichkeit und +5 Schaden für ihre Nahangriffe."}},
+ {k:"amulett",n:"Zyamas Amulett",set:"ja",sz:"K",cost:{ap:4},rng:1,t:"Platziere einen Manabrunnen in der Zielregion. Er ignoriert alle Szenarioregeln, hat einen Startwert von 6 und erschöpft sich. Nach Gebrauch ablegen.",once:true},
+ {k:"hantra",n:"Hantras Juwelen",set:"ja",sz:"K",cost:{ap:3},t:"Alle Ritter und Angriffe dieses Kolosses, die bereits deaktiviert wurden, können für die nächste Runde wieder verwendet werden. Nach Gebrauch ablegen.",once:true}
+];
+const GA_KOLOSS_RULES=["Kein anderer Golem kann sich in derselben Region wie ein Koloss aufhalten.","Ein Koloss muss einen Sturmangriff durchführen, um einen Nahangriff einsetzen zu können – und gegnerische Golems müssen gegen ihn ebenfalls stürmen.","Aufgrund seiner Größe blockiert ein Koloss Sichtlinien.","Ein Koloss kann Gegner ohne Abzüge über erhöhtes Gelände hinweg anvisieren, erhält aber nicht +1 Reichweite auf erhöhtem Gelände.","Erleidet ein Koloss Schaden, kann er den Zugriff auf Angriffe verlieren: Schwellen bei 60 %, 40 % und 20 % seiner Lebenspunkte. An jeder Schwelle erhält der Gegner ein Viertel des Manas, das die Zerstörung brächte.","Ein Koloss zahlt beim Laufen immer 1 Bewegungspunkt je Region und erhält nie Deckung."];
+/* Schätzwert in Armeepunkten – offizielle Werte standen nur in der Original-App */
+function gaVal(g){ const eff=g.lp*(1+g.arm/30)*(1+g.dod/80); const atk=(g.a||[]).map(a=>a.acc/100*Math.max(a.dmg,8)*(a.area?1.25:1)*(1+Math.min(a.rng,4)*0.08)/Math.max(a.ap,0.7)).sort((x,y)=>y-x); const off=atk.length?(atk[0]+(atk[1]||atk[0]))/2:22; const mv=Math.max(...g.m.map(m=>(m.bp+(m.fly?0.8:0)+(m.diag?0.4:0))/m.ap)); return Math.round((0.62*eff+3.1*off+9*mv)/5)*5; }
+const GA_RELIC_VAL={W:20,O:30,T:40,K:50};
+/* Vorlagen: [Golem, Relikte…]; Valkali zusätzlich mit Masken */
+const GA_VM=["flucht","ansturm","fressen","wildheit"];
+const GA_PRESETS=[
+ {k:"gb_d",n:"Durani der Grundbox",sz:"Klein",u:[["hueter"],["ramme"],["harpyie"]]},
+ {k:"gb_g",n:"Gudanna der Grundbox",sz:"Klein",u:[["dschinn"],["viper"],["loewe"]]},
+ {k:"ww",n:"Vorkämpfer des Westlichen Windes",sz:"Klein",u:[["mammut"],["sturmschuetze"],["felskreischer"]]},
+ {k:"pl",n:"Plünderer des Verfluchten Landes",sz:"Klein",u:[["zerstoerer"],["erdnaga"],["hoehlenklaue"]]},
+ {k:"ok",n:"Kabal der Onyx-Kliffe",sz:"Klein",u:[["huene"],["faengerin"],["zecke"]]},
+ {k:"gs",n:"Vorboten des Großen Stammes",sz:"Klein",u:[["erdkoepfer"],["pirscher"],["nachtschatten"]]},
+ {k:"m_d",n:"Durani-Heer",sz:"Mittel",u:[["mammut"],["hueter","vajra"],["sturmschuetze"],["ramme","zargin"],["felskreischer","danaarga"],["harpyie","amukta"]]},
+ {k:"m_g",n:"Gudanna-Horde",sz:"Mittel",u:[["dschinn","laterne"],["zerstoerer","blutbrunnen"],["erdnaga"],["viper","davati"],["hoehlenklaue"],["loewe","salbung"]]},
+ {k:"m_uz",n:"Pakt von Onyx und Stamm",sz:"Mittel",u:[["erdkoepfer","nihata"],["huene","akhir"],["pirscher","zephir"],["faengerin","dusaka"],["nachtschatten","nebelkelch"],["zecke","parasit"]]},
+ {k:"k_d",n:"Jagara mit Geleit",sz:"Mittel",u:[["jagara","amulett","hantra"],["sturmschuetze","zargin"],["felskreischer","danaarga"]]},
+ {k:"k_g",n:"Valkali mit Geleit",sz:"Mittel",u:[["valkali","blutpeitsche","granat"],["erdnaga"],["hoehlenklaue","salbung"]]},
+ {k:"l_d",n:"Durani-Heer mit Jagara",sz:"Groß",u:[["jagara","amulett","hantra"],["mammut"],["hueter","vajra"],["sturmschuetze"],["ramme","zargin"],["felskreischer","danaarga"],["harpyie","amukta"]]},
+ {k:"l_g",n:"Gudanna-Horde mit Valkali",sz:"Groß",u:[["valkali","blutpeitsche","granat"],["dschinn","laterne"],["zerstoerer","blutbrunnen"],["erdnaga"],["viper","davati"],["hoehlenklaue"],["loewe","salbung"]]},
+ {k:"x_a",n:"Bund des Lichts: Durani und Zikia",sz:"Riesig",u:[["jagara","amulett","hantra"],["mammut"],["hueter","vajra"],["erdkoepfer","nihata"],["sturmschuetze"],["ramme","zargin"],["pirscher","zephir"],["felskreischer","danaarga"],["harpyie","amukta"],["nachtschatten","nebelkelch"]]},
+ {k:"x_b",n:"Bund der Glut: Gudanna und Urugal",sz:"Riesig",u:[["valkali","blutpeitsche","granat"],["dschinn","laterne"],["zerstoerer","blutbrunnen"],["huene","akhir"],["erdnaga"],["viper","davati"],["faengerin","dusaka"],["hoehlenklaue"],["loewe","salbung"],["zecke","parasit"]]}
+];
+const GA_MATCH=[
+ {n:"Grundbox",sz:"Klein",a:["gb_d","gb_g"],d:"Je 3 Golems – der Einstieg wie in der Schachtel."},
+ {n:"Wind gegen Wüste",sz:"Klein",a:["ww","pl"],d:"Die beiden Dreier-Erweiterungen von Durani und Gudanna."},
+ {n:"Schatten gegen Wildnis",sz:"Klein",a:["ok","gs"],d:"Urugal gegen Zikia, je 3 Golems."},
+ {n:"Koloss-Duell",sz:"Mittel",a:["k_d","k_g"],d:"Jagara gegen Valkali, jeweils mit zwei Begleitern."},
+ {n:"Durani gegen Gudanna",sz:"Mittel",a:["m_d","m_g"],d:"Je 6 Golems mit Relikten."},
+ {n:"Heerschau mit Kolossen",sz:"Groß",a:["l_d","l_g"],d:"Je 6 Golems plus Koloss."},
+ {n:"Alles auf den Tisch",sz:"Riesig",a:["x_a","x_b"],d:"Alle 20 Golems – je 9 Golems plus Koloss."},
+ {n:"Drei Heere",sz:"Mittel",a:["m_d","m_g","m_uz"],d:"Für 3 Spieler: je 6 Golems."},
+ {n:"Vier Völker",sz:"Klein",a:["gb_d","gb_g","ok","gs"],d:"Für 4 Spieler: je 3 Golems."}
+];
+function gaPresetSpec(k){ const p=GA_PRESETS.find(p=>p.k===k); return {n:p.n,u:p.u.map(e=>{ const o={k:e[0]}; if(e.length>1) o.r=e.slice(1); if(e[0]==="valkali") o.m=GA_VM.slice(); return o; })}; }
+
+</script>
+<script>
+"use strict";
+/* ===== Golem Arcana – Spiellogik (ohne Oberfläche). S = Speicher mit S.tree und S.set(pfad, wert) ===== */
+const GA_G={},GA_R={},GA_M={},GA_T={};
+GA_GOLEMS.forEach(g=>GA_G[g.k]=g); GA_RELICS.forEach(r=>GA_R[r.k]=r); GA_MASKS.forEach(m=>GA_M[m.k]=m); GA_TERRAIN.forEach(t=>GA_T[t.k]=t);
+const GA_SI={W:0,O:1,T:2,K:3};
+const gaClone=o=>o==null?o:JSON.parse(JSON.stringify(o));
+function gaArr(x){ if(Array.isArray(x)) return x.filter(v=>v!=null); if(x&&typeof x==="object") return Object.keys(x).sort((a,b)=>a-b).map(k=>x[k]); return []; }
+function gaGolemVal(g){ const v=g.masks?gaVal(Object.assign({},g,{a:GA_MASKS.map(m=>m.a)})):gaVal(g); return Math.round(v*(g.sz==="K"?1.6:1)/5)*5; }
+function gaSpecVal(spec){ return gaArr(spec&&spec.u).reduce((s,e)=>s+(GA_G[e.k]?gaGolemVal(GA_G[e.k]):0)+gaArr(e.r).reduce((t,rk)=>t+(GA_R[rk]?GA_RELIC_VAL[GA_R[rk].sz]:0),0),0); }
+function gaApFor(val){ return val<=500?6:val<=1000?8:val<=2000?10:12; }
+function gaDef(u){
+  if(u.c){ const c=GA_R[u.c].con; return {n:c.n,sz:"C",con:true,lp:c.lp,arm:c.arm,dod:c.dod,m:[],a:c.a||[],p:c.p}; }
+  const g=GA_G[u.k]; if(!g.masks) return g;
+  return Object.assign({},g,{a:gaArr(u.mk).map(k=>GA_M[k]).filter(Boolean).map(m=>Object.assign({mask:m.n},m.a))});
+}
+function gaUnitVal(u){ return u.c?0:gaGolemVal(GA_G[u.k]); }
+function gaFxList(u){ return Object.keys((u&&u.fx)||{}).map(id=>Object.assign({id},u.fx[id])); }
+function gaDotOnly(f){ return !!(f.dot||f.dots)&&!(f.dodge||f.arm||f.acc||f.dmgOut||f.dmgIn||f.dmgInMelee||f.dmgOutMelee); }
+function gaDodge(u){ let d=gaDef(u).dod; gaFxList(u).forEach(f=>d+=f.dodge||0); return Math.max(0,d); }
+function gaArmor(u){ let a=u.a0?0:gaDef(u).arm; gaFxList(u).forEach(f=>a+=f.arm||0); return Math.max(0,a); }
+function gaAbil(u,key){ const d=gaDef(u); return key[0]==="m"?d.m[+key.slice(1)]:d.a[+key.slice(1)]; }
+function gaCd(u,key){ const c=(u.cd||{})[key]; return {p:(c&&c.p)||0,n:(c&&c.n)||0}; }
+function gaCost(u,key){ const ab=gaAbil(u,key), c=gaCd(u,key); return ab.ap*Math.pow(2,c.p>0?Math.max(1,c.n):0); }
+function gaUse(u,key,isAtk){ const c=gaCd(u,key); const n=(c.p>0?Math.max(1,c.n):0)+1; const p=c.p+(isAtk&&c.p===0?2:1); u.cd=u.cd||{}; u.cd[key]={p,n}; }
+function gaCool(u,key,by){ const c=gaCd(u,key); if(!c.p) return; const p=Math.max(0,c.p-by); u.cd=u.cd||{}; if(p) u.cd[key]={p,n:Math.max(1,c.n)}; else delete u.cd[key]; }
+function gaOrder(T){ const pl=(T.g&&T.g.pl)||{}; return Object.keys(pl).sort((a,b)=>(pl[a].i||0)-(pl[b].i||0)); }
+function gaUnits(T,pid,all){ const U=T.u||{}; return Object.keys(U).filter(id=>U[id]&&U[id].o===pid&&(all||!U[id].x)).sort((a,b)=>(U[a].i||0)-(U[b].i||0)||(a<b?-1:1)); }
+function gaAlive(T,pid){ return gaUnits(T,pid).filter(id=>!T.u[id].c).length; }
+let gaSeq=0;
+function gaLog(S,m){ const g=S.tree.g||{}; S.set("l/l"+Date.now().toString(36).padStart(9,"0")+(gaSeq++%1296).toString(36).padStart(2,"0"),{m,r:g.rnd||0,p:g.cur||""}); }
+function gaRes(S,pid,key,delta){ const a=gaClone((S.tree.a||{})[pid]||{}); a[key]=(a[key]||0)+delta; S.set("a/"+pid,a); return a[key]; }
+function gaName(T,pid){ const p=T.g&&T.g.pl&&T.g.pl[pid]; return p?p.n:"?"; }
+function gaAddFx(S,uid,fx){ const u=gaClone(S.tree.u[uid]); if(!u||u.x) return; u.fx=u.fx||{}; Object.keys(u.fx).forEach(id=>{ if(u.fx[id].t===fx.t) delete u.fx[id]; }); u.fx["f"+Math.random().toString(36).slice(2,8)]=gaClone(fx); S.set("u/"+uid,u); }
+
+/* Schaden an einer Einheit (nach Rüstung). by = Spieler, der das Mana für Schwellen/Zerstörung erhält */
+function gaDamage(S,uid,amt,by,lines){
+  const u=gaClone(S.tree.u[uid]); if(!u||u.x||!(amt>0)) return {mana:0};
+  const d=gaDef(u), M=Math.round(gaUnitVal(u)*0.2), given=Math.round(M/4)*(u.th||0); let mana=0;
+  u.lp=Math.max(0,u.lp-amt);
+  if(u.fx){ Object.keys(u.fx).forEach(id=>{ if(u.fx[id].ud){ lines.push(d.n+": "+u.fx[id].t+" endet"); delete u.fx[id]; } }); if(!Object.keys(u.fx).length) delete u.fx; }
+  if(d.sz==="K"&&u.lp>0){ const th=[0.6,0.4,0.2]; let n=u.th||0; while(n<3&&u.lp<=d.lp*th[n]){ n++; mana+=Math.round(M/4); lines.push("⚠ "+d.n+" fällt unter "+Math.round(th[n-1]*100)+" % – verliert Zugriff auf einen Angriff"); } u.th=n; }
+  if(u.lp<=0){ u.x=1; mana+=Math.max(0,M-given); lines.push("☠ "+d.n+" ist zerstört"); }
+  S.set("u/"+uid,u);
+  if(mana&&by&&by!==u.o){ gaRes(S,by,"mana",mana); lines.push(gaName(S.tree,by)+" erhält "+mana+" Mana"); } else mana=mana&&(!by||by===u.o)?mana:mana;
+  return {mana,dead:!!u.x,thr:(u.th||0)};
+}
+
+/* Trefferchance und Schaden eines Angriffs gegen ein Ziel. o: {uid,ai,ter,los:{light,medium,obst},eng,opts:{i:true},modAcc,modDmg} */
+function gaCalc(T,o,tid){
+  const u=T.u[o.uid], d=gaDef(u), atk=d.a[o.ai], t=T.u[tid], td=gaDef(t), melee=!atk.rng, si=GA_SI[td.sz], ter=GA_T[o.ter||"plain"]||GA_T.plain;
+  const P=[["Treffsicherheit",atk.acc]], D=[["Grundschaden",atk.dmg]]; let acc=atk.acc, dmg=atk.dmg, ignA=atk.ignArmor||0, ignAll=false, zero=false;
+  const add=(l,v)=>{ if(v){ P.push([l,v]); acc+=v; } }, addD=(l,v)=>{ if(v&&atk.dmg>0){ D.push([l,v]); dmg+=v; } };
+  gaArr(atk.opt).forEach((op,i)=>{ if(o.opts&&o.opts[i]){ add(op.t,op.acc); addD(op.t,op.dmg); if(op.ignArmorAll) ignAll=true; if(op.zeroDmg) zero=true; } });
+  gaFxList(u).forEach(f=>{ add(f.t,f.acc); addD(f.t,f.dmgOut); if(melee) addD(f.t,f.dmgOutMelee); });
+  let dod=td.dod; const tp=td.pas||{}; gaFxList(t).forEach(f=>dod+=f.dodge||0);
+  if(!melee&&tp.dodgeVsRanged) dod+=tp.dodgeVsRanged;
+  if(tp.dodgeNoCover&&(ter.k==="plain"||ter.k==="high")) dod+=tp.dodgeNoCover;
+  dod=Math.max(0,dod-(atk.ignDodge||0)); add("Ausweichen des Ziels",-dod);
+  const cov=(si==null||si===3||atk.area||atk.ignCover)?0:ter.cov[si]; add("Deckung ("+ter.n+")",-cov);
+  if(!melee&&si!=null&&si<3&&!atk.ignCover&&!(d.pas&&d.pas.ignLosCover)){ const L=o.los||{}; const raw=(L.light||0)*GA_T.light.cov[si]+(L.medium||0)*GA_T.medium.cov[si]+(L.obst||0)*GA_T.obst.cov[si]; add("Deckung auf der Schusslinie (halb)",-Math.floor(raw/2)); }
+  if(!melee&&o.eng) add("Gegner in eigener Region",-20);
+  add("Anpassung",o.modAcc||0);
+  gaFxList(t).forEach(f=>{ addD(f.t,f.dmgIn); if(melee) addD(f.t,f.dmgInMelee); });
+  if(o.modDmg&&atk.dmg>0){ D.push(["Anpassung",o.modDmg]); dmg+=o.modDmg; }
+  if(zero){ dmg=0; D.push(["Verbündeter: kein Schaden",0]); }
+  const armor=ignAll?0:Math.max(0,gaArmor(t)-ignA);
+  const fin=crit=>{ const b=Math.max(0,crit?Math.round(dmg*1.5):dmg); return b>0?Math.max(0,b-armor):0; };
+  return {chance:Math.max(0,Math.min(100,acc)),P,D,dmg:Math.max(0,dmg),armor,fin};
+}
+/* Wurf [Zehner, Einer] auswerten: Pasch trifft immer; unter der Chance kritisch, darüber Glückstreffer; 00 superkritisch */
+function gaOutcome(chance,roll){ const v=roll[0]*10+roll[1], sup=v===0, dbl=roll[0]===roll[1], under=!sup&&v<=chance; return {v,sup,hit:sup||dbl||under,crit:dbl&&under&&!sup,lucky:dbl&&!under&&!sup}; }
+function gaRollDice(){ const a=new Uint32Array(2); (typeof crypto!=="undefined"&&crypto.getRandomValues)?crypto.getRandomValues(a):(a[0]=Math.random()*1e9,a[1]=Math.random()*1e9); return [a[0]%10,a[1]%10]; }
+function gaRollTxt(r){ return ""+r[0]+r[1]; }
+
+function gaAttack(S,o,roll){
+  const T=S.tree; let u=gaClone(T.u[o.uid]); const d=gaDef(u), atk=d.a[o.ai], key="a"+o.ai, lines=[]; const pre=gaOutcome(0,roll);
+  if(o.ap) gaRes(S,u.o,"ap",-o.ap);
+  if(!pre.sup) gaUse(u,key,true);
+  if(o.chg>=0&&d.m[o.chg]){ gaUse(u,"m"+o.chg,false); u.mv=1; }
+  S.set("u/"+o.uid,u);
+  let hits=0; const res=[];
+  gaArr(o.tg).forEach(tid=>{ const t=S.tree.u[tid]; if(!t) return; const td=gaDef(t), c=gaCalc(S.tree,o,tid), r=gaOutcome(c.chance,roll); let dm=0;
+    if(r.hit){ hits++; dm=c.fin(r.crit||r.sup); const lp0=t.lp;
+      if(dm>0) gaDamage(S,tid,dm,u.o,lines);
+      const t2=S.tree.u[tid];
+      if(t2&&!t2.x){ if(atk.e) gaAddFx(S,tid,Object.assign({by:u.o},atk.e)); gaArr(atk.opt).forEach((op,i)=>{ if(op.fx&&o.opts&&o.opts[i]) gaAddFx(S,tid,Object.assign({by:u.o},op.fx)); }); }
+      res.push(td.n+" ("+c.chance+" %): "+(r.sup?"superkritisch":r.crit?"kritisch":r.lucky?"Glückstreffer":"Treffer")+(atk.dmg>0||dm?", "+dm+" Schaden"+(dm>0?" (LP "+lp0+"→"+Math.max(0,lp0-dm)+")":""):""));
+    } else res.push(td.n+" ("+c.chance+" %): daneben");
+  });
+  u=gaClone(S.tree.u[o.uid]); const ap=d.pas||{};
+  if(hits){
+    if(ap.hitCdAtk) d.a.forEach((a,i)=>gaCool(u,"a"+i,ap.hitCdAtk));
+    if(atk.hitCdSelf) gaCool(u,key,atk.hitCdSelf);
+    if(atk.hitCdMove) d.m.forEach((m,i)=>gaCool(u,"m"+i,atk.hitCdMove*hits));
+    if(atk.healFull&&!u.x){ u.lp=d.lp; lines.push(d.n+" heilt sich vollständig"); }
+  }
+  if(u.fx){ Object.keys(u.fx).forEach(id=>{ const f=u.fx[id]; if(f.na){ if(hits&&f.heal&&!u.x){ u.lp=u.lp+f.heal; lines.push(d.n+": +"+f.heal+" LP ("+f.t+")"); } delete u.fx[id]; } }); if(!Object.keys(u.fx).length) delete u.fx; }
+  S.set("u/"+o.uid,u);
+  if(hits&&atk.eSelf) gaAddFx(S,o.uid,atk.eSelf);
+  if(atk.note&&hits) S.set("n/n"+Math.random().toString(36).slice(2,8),{t:atk.note.t,r:atk.note.r,o:u.o});
+  gaLog(S,"⚔ "+d.n+" · "+atk.n+(o.chg>=0?" (Sturmangriff)":"")+" · Wurf "+gaRollTxt(roll)+(o.ap?" · "+o.ap+" AP":"")+(pre.sup?" · kein Abklingzeichen":"")+" → "+res.join("; ")+(lines.length?" · "+lines.join(" · "):""));
+  return {hits,res,lines};
+}
+function gaMove(S,uid,mi,ap){ const u=gaClone(S.tree.u[uid]), d=gaDef(u); gaUse(u,"m"+mi,false); u.mv=1; S.set("u/"+uid,u); if(ap) gaRes(S,u.o,"ap",-ap); gaLog(S,"➜ "+d.n+" · "+d.m[mi].n+" · "+ap+" AP"); }
+/* Relikt einsetzen. o: {tg:[uids], whip:+2|-2} */
+function gaUseRelic(S,uid,rk,o){
+  o=o||{}; const r=GA_R[rk]; let u=gaClone(S.tree.u[uid]); const d=gaDef(u), c=r.cost||{}, lines=[];
+  if(c.ap) gaRes(S,u.o,"ap",-c.ap); if(c.mana) gaRes(S,u.o,"mana",-c.mana); if(c.lp) u.lp=Math.max(1,u.lp-c.lp);
+  u.rl=u.rl||{}; u.rl[rk]=(r.once||r.con)?1:2;
+  if(r.clearFx){ delete u.fx; lines.push("alle Statuseffekte entfernt"); }
+  if(r.armor0) u.a0=1;
+  S.set("u/"+uid,u);
+  if(r.eSelf) gaAddFx(S,uid,r.eSelf);
+  if(r.armor0) gaAddFx(S,uid,{t:"Davatis Opfer: +"+d.arm+" Schaden",r:2,dmgOut:d.arm});
+  if(r.eT) gaArr(o.tg).forEach(tid=>gaAddFx(S,tid,Object.assign({by:u.o},r.eT)));
+  if(r.whip){ gaRes(S,u.o,"apn",4); lines.push(gaName(S.tree,u.o)+": nächste Runde +4 AP"); const t=S.tree.u[gaArr(o.tg)[0]]; if(t&&o.whip){ gaRes(S,t.o,"apn",o.whip); lines.push(gaName(S.tree,t.o)+": nächste Runde "+(o.whip>0?"+":"")+o.whip+" AP"); } }
+  if(r.con){ S.set("u/"+u.o+"_c"+Math.random().toString(36).slice(2,6),{o:u.o,i:900+(Date.now()%90),c:rk,lp:r.con.lp}); lines.push(r.con.n+" erscheint"); }
+  gaLog(S,"✦ "+d.n+" setzt "+r.n+" ein"+(lines.length?" · "+lines.join(" · "):""));
+}
+/* Zugbeginn: AP auffüllen, 1 Abklingzeichen je Fähigkeit weg, laufender Schaden */
+function gaUpkeep(S,pid){
+  const lines=[]; const a=gaClone((S.tree.a||{})[pid]||{}); const bonus=a.apn||0; a.ap=Math.max(0,(a.apm||0)+bonus); a.apn=0; S.set("a/"+pid,a);
+  if(bonus) lines.push("AP diese Runde: "+(bonus>0?"+":"")+bonus+" durch Effekt");
+  gaUnits(S.tree,pid).forEach(uid=>{ const u=gaClone(S.tree.u[uid]), d=gaDef(u); const dots=[];
+    if(u.cd){ Object.keys(u.cd).forEach(k=>gaCool(u,k,1)); if(!Object.keys(u.cd).length) delete u.cd; }
+    if(u.fx){ Object.keys(u.fx).forEach(id=>{ const f=u.fx[id]; const amt=f.dots?gaArr(f.dots)[f.i||0]||0:f.dot||0; if(amt>0){ dots.push({amt,t:f.t,by:f.by}); f.i=(f.i||0)+1; } if(gaDotOnly(f)&&f.r<90){ f.r=(f.r||1)-1; if(f.r<=0) delete u.fx[id]; } }); if(!Object.keys(u.fx).length) delete u.fx; }
+    S.set("u/"+uid,u);
+    dots.forEach(x=>{ const cur=S.tree.u[uid]; if(!cur||cur.x) return; const lp0=cur.lp; const sub=[]; gaDamage(S,uid,x.amt,x.by,sub); lines.push(d.n+": "+x.amt+" Schaden durch "+x.t+" (LP "+lp0+"→"+Math.max(0,lp0-x.amt)+")"); sub.forEach(s=>lines.push(s)); });
+  });
+  const g=S.tree.g||{}; S.set("g/up",{p:pid,r:g.rnd||1,l:lines.length?lines:["–"]});
+  gaLog(S,"▶ Zugbeginn "+gaName(S.tree,pid)+" · "+a.ap+" AP"+(lines.length?" · "+lines.join(" · "):""));
+}
+/* Zugende: Rest-AP → Mana, Effektdauern −1, nächster Spieler */
+function gaEndTurn(S){
+  const T=S.tree, pid=T.g.cur; const a=gaClone((T.a||{})[pid]||{}); const left=Math.max(0,a.ap||0); a.mana=(a.mana||0)+left; a.ap=0; S.set("a/"+pid,a);
+  gaUnits(T,pid).forEach(uid=>{ const u=gaClone(S.tree.u[uid]); let ch=false;
+    if(u.fx){ Object.keys(u.fx).forEach(id=>{ const f=u.fx[id]; if(gaDotOnly(f)) return; ch=true; if(f.armStep){ f.arm=Math.min(0,(f.arm||0)+f.armStep); if(f.arm>=0){ delete u.fx[id]; return; } } if(f.r<90){ f.r=(f.r||1)-1; if(f.r<=0) delete u.fx[id]; } }); if(!Object.keys(u.fx).length) delete u.fx; }
+    if(u.mv){ delete u.mv; ch=true; }
+    if(ch) S.set("u/"+uid,u); });
+  const N=S.tree.n||{}; Object.keys(N).forEach(id=>{ const n=N[id]; if(n&&n.o===pid&&n.r<90){ if(n.r<=1) S.set("n/"+id,null); else S.set("n/"+id,Object.assign({},n,{r:n.r-1})); } });
+  gaLog(S,"■ Zugende "+gaName(T,pid)+(left?" · "+left+" AP übrig → +"+left+" Mana":""));
+  const ord=gaOrder(T), i0=ord.indexOf(pid); let nx=pid, wrap=false;
+  for(let k=1;k<=ord.length;k++){ const j=(i0+k)%ord.length; if(gaAlive(S.tree,ord[j])>0||k===ord.length){ nx=ord[j]; const f=Math.max(0,ord.indexOf(T.g.first)); const rel=x=>(ord.indexOf(x)-f+ord.length)%ord.length; wrap=rel(nx)<=rel(pid); break; } }
+  S.set("g/cur",nx); if(wrap) S.set("g/rnd",(T.g.rnd||1)+1);
+  gaUpkeep(S,nx);
+}
+function gaStart(S,first){
+  const g=gaClone(S.tree.g), pids=gaOrder(S.tree); ["u","a","l","n"].forEach(k=>S.set(k,null));
+  pids.forEach(pid=>{ const spec=g.pl[pid].ar||{}, apm=(g.opt&&g.opt.ap)||gaApFor(gaSpecVal(spec));
+    S.set("a/"+pid,{mana:0,vp:0,ap:0,apn:0,apm});
+    gaArr(spec.u).forEach((e,j)=>{ const gd=GA_G[e.k]; if(!gd) return; const u={o:pid,i:j,k:e.k,lp:gd.lp}; const rl={}; gaArr(e.r).forEach(rk=>{ if(GA_R[rk]) rl[rk]=0; }); if(Object.keys(rl).length) u.rl=rl; if(gd.masks) u.mk=gaArr(e.m).slice(0,4); S.set("u/"+pid+"_"+j,u); }); });
+  g.st="play"; g.cur=first&&g.pl[first]?first:pids[0]; g.first=g.cur; g.rnd=1; delete g.up; S.set("g",g);
+  gaLog(S,"Partie beginnt · "+pids.map(p=>g.pl[p].n+": "+((g.pl[p].ar||{}).n||"Armee")).join(" gegen "));
+  gaUpkeep(S,g.cur);
+}
+
+</script>
+<script>
+"use strict";
+/* Adresse der Firebase-Echtzeitdatenbank für „Jeder am eigenen Handy“ (ohne Schrägstrich am Ende). */
+let FIREBASE_URL="https://brettspiel-tools-default-rtdb.europe-west1.firebasedatabase.app";
+(function(){ const m=/[?&]db=([^&#]*)/.exec(location.search); if(m) FIREBASE_URL=decodeURIComponent(m[1]); FIREBASE_URL=FIREBASE_URL.replace(/\/+$/,""); })();
+const $=id=>document.getElementById(id);
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function lsGet(k,d){ try{ const s=localStorage.getItem(k); return s==null?d:JSON.parse(s); }catch(e){ return d; } }
+function lsSet(k,v){ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+function toast(msg){ const el=$("toast"); el.textContent=msg; el.classList.add("show"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("show"),3200); }
+const ALPHA="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function rid(n){ const a=new Uint32Array(n); crypto.getRandomValues(a); return [...a].map(x=>ALPHA[x%32]).join(""); }
+function fmtCode(t){ return String(t).replace(/(.{4})(?=.)/g,"$1-"); }
+function tSet(root,path,val){ const ks=String(path).split("/").filter(Boolean); if(!ks.length) return (val==null?{}:val); let o=root; for(let i=0;i<ks.length-1;i++){ if(o[ks[i]]==null||typeof o[ks[i]]!=="object") o[ks[i]]={}; o=o[ks[i]]; } const k=ks[ks.length-1]; if(val==null){ if(Array.isArray(o)) o[k]=null; else delete o[k]; } else o[k]=val; return root; }
+function tGet(root,path){ let o=root; const ks=String(path).split("/").filter(Boolean); for(let i=0;i<ks.length;i++){ if(o==null||typeof o!=="object") return null; o=o[ks[i]]; } return o==null?null:o; }
+const KEY="golem.game.v1", KEY_ARM="golem.armies.v1";
+
+/* ---------- Speicher: lokal (ein Gerät) oder Firebase (REST + EventSource) ---------- */
+class LocalStore{
+  constructor(cb){ this.cb=cb; this.tree=lsGet(KEY,null)||{}; this.ready=true; this.online=true; this.out=[]; }
+  start(){} stop(){}
+  set(path,val){ this.tree=tSet(this.tree||{},path,gaClone(val)); lsSet(KEY,Object.keys(this.tree).length?this.tree:null); this.cb(); }
+}
+class NetStore{
+  constructor(code,cb){ this.code=code; this.cb=cb; this.base=FIREBASE_URL+"/ga/"+code; this.tree=null; this.ready=false; this.online=false; this.denied=false; this.out=lsGet("ga.out."+code,[]); this.busy=false; this.stopped=false; }
+  url(path,method){ return this.base+(path?"/"+path:"")+".json"+(method&&method!=="GET"?"?x-http-method-override="+method:""); }
+  start(){ if(this.stopped) return; if(this.es){ try{this.es.close();}catch(e){} }
+    const es=this.es=new EventSource(this.url(""));
+    const h=(e,patch)=>{ let d; try{ d=JSON.parse(e.data); }catch(x){ return; } if(!d) return; this.online=true;
+      if(patch){ Object.keys(d.data||{}).forEach(k=>{ this.tree=tSet(this.tree||{},d.path+"/"+k,d.data[k]); }); }
+      else { this.tree=tSet(this.tree||{},d.path,d.data); if(d.path==="/"){ this.ready=true; this.out.forEach(o=>{ this.tree=tSet(this.tree||{},o.p,gaClone(o.v)); }); } }
+      this.cb(); this.flush(); };
+    es.addEventListener("put",e=>h(e,false)); es.addEventListener("patch",e=>h(e,true));
+    es.onopen=()=>{ this.online=true; this.cb(); };
+    es.onerror=()=>{ this.online=false; if(es.readyState===2&&!this.stopped){ clearTimeout(this._rt);
+        if(!this.ready){ fetch(this.url("g/st"),{cache:"no-store"}).then(r=>{ if(r.status===401||r.status===403){ this.tree={}; this.ready=true; this.denied=true; this.cb(); } else this._rt=setTimeout(()=>this.start(),4000); }).catch(()=>{ this._rt=setTimeout(()=>this.start(),5000); }); }
+        else this._rt=setTimeout(()=>this.start(),5000); } this.cb(); };
+  }
+  stop(){ this.stopped=true; clearTimeout(this._rt); clearTimeout(this._ft); if(this.es){ try{this.es.close();}catch(e){} } }
+  persist(){ lsSet("ga.out."+this.code,this.out.length?this.out:null); }
+  set(path,val){ val=gaClone(val); this.tree=tSet(this.tree||{},path,gaClone(val)); this.out.push({p:path,v:val==null?null:val}); this.persist(); this.cb(); this.flush(); }
+  flush(){ if(this.busy||!this.out.length||this.stopped) return; this.busy=true; const o=this.out[0];
+    fetch(this.url(o.p,o.v==null?"DELETE":"PUT"),{method:"POST",body:o.v==null?"":JSON.stringify(o.v)}).then(r=>{ if(r.ok){ this.out.shift(); this.persist(); this.busy=false; this.online=true; this.cb(); this.flush(); }
+        else if(r.status===401||r.status===403||r.status===400){ this.out.shift(); this.persist(); this.busy=false; toast("Speichern abgelehnt ("+r.status+")"); this.flush(); } else throw new Error("http"); })
+      .catch(()=>{ this.busy=false; this.online=false; this.cb(); clearTimeout(this._ft); this._ft=setTimeout(()=>this.flush(),4000); }); }
+  claim(pw){ return fetch(FIREBASE_URL+"/tacok/"+this.code+".json?x-http-method-override=PUT",{method:"POST",body:JSON.stringify(String(pw))}).then(r=>{ if(r.ok) return true; if(r.status===401||r.status===403) return false; throw new Error("http"); }); }
+}
+
+/* ---------- Zustand ---------- */
+let STORE=null;      // LocalStore | NetStore
+let NET=null;        // {code, host, me}
+let UI={page:null,view:null,open:{},sheet:null,rtab:"golems",upSeen:null,lastCur:null,fresh:false};
+let SETUP=null, ED=null, REC=null, UNDO=[], PENDING=false, TIMER=null;
+const T=()=>(STORE&&STORE.tree)||{};
+const S={ get tree(){ return T(); }, set(p,v){ if(REC) REC.push({p,o:gaClone(tGet(T(),p))}); STORE.set(p,v); } };
+function act(fn){ REC=[]; try{ fn(S); } finally { if(REC.length){ UNDO.push(REC); if(UNDO.length>40) UNDO.shift(); } REC=null; } }
+function undo(){ const rec=UNDO.pop(); if(!rec){ toast("Nichts zum Zurücknehmen."); return; } for(let i=rec.length-1;i>=0;i--) STORE.set(rec[i].p,rec[i].o); toast("Letzte Eingabe zurückgenommen."); }
+function onChange(){ if(TIMER) return; TIMER=setTimeout(()=>{ TIMER=null; const a=document.activeElement; if(a&&a.tagName==="INPUT"&&$("app").contains(a)){ PENDING=true; return; } render(); },0); }
+function openLocal(){ if(STORE) STORE.stop(); NET=null; STORE=new LocalStore(onChange); UNDO=[]; }
+function openNet(code,host){ if(STORE) STORE.stop(); NET={code,host:!!host,me:lsGet("ga.me."+code,null)}; STORE=new NetStore(code,onChange); UNDO=[]; lsSet("ga.sess",{code,host:!!host}); UI.page=null; UI.sheet=null; UI.view=null;
+  try{ history.replaceState(null,"","#g="+code); }catch(e){} STORE.start(); render(); }
+function leaveNet(){ lsSet("ga.sess",null); try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} openLocal(); UI.page=null; UI.sheet=null; UI.view=null; render(); }
+function joinUrl(){ return location.origin+location.pathname+location.search+"#g="+NET.code; }
+const G=()=>T().g;
+const pl=pid=>(G()&&G().pl&&G().pl[pid])||{n:"?"};
+const showPts=()=>!G()||!G().opt||G().opt.pts!==0;
+function armies(){ return lsGet(KEY_ARM,[]); }
+function specLine(spec){ return gaArr(spec&&spec.u).map(e=>GA_G[e.k]?GA_G[e.k].n:"?").join(", "); }
+function specMeta(spec,fixAp){ const v=gaSpecVal(spec), n=gaArr(spec&&spec.u).length; return n+" Golem"+(n===1?"":"s")+(showPts()?" · ≈ "+v+" P":"")+" · "+(fixAp||gaApFor(v))+" AP"; }
+function sizeName(sz){ return sz==="C"?"Konstrukt":GA_SIZE[sz].n; }
+function arkOf(u){ if(u.c){ return null; } return GA_ARK[GA_G[u.k].ark]; }
+
+/* ---------- Startseite ---------- */
+function renderHome(){
+  return `<div class="box"><div class="sectionTitle">Golem Arcana ohne die alte App</div>
+    <div class="hint" style="margin-top:0;font-size:13px;color:var(--mut)">Die Figuren bewegt ihr selbst auf dem Brett. Hier behaltet ihr den Überblick: Aktionspunkte, Abklingzeichen, Effekte, Lebenspunkte, Mana und Siegpunkte. Der Trefferrechner zieht Ausweichen und Deckung ab – gewürfelt wird mit echten Würfeln oder in der App.</div>
+    <button class="act" data-a="newgame">Neue Partie</button>
+    <button class="act sec" data-a="page" data-p="armies">Meine Armeen &amp; Vorlagen</button>
+    <button class="act sec" data-a="page" data-p="ref">Karten &amp; Regeln nachschlagen</button></div>`;
+}
+/* ---------- Neue Partie ---------- */
+function newSetup(){ SETUP={names:["",""],net:false,ap:0,pts:true,vp:0,master:""}; UI.page="setup"; }
+function renderSetup(){
+  const s=SETUP, need=s.net&&!lsGet("tac.master",null);
+  return `<div class="box"><div class="sectionTitle">Spielweise</div>
+    <button class="modecard ${!s.net?"on":""}" data-a="setNet" data-v="0"><b>Ein Gerät</b><span>Ein Handy oder Tablet liegt am Tisch und geht reihum.</span></button>
+    <button class="modecard ${s.net?"on":""}" data-a="setNet" data-v="1"><b>Jeder am eigenen Handy</b><span>Alle sehen den Spielstand live. Mitspieler kommen per QR-Code dazu.</span></button>
+    ${need?`<div class="sectionTitle">Betreiber-Passwort</div><input type="password" data-in="master" value="${esc(s.master)}" placeholder="Passwort für Online-Partien" autocomplete="off"><div class="hint">Nur wer das Passwort kennt, kann Online-Partien anlegen. Es wird auf diesem Gerät gemerkt.</div>`:""}
+    <div class="sectionTitle">Spieler</div>
+    ${s.names.map((n,i)=>`<div class="prow"><div class="idx">${i+1}</div><input type="text" data-in="name" data-i="${i}" value="${esc(n)}" placeholder="Spieler ${i+1}" maxlength="18">${s.names.length>2?`<button class="del" data-a="delPl" data-i="${i}">×</button>`:""}</div>`).join("")}
+    ${s.names.length<4?`<button class="addbtn" data-a="addPl">+ Spieler hinzufügen</button>`:""}
+    <div class="sectionTitle">Aktionspunkte je Zug</div>
+    <div class="chips">${[[0,"Nach Armeegröße"],[6,"6"],[8,"8"],[10,"10"],[12,"12"]].map(x=>`<button class="chip ${s.ap===x[0]?"on":""}" data-a="setAp" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>
+    <div class="hint">Nach Armeegröße: bis 500 Punkte 6 AP, bis 1000 Punkte 8, bis 2000 Punkte 10, darüber 12.</div>
+    <div class="sectionTitle">Punktwerte</div>
+    <div class="chips"><button class="chip ${s.pts?"on":""}" data-a="setPts" data-v="1">Anzeigen</button><button class="chip ${!s.pts?"on":""}" data-a="setPts" data-v="0">Ausblenden</button></div>
+    <div class="hint">Die echten Punktwerte standen nur in der alten App. Angezeigt werden Schätzwerte, berechnet aus den Kartenwerten.</div>
+    <div class="sectionTitle">Siegpunkte-Ziel</div>
+    <div class="row"><div class="step"><button data-a="setVp" data-v="-1">−</button><b>${s.vp||"–"}</b><button data-a="setVp" data-v="1">+</button></div><span class="hint" style="margin:0">${s.vp?"Wer "+s.vp+" Siegpunkte erreicht, gewinnt.":"Ohne Ziel – gespielt wird, bis eine Armee vernichtet ist."}</span></div>
+    <button class="act" data-a="setupGo">Weiter zu den Armeen</button>
+    <button class="act sec" data-a="page" data-p="">Zurück</button></div>`;
+}
+function setupGo(){
+  const s=SETUP, plx={}; const def=["gb_d","gb_g","ok","gs"];
+  s.names.forEach((n,i)=>{ plx["p"+rid(5).toLowerCase()]={n:n.trim()||("Spieler "+(i+1)),i,ar:gaPresetSpec(def[i])}; });
+  const g={st:"lobby",v:1,opt:{ap:s.ap,pts:s.pts?1:0,vp:s.vp},pl:plx};
+  if(!s.net){ if(G()&&!confirm("Die laufende Partie auf diesem Gerät verwerfen?")) return; if(NET) leaveNet(); ["g","u","a","l","n"].forEach(k=>STORE.set(k,null)); STORE.set("g",g); UI.page=null; UI.view=null; SETUP=null; render(); return; }
+  const pw=lsGet("tac.master",null)||String(s.master||"").trim(); if(!pw){ toast("Bitte das Betreiber-Passwort eingeben."); return; }
+  const code=rid(12), st=new NetStore(code,()=>{}); toast("Lege Online-Partie an …");
+  st.claim(pw).then(ok=>{ if(!ok){ lsSet("tac.master",null); toast("Das Betreiber-Passwort stimmt nicht."); render(); return; }
+    lsSet("tac.master",pw); SETUP=null; openNet(code,true); STORE.set("g",g); UI.sheet={t:"invite"}; render(); })
+   .catch(()=>toast("Keine Verbindung zur Datenbank. Internet prüfen."));
+}
+/* ---------- Armeen wählen (Lobby) ---------- */
+function dupMap(){ const g=G(), cnt={}; gaOrder(T()).forEach(pid=>gaArr((g.pl[pid].ar||{}).u).forEach(e=>{ cnt["g:"+e.k]=(cnt["g:"+e.k]||0)+1; gaArr(e.r).forEach(r=>cnt["r:"+r]=(cnt["r:"+r]||0)+1); })); return cnt; }
+function renderLobby(){
+  const g=G(), ord=gaOrder(T()), cnt=dupMap(), canStart=!NET||NET.host;
+  const dups=Object.keys(cnt).filter(k=>cnt[k]>1).map(k=>k[0]==="g"?GA_G[k.slice(2)].n:GA_R[k.slice(2)].n);
+  const first=UI.first&&g.pl[UI.first]?UI.first:ord[0];
+  const mt=GA_MATCH.filter(m=>m.a.length===ord.length);
+  let h=who()+`<div class="box"><div class="sectionTitle">Armeen</div>`;
+  h+=ord.map(pid=>{ const p=g.pl[pid], sp=p.ar||{}; return `<button class="army" data-a="pickArmy" data-p="${pid}"><div class="ah"><b>${esc(p.n)}${NET&&NET.me===pid?" (du)":""}</b><span class="meta">${esc(specMeta(sp,g.opt.ap))}</span></div><span class="ln"><b>${esc(sp.n||"Noch keine Armee")}</b></span><span class="ln">${esc(specLine(sp)||"antippen und wählen")}</span></button>`; }).join("");
+  if(dups.length) h+=`<div class="warn">Doppelt vergeben (jede Figur und jedes Relikt gibt es nur einmal): ${esc(dups.join(", "))}</div>`;
+  h+=`<div class="hint">Armee antippen, um eine Vorlage zu wählen oder selbst zusammenzustellen.</div>`;
+  if(mt.length) h+=`<div class="sectionTitle">Schnellstart: fertige Paarungen</div>`+mt.map((m,i)=>`<button class="modecard" data-a="match" data-i="${GA_MATCH.indexOf(m)}"><span class="tag">${m.sz}</span><b>${esc(m.n)}</b><span>${esc(m.d)}</span></button>`).join("");
+  h+=`<div class="sectionTitle">Wer beginnt?</div><div class="chips">${ord.map(pid=>`<button class="chip ${first===pid?"on":""}" data-a="first" data-p="${pid}">${esc(g.pl[pid].n)}</button>`).join("")}</div>`;
+  h+=canStart?`<button class="act good" data-a="start" ${ord.every(pid=>gaArr((g.pl[pid].ar||{}).u).length)?"":"disabled"}>Partie starten</button>`:`<div class="hint">Die Spielleitung startet die Partie, sobald alle Armeen stehen.</div>`;
+  if(NET) h+=`<button class="act sec" data-a="invite">📲 Mitspieler einladen</button>`;
+  h+=`<button class="act sec" data-a="page" data-p="ref">Karten &amp; Regeln nachschlagen</button><button class="act sec" data-a="quit">${NET&&!NET.host?"Partie verlassen":"Partie verwerfen"}</button></div>`;
+  return h;
+}
+function who(){ if(!NET||!G()) return ""; if(NET.me&&(NET.me==="-"||G().pl[NET.me])) return ""; const seat=T().seat||{};
+  return `<div class="box"><div class="sectionTitle">Wer bist du?</div><div class="chips">${gaOrder(T()).map(pid=>`<button class="chip" data-a="iam" data-p="${pid}">${esc(pl(pid).n)}${seat[pid]?"<small>✓ vergeben</small>":""}</button>`).join("")}</div><button class="act sec" data-a="iam" data-p="-">Nur zuschauen</button></div>`; }
+function armyBtn(spec,attrs){ return `<button class="army" ${attrs}><div class="ah"><b>${esc(spec.n)}</b><span class="meta">${esc(specMeta(spec))}</span></div><span class="ln">${esc(specLine(spec))}</span></button>`; }
+function sheetArmy(sh){
+  const sizes=["Klein","Mittel","Groß","Riesig"], mine=armies();
+  let h=`<h3>Armee für ${esc(pl(sh.pid).n)}</h3>`;
+  h+=`<button class="act sec" data-a="buildFor" data-p="${sh.pid}" data-cur="1">Aktuelle Armee anpassen</button><button class="act sec" style="margin-top:8px" data-a="buildFor" data-p="${sh.pid}">Neu zusammenstellen</button>`;
+  if(mine.length) h+=`<div class="sectionTitle">Meine Armeen</div>`+mine.map((sp,i)=>armyBtn(sp,`data-a="useArmy" data-p="${sh.pid}" data-mine="${i}"`)).join("");
+  sizes.forEach(sz=>{ h+=`<div class="sectionTitle">Vorlagen · ${sz}</div>`+GA_PRESETS.filter(p=>p.sz===sz).map(p=>armyBtn(gaPresetSpec(p.k),`data-a="useArmy" data-p="${sh.pid}" data-k="${p.k}"`)).join(""); });
+  return h+`<button class="act sec" data-a="close">Abbrechen</button>`;
+}
+/* ---------- Armeen-Übersicht und Baukasten ---------- */
+function renderArmies(){
+  const mine=armies(), sizes=["Klein","Mittel","Groß","Riesig"];
+  let h=`<div class="box"><div class="sectionTitle">Meine Armeen</div>`;
+  h+=mine.length?mine.map((sp,i)=>`<div class="row" style="align-items:stretch"><div class="grow">${armyBtn(sp,`data-a="editArmy" data-i="${i}"`)}</div><button class="del" data-a="delArmy" data-i="${i}">×</button></div>`).join(""):`<div class="hint" style="margin-top:0">Noch keine eigene Armee gespeichert.</div>`;
+  h+=`<button class="act" data-a="editArmy" data-i="-1">Neue Armee zusammenstellen</button>`;
+  sizes.forEach(sz=>{ h+=`<div class="sectionTitle">Vorlagen · ${sz}</div>`+GA_PRESETS.filter(p=>p.sz===sz).map(p=>armyBtn(gaPresetSpec(p.k),`data-a="copyPreset" data-k="${p.k}"`)).join(""); });
+  h+=`<div class="hint">Vorlage antippen, um sie als Ausgangspunkt für eine eigene Armee zu nehmen. Alle Vorlagen bestehen nur aus Grundbox, den vier Dreier-Erweiterungen und den beiden Kolossen.</div><button class="act sec" data-a="page" data-p="">Zurück</button></div>`;
+  return h;
+}
+function edEntry(k){ return ED.u.find(e=>e.k===k); }
+function relicOk(r,g){ return "WOTK".indexOf(g.sz)>=("WOTK".indexOf(r.sz)) && (r.sz!=="K"||g.sz==="K"); }
+function renderBuilder(){
+  const val=gaSpecVal(ED), n=ED.u.length; let h=`<div class="box"><div class="sectionTitle">${ED.pid?"Armee für "+esc(pl(ED.pid).n):"Armee zusammenstellen"}</div>
+    <input type="text" data-in="edName" value="${esc(ED.n)}" placeholder="Name der Armee" maxlength="40">
+    <div class="stat3"><div><small>Golems</small>${n}</div><div><small>≈ Punkte</small>${val}</div><div><small>AP je Zug</small>${gaApFor(val)}</div></div>`;
+  Object.keys(GA_ARK).forEach(ak=>{ h+=`<div class="sectionTitle"><span class="dot" style="background:${GA_ARK[ak].c}"></span>${GA_ARK[ak].n}</div>`;
+    GA_GOLEMS.filter(g=>g.ark===ak).forEach(g=>{ const e=edEntry(g.k);
+      h+=`<div class="grow2"><button class="ck ${e?"on":""}" data-a="edTog" data-k="${g.k}">${e?"✓":""}</button><div class="gi" data-a="card" data-k="${g.k}" style="cursor:pointer"><b>${esc(g.n)}</b><span class="badge">${GA_SIZE[g.sz].n}</span><span class="mt">LP ${g.lp} · Rüstung ${g.arm} · Ausweichen ${g.dod} · ≈ ${gaGolemVal(g)} P</span><span class="mt">${esc(GA_SETS[g.set])}</span></div></div>`;
+      if(e){ h+=`<div class="gsub"><div class="chips">${gaArr(e.r).map(rk=>`<button class="chip sm on" data-a="edRelDel" data-k="${g.k}" data-r="${rk}">${esc(GA_R[rk].n)} ×</button>`).join("")}<button class="chip sm" data-a="edRel" data-k="${g.k}">+ Relikt</button></div>`;
+        if(g.masks) h+=`<div class="hint" style="margin-top:8px">Masken (${gaArr(e.m).length} von 4):</div><div class="chips" style="margin-top:6px">${GA_MASKS.map(m=>`<button class="chip sm ${gaArr(e.m).includes(m.k)?"on":""}" data-a="edMask" data-m="${m.k}">${esc(m.n.replace("Maske ",""))}</button>`).join("")}</div>`;
+        h+=`</div>`; } }); });
+  h+=`<div class="hint">Name antippen zeigt die Karte. Üblich ist höchstens ein Relikt je Golem; Relikte der Kolosse passen nur zu Kolossen.</div>`;
+  if(ED.pid) h+=`<button class="act good" data-a="edApply" ${n?"":"disabled"}>Für ${esc(pl(ED.pid).n)} übernehmen</button>`;
+  h+=`<button class="act ${ED.pid?"sec":""}" data-a="edSave" ${n?"":"disabled"}>${ED.idx>=0?"Änderungen speichern":"In „Meine Armeen“ speichern"}</button><button class="act sec" data-a="edBack">Zurück</button></div>`;
+  return h;
+}
+function sheetRelPick(sh){ const g=GA_G[sh.k], e=edEntry(sh.k)||{}; const used={}; ED.u.forEach(x=>gaArr(x.r).forEach(r=>used[r]=x.k));
+  return `<h3>Relikt für ${esc(g.n)}</h3>`+GA_RELICS.filter(r=>relicOk(r,g)).map(r=>`<button class="army ${gaArr(e.r).includes(r.k)?"dup":""}" data-a="edRelSet" data-k="${sh.k}" data-r="${r.k}"><div class="ah"><b>${gaArr(e.r).includes(r.k)?"✓ ":""}${esc(r.n)}</b><span class="meta">${costTxt(r)}</span></div><span class="ln">${esc(r.t)}${used[r.k]&&used[r.k]!==sh.k?" – derzeit bei "+esc(GA_G[used[r.k]].n):""}</span></button>`).join("")+`<button class="act sec" data-a="close">Fertig</button>`; }
+function costTxt(r){ const c=r.cost||{}; return c.mana?c.mana+" Mana":c.lp?c.lp+" LP":(c.ap||0)+" AP"; }
+/* ---------- Spielansicht ---------- */
+function mvTxt(m){ return m.bp+" BP · "+(m.fly?"fliegt":"läuft")+" · "+(m.diag?"auch diagonal":"nur gerade"); }
+function atkTxt(a){ return a.acc+" % · "+(a.dmg?a.dmg+" Schaden":"kein Schaden")+" · "+(a.rng?"Reichweite "+a.rng:"Nahkampf")+(a.area?" · Fläche":""); }
+function pipTxt(c){ return c.p?`<span class="pips">${"●".repeat(Math.min(c.p,8))}</span>`:""; }
+function fxTxt(f){ return esc(f.t)+(f.arm&&f.armStep?" ("+f.arm+")":"")+(f.r<90?" · "+f.r+" R":""); }
+function winner(){ const g=G(), ord=gaOrder(T()); if(g.opt&&g.opt.vp){ const w=ord.filter(p=>(((T().a||{})[p]||{}).vp||0)>=g.opt.vp); if(w.length) return w.map(p=>pl(p).n).join(" und ")+(w.length>1?" haben ":" hat ")+g.opt.vp+" Siegpunkte erreicht"; }
+  const alive=ord.filter(p=>gaAlive(T(),p)>0); if(ord.length>1&&alive.length===1) return pl(alive[0]).n+" gewinnt – alle gegnerischen Golems sind zerstört"; return null; }
+function abilBtn(u,d,key,ab,isAtk,live){ const c=gaCd(u,key), cost=gaCost(u,key), off=(u.off||{})[key];
+  const inner=`<div class="nm"><b>${esc(ab.n)}${ab.mask?` <span class="badge">${esc(ab.mask.replace("Maske ",""))}</span>`:""} ${pipTxt(c)}</b><span>${isAtk?atkTxt(ab):mvTxt(ab)}</span>${ab.t?`<span>${esc(ab.t)}</span>`:""}</div><div class="cost">${live?cost:ab.ap}<small>AP</small></div>`;
+  return live?`<button class="ab ${c.p?"hot":""}" data-a="${isAtk?"atk":"mv"}" data-u="${u._id}" data-i="${key.slice(1)}" ${off||u.x?"disabled":""}>${inner}</button>`:`<div class="ab" style="cursor:default">${inner}</div>`; }
+function unitCard(uid,n){
+  const u=Object.assign({_id:uid},T().u[uid]), d=gaDef(u), ark=arkOf(u), open=!u.x&&(UI.open[uid]!=null?UI.open[uid]:n<=4), arm=gaArmor(u), dod=gaDodge(u), pct=Math.max(0,Math.min(100,u.lp/d.lp*100));
+  const cl=(v,b)=>v>b?"up":v<b?"dn":"";
+  let h=`<div class="unit ${u.x?"dead":""}" style="--fc:${ark?ark.c:"#8a94a8"}"><div class="uhead" data-a="tog" data-u="${uid}"><div class="uname">${esc(d.n)}<span class="badge">${sizeName(d.sz)}</span></div><div class="ustat">🛡 <b class="${cl(arm,d.arm)}">${arm}</b> · ↯ <b class="${cl(dod,d.dod)}">${dod}</b> ${u.x?"":open?"▴":"▾"}</div></div>`;
+  h+=`<div class="lpline"><div class="lpbar"><i class="${pct<=25?"low":pct<=50?"mid":""}" style="width:${pct}%"></i></div><button class="lpbtn" data-a="${u.x?"fix":"dmg"}" data-u="${uid}">${u.x?"☠ zerstört":"LP "+u.lp+"/"+d.lp}</button></div>`;
+  const chips=gaFxList(u).map(f=>`<span class="fx">${fxTxt(f)}</span>`); if(u.mv) chips.push(`<span class="fx mv">hat sich bewegt</span>`);
+  if(!open&&!u.x) Object.keys(u.cd||{}).forEach(k=>{ const ab=gaAbil(u,k); if(ab) chips.push(`<span class="fx cd">${esc(ab.n)} ${"●".repeat(u.cd[k].p)}</span>`); });
+  if(chips.length&&!u.x) h+=`<div class="fxs">${chips.join("")}</div>`;
+  if(open){ h+=`<div class="ubody">`;
+    if(d.m.length) h+=`<div class="abl">Bewegung</div>`+d.m.map((m,i)=>abilBtn(u,d,"m"+i,m,false,true)).join("");
+    if(d.a.length) h+=`<div class="abl">Angriffe</div>`+d.a.map((a,i)=>abilBtn(u,d,"a"+i,a,true,true)).join("");
+    const rl=Object.keys(u.rl||{}); if(rl.length) h+=`<div class="abl">Relikte</div>`+rl.map(rk=>{ const r=GA_R[rk], st=u.rl[rk]; return `<button class="ab" data-a="relic" data-u="${uid}" data-r="${rk}" ${st===1?"disabled":""}><div class="nm"><b>${esc(r.n)}${st===2?` <span class="badge">eingesetzt</span>`:""}</b><span>${esc(r.t)}</span></div><div class="cost">${costTxt(r).replace(" ","<small>")}</small></div></button>`; }).join("");
+    if(d.p) h+=`<div class="ptxt"><b>${d.con?"Wirkung":"Passiv"}:</b> ${esc(d.p)}</div>`;
+    if(d.sz==="K") h+=`<div class="ptxt">Koloss: allein in seiner Region · Nahkampf nur als Sturmangriff · bekommt keine Deckung · verliert bei 60/40/20 % LP je einen Angriff.</div>`;
+    h+=`<div class="row" style="margin-top:12px"><button class="mini" data-a="dmg" data-u="${uid}">± Lebenspunkte</button><button class="mini" data-a="fxAdd" data-u="${uid}">+ Effekt</button><button class="mini" data-a="fix" data-u="${uid}">Korrigieren</button></div></div>`; }
+  return h+`</div>`;
+}
+function resPanel(pid){ const a=(T().a||{})[pid]||{}, g=G(), cur=g.cur===pid;
+  return `<div class="res"><div class="rs ap ${a.ap<0?"neg":""}"><div class="lb">Aktionspunkte</div><div class="vl">${cur?(a.ap||0):"–"}<small>/${a.apm||0}</small></div><div class="pm"><button data-a="res" data-p="${pid}" data-k="ap" data-d="-1">−</button><button data-a="res" data-p="${pid}" data-k="ap" data-d="1">+</button></div></div>
+    <div class="rs"><div class="lb">Mana</div><div class="vl">${a.mana||0}</div><div class="pm"><button data-a="res" data-p="${pid}" data-k="mana" data-d="-5">−5</button><button data-a="res" data-p="${pid}" data-k="mana" data-d="-1">−1</button><button data-a="res" data-p="${pid}" data-k="mana" data-d="1">+1</button><button data-a="res" data-p="${pid}" data-k="mana" data-d="5">+5</button></div></div>
+    <div class="rs"><div class="lb">Siegpunkte</div><div class="vl">${a.vp||0}${g.opt&&g.opt.vp?`<small>/${g.opt.vp}</small>`:""}</div><div class="pm"><button data-a="res" data-p="${pid}" data-k="vp" data-d="-1">−</button><button data-a="res" data-p="${pid}" data-k="vp" data-d="1">+</button></div></div></div>`; }
+function renderPlay(){
+  const g=G(), ord=gaOrder(T()), A_=T().a||{}, cur=g.cur, me=NET&&NET.me;
+  if(UI.lastCur!==cur){ if(!NET&&(UI.view==null||UI.view===UI.lastCur)) UI.view=cur; if(NET&&me===cur&&UI.lastCur!=null){ toast("Du bist am Zug."); try{ navigator.vibrate&&navigator.vibrate(120); }catch(e){} } UI.lastCur=cur; }
+  if(UI.view==null||(UI.view!=="log"&&UI.view!=="more"&&!g.pl[UI.view])) UI.view=me&&g.pl[me]?me:cur;
+  const w=winner(), up=g.up, upKey=up?up.p+"/"+up.r:null, notes=T().n||{};
+  let h=who();
+  if(w) h+=`<div class="win"><div style="font-size:38px">🏆</div><b>${esc(w)}</b><span>Weiterspielen ist möglich – oder unter „Mehr“ eine neue Partie beginnen.</span></div>`;
+  h+=`<div class="box"><div class="turn"><div class="rnd"><b>${g.rnd||1}</b><span>Runde</span></div><div class="who"><b>${esc(pl(cur).n)} ist am Zug${me===cur?" (du)":""}</b><span>${(A_[cur]||{}).ap||0} von ${(A_[cur]||{}).apm||0} AP übrig · ${(A_[cur]||{}).mana||0} Mana</span></div><button class="mini" data-a="undo" ${UNDO.length?"":"disabled"}>↶ Zurück</button></div>`;
+  if(up&&UI.upSeen!==upKey){ const ls=gaArr(up.l).filter(x=>x!=="–");
+    h+=`<div class="uplist"><b>Zugbeginn ${esc(pl(up.p).n)}</b><ul><li>AP aufgefüllt, je Fähigkeit 1 Abklingzeichen entfernt</li>${ls.map(x=>`<li>${esc(x)}</li>`).join("")}<li class="rem">Selbst eintragen: Mana aus Manaquellen · Siegpunkte für gehaltene Orte · 5 Schaden für Golems im Sumpf</li></ul><button class="mini" style="margin-top:8px" data-a="upOk">Erledigt</button></div>`; }
+  Object.keys(notes).forEach(id=>{ const n=notes[id]; if(n) h+=`<div class="note"><span>${esc(n.t)}${n.o&&g.pl[n.o]?" <small style='color:var(--mut2)'>("+esc(pl(n.o).n)+")</small>":""}</span><b>${n.r<90?n.r+" R":""}</b><button class="del" data-a="noteDel" data-id="${id}">×</button></div>`; });
+  h+=`<div class="row" style="margin-top:10px"><button class="mini" data-a="noteAdd">+ Merkzettel</button></div></div>`;
+  h+=`<div class="tabs">`+ord.map(pid=>{ const a=A_[pid]||{}; return `<button class="tab ${UI.view===pid?"on":""} ${cur===pid?"cur":""}" data-a="view" data-p="${pid}"><b>${esc(pl(pid).n)}</b><small>${gaAlive(T(),pid)} Golems · ${a.mana||0} Mana · ${a.vp||0} SP</small></button>`; }).join("")
+    +`<button class="tab ${UI.view==="log"?"on":""}" data-a="view" data-p="log"><b>Protokoll</b><small>Verlauf</small></button><button class="tab" data-a="page" data-p="ref"><b>Regeln</b><small>Karten</small></button><button class="tab ${UI.view==="more"?"on":""}" data-a="view" data-p="more"><b>Mehr</b><small>Optionen</small></button></div>`;
+  if(UI.view==="log") return h+renderLog();
+  if(UI.view==="more") return h+renderMore();
+  const pid=UI.view, all=gaUnits(T(),pid,true), live=all.filter(id=>!T().u[id].x), dead=all.filter(id=>T().u[id].x);
+  h+=`<div class="box" style="padding:12px">${resPanel(pid)}</div>`;
+  h+=live.map(id=>unitCard(id,live.length)).join("")+dead.map(id=>unitCard(id,99)).join("");
+  if(pid===cur) h+=`<button class="act" data-a="endTurn">Zug von ${esc(pl(pid).n)} beenden</button><div class="hint" style="text-align:center">Übrige AP werden zu Mana. Danach ist ${esc(pl(nextPid()).n)} dran.</div>`;
+  return h;
+}
+function nextPid(){ const ord=gaOrder(T()), i0=ord.indexOf(G().cur); for(let k=1;k<=ord.length;k++){ const p=ord[(i0+k)%ord.length]; if(gaAlive(T(),p)>0) return p; } return G().cur; }
+function renderLog(){ const L=T().l||{}, ks=Object.keys(L).sort().reverse().slice(0,150); let h=`<div class="box">`, r=null;
+  if(!ks.length) h+=`<div class="hint" style="margin-top:0">Noch keine Einträge.</div>`;
+  ks.forEach(k=>{ const e=L[k]; if(!e) return; if(e.r!==r){ r=e.r; h+=`<div class="logr">Runde ${r||1}</div>`; } h+=`<div class="logl">${esc(e.m)}</div>`; });
+  return h+`</div>`; }
+function renderMore(){ const g=G(), ord=gaOrder(T()), A_=T().a||{};
+  let h=`<div class="box"><div class="sectionTitle">Aktionspunkte je Zug</div>`+ord.map(pid=>`<div class="frow"><div class="grow"><b>${esc(pl(pid).n)}</b></div><div class="step"><button data-a="res" data-p="${pid}" data-k="apm" data-d="-1">−</button><b>${(A_[pid]||{}).apm||0}</b><button data-a="res" data-p="${pid}" data-k="apm" data-d="1">+</button></div></div>`).join("");
+  h+=`<div class="sectionTitle">Siegpunkte-Ziel</div><div class="row"><div class="step"><button data-a="optVp" data-d="-1">−</button><b>${(g.opt&&g.opt.vp)||"–"}</b><button data-a="optVp" data-d="1">+</button></div></div>`;
+  if(NET) h+=`<button class="act sec" data-a="invite">📲 Mitspieler einladen</button>`;
+  h+=`<button class="act sec" data-a="rematch">Neue Partie mit denselben Spielern</button><button class="act sec" data-a="quit">${NET&&!NET.host?"Partie verlassen":"Partie beenden"}</button>
+    <div class="hint">Alles lässt sich von Hand korrigieren: Lebenspunkte, Abklingzeichen und Effekte über „Korrigieren“ an jedem Golem, AP, Mana und Siegpunkte über die Plus- und Minus-Tasten. „↶ Zurück“ nimmt die letzte eigene Eingabe auf diesem Gerät zurück.</div></div>`;
+  return h; }
+
+/* ---------- Fenster (Sheets) ---------- */
+function tgChips(sh,multi,exclude){ const ord=gaOrder(T()), u=T().u[sh.uid]; const ps=ord.filter(p=>p!==u.o); if(sh.own) ps.push(u.o);
+  return (sh.own?"":`<div class="row" style="justify-content:flex-end;margin-bottom:-4px"><a data-a="shOwn" style="font-size:12px;color:var(--mut);text-decoration:underline;cursor:pointer">auch eigene Golems zeigen</a></div>`)+ps.map(p=>{ const ids=gaUnits(T(),p).filter(id=>id!==exclude); if(!ids.length) return ""; return `<div class="hint" style="margin:8px 0 6px">${esc(pl(p).n)}${p===u.o?" (eigene)":""}</div><div class="chips">${ids.map(id=>{ const t=T().u[id]; return `<button class="chip sm ${sh.tg[id]?"on":""}" data-a="shTg" data-u="${id}" data-m="${multi?1:0}">${esc(gaDef(t).n)}<small>${t.lp} LP</small></button>`; }).join("")}</div>`; }).join(""); }
+function stepper(a,val,d1,extra){ return `<div class="step"><button data-a="${a}" data-d="${-d1}" ${extra||""}>−</button><b>${val}</b><button data-a="${a}" data-d="${d1}" ${extra||""}>+</button></div>`; }
+function atkCtx(sh){ const u=T().u[sh.uid], d=gaDef(u), atk=d.a[sh.ai]; return {u,d,atk,melee:!atk.rng}; }
+function atkAuto(sh){ const {u,atk}=atkCtx(sh), tg=Object.keys(sh.tg); gaArr(atk.opt).forEach((op,i)=>{ if(!op.auto||sh.touched[i]) return; let v=false;
+    if(op.auto==="lm") v=sh.ter==="light"||sh.ter==="medium"; else if(op.auto==="nocov") v=sh.ter==="plain"||sh.ter==="high"; else if(op.auto==="still") v=!u.mv&&sh.chg<0; else if(op.auto==="moved") v=!!u.mv||sh.chg>=0; else if(op.auto==="ally") v=tg.length>0&&tg.every(t=>T().u[t]&&T().u[t].o===u.o);
+    if(v) sh.opts[i]=true; else delete sh.opts[i]; }); }
+function atkAp(sh){ const {u}=atkCtx(sh); return Math.max(0,gaCost(u,"a"+sh.ai)+(sh.chg>=0?gaCost(u,"m"+sh.chg):0)+sh.apAdj); }
+function atkO(sh){ return {uid:sh.uid,ai:sh.ai,tg:Object.keys(sh.tg),ter:sh.ter,los:sh.los,eng:sh.eng,chg:sh.chg,opts:sh.opts,modAcc:sh.modAcc,modDmg:sh.modDmg,ap:atkAp(sh)}; }
+function sheetAtk(sh){
+  const {u,d,atk,melee}=atkCtx(sh); atkAuto(sh); const o=atkO(sh), tg=o.tg, c=gaCd(u,"a"+sh.ai), roll=sh.roll, done=roll&&roll[0]!=null&&roll[1]!=null, a=(T().a||{})[u.o]||{};
+  let h=`<h3>${esc(atk.n)}<small>${esc(d.n)} · ${atkTxt(atk)}</small></h3>`; if(atk.t) h+=`<div class="ptxt">${esc(atk.t)}</div>`;
+  h+=`<div class="sectionTitle">Ziel${atk.area?"e (alle Golems der Zielregion)":""}</div>`+tgChips(sh,!!atk.area,sh.uid);
+  h+=`<div class="sectionTitle">Gelände der Zielregion</div><div class="chips">${GA_TERRAIN.filter(t=>t.k!=="block").map(t=>`<button class="chip sm ${sh.ter===t.k?"on":""}" data-a="shTer" data-k="${t.k}">${t.n}</button>`).join("")}</div>`;
+  if(atk.area) h+=`<div class="hint">Flächenangriffe ignorieren die Deckung der Zielregion.</div>`;
+  if(!melee){ const L=sh.los, any=L.light||L.medium||L.obst;
+    h+=`<div class="sectionTitle">Schusslinie: Regionen mit Deckung dazwischen</div><div class="chips">${[["light","Leichte Deckung"],["medium","Mittlere Deckung"],["obst","Hindernisse"]].map(x=>`<button class="chip sm ${L[x[0]]?"on":""}" data-a="shLos" data-k="${x[0]}" data-d="1">${x[1]}${L[x[0]]?" × "+L[x[0]]:""}</button>`).join("")}${any?`<button class="chip sm" data-a="shLosClr">zurücksetzen</button>`:""}</div><div class="chips" style="margin-top:8px"><button class="chip sm ${sh.eng?"on":""}" data-a="shEng">Gegner steht in meiner Region (−20)</button></div>`; }
+  else if(d.m.length){ h+=`<div class="sectionTitle">Sturmangriff (Ziel in anderer Region)</div><div class="chips"><button class="chip sm ${sh.chg<0?"on":""}" data-a="shChg" data-i="-1">Nein</button>${d.m.map((m,i)=>`<button class="chip sm ${sh.chg===i?"on":""}" data-a="shChg" data-i="${i}">mit ${esc(m.n)} (+${gaCost(u,"m"+i)} AP)</button>`).join("")}</div>${sh.chg>=0?`<div class="hint">Ein Treffer verdrängt ein Ziel gleicher oder kleinerer Größe.</div>`:""}`; }
+  if(gaArr(atk.opt).length) h+=`<div class="sectionTitle">Bedingungen</div><div class="chips">${atk.opt.map((op,i)=>`<button class="chip sm ${sh.opts[i]?"on":""}" data-a="shOpt" data-i="${i}">${esc(op.t)}</button>`).join("")}</div>`;
+  const adj=sh.adv||sh.modAcc||sh.modDmg||sh.apAdj;
+  h+=`<div class="sectionTitle">Kosten: ${o.ap} AP${c.p?" (verdoppelt, es liegen Abklingzeichen)":""}${(a.ap||0)<o.ap?` · <span style="color:var(--amber)">nur ${a.ap||0} AP übrig</span>`:""}</div>`;
+  h+=adj?`<div class="frow"><div class="grow">Treffer<span>z. B. Arena, Segen, Fluch</span></div>${stepper("shMod",(sh.modAcc>0?"+":"")+sh.modAcc,5,`data-k="modAcc"`)}</div><div class="frow"><div class="grow">Schaden</div>${stepper("shMod",(sh.modDmg>0?"+":"")+sh.modDmg,5,`data-k="modDmg"`)}</div><div class="frow"><div class="grow">Kosten in AP</div>${stepper("shMod",o.ap,1,`data-k="apAdj"`)}</div>`
+    :`<div class="row"><a data-a="shAdv" style="font-size:12.5px;color:var(--mut);text-decoration:underline;cursor:pointer">Treffer, Schaden oder Kosten von Hand anpassen</a></div>`;
+  h+=`<div class="sectionTitle">Ergebnis</div>`;
+  if(!tg.length) h+=`<div class="hint" style="margin-top:0">Erst ein Ziel wählen.</div>`;
+  tg.forEach(tid=>{ const t=T().u[tid]; if(!t) return; const k=gaCalc(T(),o,tid), r=done?gaOutcome(k.chance,roll):null, dm=r&&r.hit?k.fin(r.crit||r.sup):0;
+    h+=`<div class="calc"><div class="hd"><b>${esc(gaDef(t).n)}</b><span class="pc">${k.chance} %</span></div><div class="ln">${k.P.map((p,i)=>(i?(p[1]<0?"− ":"+ ")+Math.abs(p[1])+" ":p[1]+" ")+esc(p[0])).join(" ")}</div>`
+      +(atk.dmg>0?`<div class="ln">Schaden ${k.D.map((p,i)=>(i?(p[1]<0?"− ":"+ "):"")+Math.abs(p[1])).join(" ")}${k.armor?" − "+k.armor+" Rüstung":""} = <b style="color:var(--ink)">${k.fin(false)}</b> · kritisch ${k.fin(true)}</div>`:`<div class="ln">Kein Schaden – nur der Effekt.</div>`)
+      +(r?`<div class="out ${r.hit?(r.crit||r.sup?"crit":"hit"):"miss"}">${r.sup?"Superkritisch":r.crit?"Kritischer Treffer":r.lucky?"Glückstreffer":r.hit?"Treffer":"Daneben"}${r.hit&&atk.dmg>0?" · "+dm+" Schaden → LP "+Math.max(0,t.lp-dm):""}</div>`:"")+`</div>`; });
+  if(tg.length){ h+=`<div class="sectionTitle">Würfel</div>`;
+    if(done) h+=`<div class="rollbig">${roll[0]}${roll[1]}</div><div class="hint" style="text-align:center;margin-top:0">${roll[0]===roll[1]?(roll[0]===0?"00 – superkritisch, kein Abklingzeichen":"Pasch – trifft immer"):"Treffer bei Wurf bis zur Chance"}</div><button class="act good" data-a="atkGo">Übernehmen</button><button class="act sec" data-a="rollClr">Wurf ändern</button>`;
+    else h+=`<button class="act" style="margin-top:0" data-a="rollApp">🎲 App würfelt</button><div class="hint">Oder den echten Wurf eintragen – Zehner, dann Einer:</div><div class="dice">${[0,1,2,3,4,5,6,7,8,9].map(v=>`<button class="${roll&&roll[0]===v?"on":""}" data-a="rollT" data-v="${v}">${v}</button>`).join("")}</div><div class="dice">${[0,1,2,3,4,5,6,7,8,9].map(v=>`<button class="${roll&&roll[1]===v?"on":""}" data-a="rollO" data-v="${v}">${v}</button>`).join("")}</div>`; }
+  return h+`<button class="act sec" data-a="close">Abbrechen</button>`;
+}
+function sheetMv(sh){ const u=T().u[sh.uid], d=gaDef(u), m=d.m[sh.mi], c=gaCd(u,"m"+sh.mi), cost=Math.max(0,gaCost(u,"m"+sh.mi)+sh.extra), notes=gaFxList(u).filter(f=>/BP|Beweg|Feld/.test(f.t));
+  return `<h3>${esc(m.n)}<small>${esc(d.n)} · ${mvTxt(m)}</small></h3>
+    ${notes.length?`<div class="warn">${notes.map(f=>fxTxt(f)).join(" · ")}</div>`:""}
+    <div class="frow"><div class="grow">Kosten in AP<span>${c.p?"verdoppelt – es liegt noch ein Abklingzeichen":"Grundkosten"} · anpassen z. B. für Minenfeld oder Galgen</span></div>${stepper("mvExtra",cost,1)}</div>
+    <button class="act" data-a="mvGo" data-b="0">Bewegen · ${cost} AP</button>
+    <button class="act sec" data-a="mvGo" data-b="1">Mit Durchbruch aus Gegner-Region · ${cost+1} AP</button>
+    <div class="hint">${m.fly?"Fliegen kostet 1 BP je Region, blockierte Felder dürfen überflogen werden. Durchbruch nur, wenn dort ein Gegner fliegen kann.":d.sz==="K"?"Ein Koloss zahlt immer 1 BP je Region.":"Laufen: Ebene, leichte Deckung und flaches Wasser 1 BP · mittlere Deckung, Hindernisse, Anhöhe und tiefes Wasser 2 BP."} Die Bewegung endet in einer Region mit Gegner.</div>
+    <button class="act sec" data-a="close">Abbrechen</button>`; }
+function sheetDmg(sh){ const u=T().u[sh.uid], d=gaDef(u), ord=gaOrder(T()).filter(p=>p!==u.o), arm=gaArmor(u), eff=sh.heal?sh.amt:(sh.armor?Math.max(0,sh.amt-arm):sh.amt);
+  return `<h3>${esc(d.n)}<small>LP ${u.lp} von ${d.lp}</small></h3>
+    <div class="chips" style="margin-top:10px"><button class="chip ${!sh.heal?"on":""}" data-a="dmgMode" data-v="0">Schaden</button><button class="chip ${sh.heal?"on":""}" data-a="dmgMode" data-v="1">Heilung</button></div>
+    <div class="row" style="justify-content:center;margin-top:14px"><div class="step"><button data-a="dmgAmt" data-d="-5">−5</button><button data-a="dmgAmt" data-d="-1">−1</button><b style="font-size:26px;min-width:60px">${sh.amt}</b><button data-a="dmgAmt" data-d="1">+1</button><button data-a="dmgAmt" data-d="5">+5</button></div></div>
+    <div class="chips" style="justify-content:center;margin-top:10px">${[5,10,15,20,25,30].map(v=>`<button class="chip sm" data-a="dmgSet" data-v="${v}">${v}</button>`).join("")}</div>
+    ${sh.heal?"":`<div class="chips" style="margin-top:12px"><button class="chip sm ${sh.armor?"on":""}" data-a="dmgArmor">Rüstung ${arm} abziehen</button></div><div class="hint">Laufender Schaden und Effektschaden gelten direkt, ohne Rüstung.</div>
+    ${d.con?"":`<div class="sectionTitle">Mana bei Zerstörung oder Koloss-Schwelle geht an</div><div class="chips">${ord.map(p=>`<button class="chip sm ${sh.by===p?"on":""}" data-a="dmgBy" data-p="${p}">${esc(pl(p).n)}</button>`).join("")}<button class="chip sm ${!sh.by?"on":""}" data-a="dmgBy" data-p="">niemand</button></div>`}`}
+    <button class="act ${sh.heal?"good":""}" data-a="dmgGo">${sh.heal?"+"+eff+" LP → "+Math.min(d.lp,u.lp+eff):eff+" Schaden → LP "+Math.max(0,u.lp-eff)}</button><button class="act sec" data-a="close">Abbrechen</button>`; }
+function sheetFix(sh){ const u=T().u[sh.uid], d=gaDef(u); let h=`<h3>${esc(d.n)} korrigieren</h3>`;
+  h+=`<div class="frow"><div class="grow"><b>Lebenspunkte</b><span>von ${d.lp}</span></div><div class="step"><button data-a="fixLp" data-d="-5">−5</button><button data-a="fixLp" data-d="-1">−1</button><b>${u.lp}</b><button data-a="fixLp" data-d="1">+1</button><button data-a="fixLp" data-d="5">+5</button></div></div>`;
+  const abs=d.m.map((m,i)=>["m"+i,m]).concat(d.a.map((a,i)=>["a"+i,a]));
+  if(abs.length) h+=`<div class="sectionTitle">Abklingzeichen</div>`+abs.map(x=>{ const off=(u.off||{})[x[0]]; return `<div class="frow"><div class="grow"><b>${esc(x[1].n)}</b>${x[0][0]==="a"?`<span><a data-a="fixOff" data-k="${x[0]}" style="color:${off?"var(--red2)":"var(--mut)"};cursor:pointer;text-decoration:underline">${off?"ausgefallen – wieder aktivieren":"als ausgefallen markieren"}</a></span>`:""}</div>${stepper("fixCd",gaCd(u,x[0]).p,1,`data-k="${x[0]}"`)}</div>`; }).join("");
+  const fx=gaFxList(u); if(fx.length) h+=`<div class="sectionTitle">Effekte (Runden)</div>`+fx.map(f=>`<div class="frow"><div class="grow">${esc(f.t)}</div>${f.r<90?stepper("fixFx",f.r,1,`data-id="${f.id}"`):""}<button class="del" data-a="fxDel" data-id="${f.id}">×</button></div>`).join("");
+  const rl=Object.keys(u.rl||{}).filter(k=>u.rl[k]); if(rl.length) h+=`<div class="sectionTitle">Relikte</div>`+rl.map(k=>`<div class="frow"><div class="grow">${esc(GA_R[k].n)}</div><button class="mini" data-a="fixRel" data-r="${k}">wieder verfügbar</button></div>`).join("");
+  h+=`<div class="chips" style="margin-top:14px">${d.con?"":`<button class="chip sm ${u.mv?"on":""}" data-a="fixMv">hat sich in diesem Zug bewegt</button>`}<button class="chip sm ${u.x?"on":""}" data-a="fixDead">${u.x?"zerstört – wiederbeleben":"als zerstört markieren"}</button>${d.con?`<button class="chip sm" data-a="fixRemove">Konstrukt entfernen</button>`:""}</div>`;
+  return h+`<button class="act" data-a="close">Fertig</button>`; }
+const FXK=[["dot","Schaden je Runde"],["dodge","Ausweichen"],["arm","Rüstung"],["acc","Treffer"],["dmgOut","Schaden der eigenen Angriffe"],["note","Notiz"]];
+function sheetFx(sh){ const u=T().u[sh.uid];
+  return `<h3>Effekt für ${esc(gaDef(u).n)}</h3><div class="chips" style="margin-top:10px">${FXK.map(k=>`<button class="chip sm ${sh.kind===k[0]?"on":""}" data-a="fxKind" data-k="${k[0]}">${k[1]}</button>`).join("")}</div>
+    ${sh.kind==="note"?`<div class="sectionTitle">Text</div><input type="text" data-in="fxTxt" value="${esc(sh.txt)}" placeholder="z. B. Bewegungen −2 BP" maxlength="60">`:`<div class="frow" style="margin-top:10px"><div class="grow"><b>Wert</b></div>${stepper("fxAmt",(sh.kind!=="dot"&&sh.amt>0?"+":"")+sh.amt,5)}</div>`}
+    <div class="frow"><div class="grow"><b>Dauer in Runden</b><span>zählt am Zugende des Besitzers herunter</span></div>${stepper("fxR",sh.r,1)}</div>
+    <button class="act" data-a="fxGo">Effekt hinzufügen</button><button class="act sec" data-a="close">Abbrechen</button>`; }
+function sheetRelic(sh){ const u=T().u[sh.uid], r=GA_R[sh.rk], need=r.eT||r.whip, a=(T().a||{})[u.o]||{}, c=r.cost||{}; const lack=c.mana>(a.mana||0)?"Nur "+(a.mana||0)+" Mana vorhanden.":c.ap>(a.ap||0)?"Nur "+(a.ap||0)+" AP übrig.":"";
+  let h=`<h3>${esc(r.n)}<small>${esc(gaDef(u).n)} · kostet ${costTxt(r)}${r.rng?" · Reichweite "+r.rng:""}</small></h3><div class="ptxt" style="font-size:13.5px;color:#d5dcea">${esc(r.t)}</div>`;
+  if(need) h+=`<div class="sectionTitle">Ziel${r.area?"e":""}</div>`+tgChips(sh,!!r.area,null);
+  if(r.whip) h+=`<div class="sectionTitle">Wirkung auf die Armee des Ziels</div><div class="chips"><button class="chip sm ${sh.whip===-2?"on":""}" data-a="whip" data-v="-2">2 AP weniger</button><button class="chip sm ${sh.whip===2?"on":""}" data-a="whip" data-v="2">2 AP mehr</button></div><div class="hint">Der Kartentext ist hier nicht eindeutig. Die eigene Armee erhält in jedem Fall 4 AP in der nächsten Runde.</div>`;
+  if(r.con) h+=`<div class="hint">Kommt als eigene Karte in deine Armee: ${esc(r.con.n)} (LP ${r.con.lp}, Rüstung ${r.con.arm}, Ausweichen ${r.con.dod}).</div>`;
+  if(lack) h+=`<div class="warn">${lack}</div>`;
+  return h+`<button class="act" data-a="relicGo">Einsetzen · ${costTxt(r)}</button><button class="act sec" data-a="close">Abbrechen</button>`; }
+function sheetOff(sh){ const u=T().u[sh.uid], d=gaDef(u);
+  return `<h3>${esc(d.n)} verliert einen Angriff<small>Schwelle bei 60, 40 oder 20 % der Lebenspunkte überschritten</small></h3><div class="hint">Welcher Angriff ausfällt, entschied früher die App. Vorschlag: Der Gegner wählt.</div>`
+    +d.a.map((a,i)=>(u.off||{})["a"+i]?"":`<button class="army" data-a="offSet" data-k="a${i}"><b>${esc(a.n)}</b><span>${atkTxt(a)}</span></button>`).join("")+`<button class="act sec" data-a="close">Keinen – später entscheiden</button>`; }
+function sheetNote(sh){ return `<h3>Merkzettel<small>z. B. Minenfeld, Segen oder Fluch auf einer Region</small></h3><input type="text" style="margin-top:12px" data-in="noteTxt" value="${esc(sh.txt)}" placeholder="Was soll gemerkt werden?" maxlength="80">
+    <div class="frow" style="margin-top:8px"><div class="grow"><b>Dauer in Runden</b><span>0 = bleibt, bis er gelöscht wird</span></div>${stepper("noteR",sh.r,1)}</div><button class="act" data-a="noteGo">Merken</button><button class="act sec" data-a="close">Abbrechen</button>`; }
+function sheetInvite(){ const url=joinUrl(), seat=T().seat||{};
+  return `<div style="text-align:center"><h3>📲 Mitspieler einladen</h3><div class="hint" style="margin-top:2px">QR-Code mit dem Handy scannen und den eigenen Namen antippen.</div>
+    <div style="margin-top:12px"><span class="qr">${qrSvg(url,220)||""}</span></div><div class="code" style="margin-top:10px">${esc(fmtCode(NET.code))}</div>
+    <div class="chips" style="justify-content:center;margin-top:12px">${G()?gaOrder(T()).map(pid=>`<span class="chip sm" style="cursor:default;${seat[pid]?"border-color:var(--green)":"color:var(--mut2)"}">${seat[pid]?"✓ ":""}${esc(pl(pid).n)}</span>`).join(""):""}</div>
+    <div class="row" style="justify-content:center;margin-top:12px"><button class="mini" data-a="invShare">Link teilen</button><button class="mini" data-a="invCopy">Link kopieren</button></div><button class="act" data-a="close">Los geht’s</button></div>`; }
+function golemCard(g){ const ark=GA_ARK[g.ark], u={k:g.k,_id:"",mk:GA_MASKS.map(m=>m.k)}, d=g.masks?gaDef(u):g;
+  let h=`<div class="unit" style="--fc:${ark.c}"><div class="uhead" style="cursor:default"><div class="uname">${esc(g.n)}<span class="badge">${GA_SIZE[g.sz].n}</span></div><div class="ustat">${ark.n} · ≈ ${gaGolemVal(g)} P</div></div><div class="ubody"><div class="stat3" style="margin-top:0"><div><small>Lebenspunkte</small>${g.lp}</div><div><small>Rüstung</small>${g.arm}</div><div><small>Ausweichen</small>${g.dod}</div></div>`;
+  h+=`<div class="abl">Bewegung</div>`+d.m.map((m,i)=>abilBtn(u,d,"m"+i,m,false,false)).join("")+`<div class="abl">${g.masks?"Angriffe der sechs Masken (vier davon wählen)":"Angriffe"}</div>`+d.a.map((a,i)=>abilBtn(u,d,"a"+i,a,true,false)).join("");
+  if(g.p) h+=`<div class="ptxt"><b>Passiv:</b> ${esc(g.p)}</div>`;
+  return h+`<div class="ptxt">${esc(GA_SETS[g.set])}</div></div></div>`; }
+function relicCard(r){ return `<div class="unit" style="--fc:#8a94a8"><div class="uhead" style="cursor:default"><div class="uname">${esc(r.n)}<span class="badge">ab ${GA_SIZE[r.sz].n}</span></div><div class="ustat">${costTxt(r)}${r.rng?" · Rw "+r.rng:""}</div></div><div class="ubody"><div class="ptxt" style="margin-top:0;color:#d5dcea">${esc(r.t)}</div>${r.con?`<div class="ptxt"><b>${esc(r.con.n)}:</b> LP ${r.con.lp} · Rüstung ${r.con.arm} · Ausweichen ${r.con.dod}${r.con.p?" · "+esc(r.con.p):""}${gaArr(r.con.a).map(a=>" · Angriff "+esc(a.n)+": "+a.ap+" AP, "+atkTxt(a)+(a.t?" – "+esc(a.t):"")).join("")}</div>`:""}<div class="ptxt">${esc(GA_SETS[r.set])}</div></div></div>`; }
+function renderSheet(){ const sh=UI.sheet; if(!sh) return ""; let h="";
+  if(sh.t==="atk") h=sheetAtk(sh); else if(sh.t==="mv") h=sheetMv(sh); else if(sh.t==="dmg") h=sheetDmg(sh); else if(sh.t==="fix") h=sheetFix(sh); else if(sh.t==="fx") h=sheetFx(sh);
+  else if(sh.t==="relic") h=sheetRelic(sh); else if(sh.t==="off") h=sheetOff(sh); else if(sh.t==="note") h=sheetNote(sh); else if(sh.t==="invite") h=sheetInvite(); else if(sh.t==="army") h=sheetArmy(sh);
+  else if(sh.t==="relpick") h=sheetRelPick(sh); else if(sh.t==="card") h=golemCard(GA_G[sh.k])+`<button class="act sec" data-a="close">Schließen</button>`;
+  return `<div class="ovl"><div class="card ${UI.fresh?"anim":""}">${h}</div></div>`; }
+
+/* ---------- Nachschlagen ---------- */
+const TER_IMG={plain:"Sand, freie Fläche",light:"einzelne Pflanzen",medium:"dichter Bewuchs",obst:"Felsbrocken, Trümmer",high:"helle Felsplateaus",shallow:"türkises Wasser",deep:"dunkelblaues Wasser",block:"unpassierbare Felsen und Schluchten"};
+function renderRef(){ const t=UI.rtab; let h=`<div class="box"><div class="chips">${[["golems","Golems"],["relics","Relikte"],["terrain","Gelände"],["rules","Regeln kurz"]].map(x=>`<button class="chip sm ${t===x[0]?"on":""}" data-a="rtab" data-k="${x[0]}">${x[1]}</button>`).join("")}</div><button class="act sec" data-a="page" data-p="">Zurück</button></div>`;
+  if(t==="golems") Object.keys(GA_ARK).forEach(ak=>{ h+=`<div class="sectionTitle" style="margin-top:18px"><span class="dot" style="background:${GA_ARK[ak].c}"></span>${GA_ARK[ak].n}</div>`+GA_GOLEMS.filter(g=>g.ark===ak).map(golemCard).join(""); });
+  else if(t==="relics"){ h+=GA_RELICS.map(relicCard).join("")+`<div class="sectionTitle" style="margin-top:18px">Masken der Valkali</div>`+GA_MASKS.map(m=>`<div class="unit" style="--fc:${GA_ARK.G.c}"><div class="uhead" style="cursor:default"><div class="uname">${esc(m.n)}</div></div><div class="ubody">${abilBtn({k:"valkali",mk:[m.k],_id:""},{},"a0",m.a,true,false)}</div></div>`).join(""); }
+  else if(t==="terrain") h+=`<div class="box"><div class="sectionTitle">Gelände</div><table class="tt"><tr><th>Gelände</th><th>Laufen</th><th>Kriegs&shy;wicht</th><th>Oger</th><th>Titan</th></tr>${GA_TERRAIN.map(x=>`<tr><td><b>${x.n}</b><br><span style="color:var(--mut2)">${TER_IMG[x.k]}</span></td><td>${x.bp?x.bp+" BP":"–"}</td><td>${x.cov[0]||"–"}</td><td>${x.cov[1]||"–"}</td><td>${x.cov[2]||"–"}</td></tr>`).join("")}</table>
+    <div class="hint">Die Zahlen sind die Deckung, die vom Trefferwurf abgezogen wird. Kolosse erhalten nie Deckung und zahlen immer 1 BP je Region. Fliegen kostet immer 1 BP. Regionen mit Deckung auf der Schusslinie zählen zur Hälfte.</div>
+    <div class="hint">Die Kartenteile sind nicht beschriftet. Welche Zeichnung welches Gelände ist, habe ich nach dem Bild zugeordnet – im Zweifel am Tisch einigen.</div>
+    <div class="sectionTitle">Sondergelände anderer Sets</div><div class="rules"><p><b>Grube:</b> 1 BP, 10 Schaden beim Betreten, Durchbruch kostet 2 AP. Angriffe innerhalb der Grube +50, Fernangriffe hinaus −30.</p><p><b>Sumpf:</b> 1 BP, 5 Schaden beim Betreten und zu jedem Zugbeginn, keine Deckung.</p></div></div>`;
+  else h+=`<div class="box rules"><div class="sectionTitle">Zugablauf</div><p><b>1. Zugbeginn:</b> AP auffüllen, von jeder Fähigkeit 1 Abklingzeichen entfernen, laufenden Schaden abhandeln – das macht die App. Mana aus Manaquellen und Siegpunkte tragt ihr selbst ein.</p><p><b>2. Aktionen:</b> AP in beliebiger Reihenfolge auf Bewegungen, Angriffe und Relikte verteilen.</p><p><b>3. Zugende:</b> Übrige AP werden zu Mana.</p>
+    <div class="sectionTitle">Aktionspunkte und Abklingzeichen</div><p>Bis 500 Punkte 6 AP je Zug, bis 1000 Punkte 8, bis 2000 Punkte 10, darüber 12.</p><p>Eine Bewegung erhält bei Benutzung 1 Abklingzeichen, ein Angriff 2. Solange Zeichen liegen, kostet die Fähigkeit das Doppelte; jede weitere Benutzung legt 1 Zeichen dazu und verdoppelt erneut.</p>
+    <div class="sectionTitle">Bewegung</div><p>Laufen kostet je Region 1 oder 2 BP (siehe Gelände), Fliegen immer 1 BP. Blockierte Regionen dürfen überflogen, aber nicht betreten werden. Wer eine Region mit Gegner betritt, bleibt stehen. Das Verlassen einer Region mit Gegner kostet 1 AP zusätzlich (Durchbruch).</p><p><b>Platz:</b> Eine Region fasst 4 Grundeinheiten – Kriegswicht und Oger je 1, Titan 2, Koloss 4. Jedes Hindernis nimmt 1 Platz weg.</p>
+    <div class="sectionTitle">Angriff</div><p><b>Trefferchance</b> = Treffsicherheit − Ausweichen des Ziels − Deckung. Mit zwei Zehnerwürfeln höchstens die Chance würfeln.</p><p><b>Schaden</b> = Schaden des Angriffs − Rüstung des Ziels.</p><p><b>Pasch</b> trifft immer: unter der Chance kritisch (Schaden × 1,5), darüber ein Glückstreffer. <b>00</b> ist superkritisch: Schaden × 1,5 und kein Abklingzeichen.</p><p>Fernangriffe gehen nicht gegen Ziele in der eigenen Region. Steht ein Gegner in der eigenen Region und das Ziel woanders: −20.</p><p><b>Sichtlinie</b> von Mitte zu Mitte. Blockierte Regionen, Kolosse und Anhöhen versperren sie – Anhöhen nicht, wenn Angreifer oder Ziel selbst erhöht stehen. Reichweite zählt auch diagonal.</p><p><b>Flächenangriffe</b> treffen alle Golems der Zielregion mit einem Wurf und ignorieren deren Deckung.</p><p><b>Sturmangriff:</b> Bewegung plus Nahangriff in einem – beides kostet AP und Abklingzeichen. Ein Treffer verdrängt ein Ziel gleicher oder kleinerer Größe.</p>
+    <div class="sectionTitle">Mana</div><p>Mana gibt es für übrige AP, aus Manaquellen und für zerstörte Golems (ein Fünftel ihres Punktwerts). Mit Mana werden manche Relikte bezahlt.</p>
+    <div class="sectionTitle">Kolosse</div>${GA_KOLOSS_RULES.map(x=>`<p>${esc(x)}</p>`).join("")}
+    <div class="sectionTitle">Was fehlt</div><p>Ritter und Alt-Ehrwürdige gab es nur in der alten App – dazu existieren keine Karten, sie sind hier nicht enthalten. Wo die Figuren stehen, weiß die App nicht: Gelände und Schusslinie gebt ihr beim Angriff an.</p></div>`;
+  return h; }
+/* ---------- Aktionen ---------- */
+function thSnap(ids){ const m={}; ids.forEach(id=>{ const u=T().u[id]; if(u) m[id]=u.th||0; }); return m; }
+function thCheck(snap){ const id=Object.keys(snap).find(id=>{ const u=T().u[id]; return u&&!u.x&&(u.th||0)>snap[id]; }); if(id) UI.sheet={t:"off",uid:id}; }
+function setArmy(pid,spec){ STORE.set("g/pl/"+pid+"/ar",spec); }
+function saveArmies(a){ lsSet(KEY_ARM,a.length?a:null); }
+const A={
+  page(d){ UI.page=d.p||null; UI.sheet=null; window.scrollTo(0,0); },
+  newgame(){ newSetup(); },
+  setNet(d){ SETUP.net=d.v==="1"; }, setAp(d){ SETUP.ap=+d.v; }, setPts(d){ SETUP.pts=d.v==="1"; }, setVp(d){ SETUP.vp=Math.max(0,SETUP.vp+(+d.v)); },
+  addPl(){ if(SETUP.names.length<4) SETUP.names.push(""); }, delPl(d){ SETUP.names.splice(+d.i,1); },
+  setupGo(){ setupGo(); },
+  iam(d){ NET.me=d.p; lsSet("ga.me."+NET.code,d.p); if(d.p!=="-"){ STORE.set("seat/"+d.p,true); UI.view=d.p; } },
+  pickArmy(d){ UI.sheet={t:"army",pid:d.p}; },
+  useArmy(d){ const spec=d.k?gaPresetSpec(d.k):gaClone(armies()[+d.mine]); setArmy(d.p,spec); UI.sheet=null; },
+  buildFor(d){ const cur=d.cur?gaClone(pl(d.p).ar):null; ED={n:cur?cur.n||"":"",u:cur?gaArr(cur.u).map(e=>({k:e.k,r:gaArr(e.r),m:gaArr(e.m)})):[],pid:d.p,idx:-1}; UI.sheet=null; UI.page="builder"; window.scrollTo(0,0); },
+  match(d){ const m=GA_MATCH[+d.i]; gaOrder(T()).forEach((pid,i)=>setArmy(pid,gaPresetSpec(m.a[i]))); toast("Paarung „"+m.n+"“ gewählt."); },
+  first(d){ UI.first=d.p; },
+  start(){ const ord=gaOrder(T()); act(S=>gaStart(S,UI.first&&G().pl[UI.first]?UI.first:ord[0])); UNDO=[]; UI.view=null; UI.lastCur=null; UI.upSeen=null; UI.open={}; window.scrollTo(0,0); },
+  invite(){ UI.sheet={t:"invite"}; },
+  invCopy(){ const url=joinUrl(); (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>toast("Link kopiert.")).catch(()=>prompt("Link kopieren:",url)); },
+  invShare(){ const url=joinUrl(); if(navigator.share) navigator.share({title:"Golem Arcana",text:"Golem-Arcana-Partie – hier mitspielen:",url}).catch(()=>{}); else A.invCopy(); },
+  quit(){ if(NET){ if(!confirm(NET.host?"Online-Partie auf diesem Gerät beenden?":"Partie auf diesem Gerät verlassen?")) return; leaveNet(); return; } if(!confirm("Die Partie auf diesem Gerät löschen?")) return; ["g","u","a","l","n"].forEach(k=>STORE.set(k,null)); UI.view=null; UNDO=[]; },
+  rematch(){ if(NET&&!NET.host){ toast("Das kann nur die Spielleitung."); return; } if(!confirm("Diese Partie beenden und neue Armeen wählen?")) return; STORE.set("g/st","lobby"); UI.view=null; },
+  /* Armeen */
+  editArmy(d){ const i=+d.i, sp=i>=0?armies()[i]:null; ED={n:sp?sp.n:"",u:sp?gaArr(sp.u).map(e=>({k:e.k,r:gaArr(e.r),m:gaArr(e.m)})):[],pid:null,idx:i}; UI.page="builder"; window.scrollTo(0,0); },
+  copyPreset(d){ const sp=gaPresetSpec(d.k); ED={n:sp.n+" (eigene)",u:sp.u.map(e=>({k:e.k,r:gaArr(e.r),m:gaArr(e.m)})),pid:null,idx:-1}; UI.page="builder"; window.scrollTo(0,0); },
+  delArmy(d){ const a=armies(); if(!confirm("„"+a[+d.i].n+"“ löschen?")) return; a.splice(+d.i,1); saveArmies(a); },
+  edTog(d){ const i=ED.u.findIndex(e=>e.k===d.k); if(i>=0) ED.u.splice(i,1); else ED.u.push({k:d.k,r:[],m:GA_G[d.k].masks?GA_VM.slice():[]}); },
+  edRel(d){ UI.sheet={t:"relpick",k:d.k}; },
+  edRelSet(d){ const e=edEntry(d.k); if(!e) return; const has=e.r.includes(d.r); ED.u.forEach(x=>{ x.r=gaArr(x.r).filter(r=>r!==d.r); }); if(!has) e.r.push(d.r); },
+  edRelDel(d){ const e=edEntry(d.k); if(e) e.r=e.r.filter(r=>r!==d.r); },
+  edMask(d){ const e=edEntry("valkali"); if(!e) return; const i=e.m.indexOf(d.m); if(i>=0) e.m.splice(i,1); else if(e.m.length<4) e.m.push(d.m); else toast("Höchstens vier Masken – erst eine abwählen."); },
+  edSpec(){ const o={n:ED.n.trim()||"Eigene Armee",u:GA_GOLEMS.filter(g=>edEntry(g.k)).sort((a,b)=>GA_SI[b.sz]-GA_SI[a.sz]).map(g=>{ const e=edEntry(g.k), x={k:g.k}; if(e.r.length) x.r=e.r.slice(); if(g.masks) x.m=e.m.slice(); return x; })}; return o; },
+  edApply(){ const v=ED.u.find(e=>e.k==="valkali"); if(v&&v.m.length!==4){ toast("Die Valkali braucht genau vier Masken."); return; } setArmy(ED.pid,A.edSpec()); ED=null; UI.page=null; window.scrollTo(0,0); },
+  edSave(){ const v=ED.u.find(e=>e.k==="valkali"); if(v&&v.m.length!==4){ toast("Die Valkali braucht genau vier Masken."); return; } const a=armies(), sp=A.edSpec(); if(ED.idx>=0) a[ED.idx]=sp; else { a.push(sp); ED.idx=a.length-1; } saveArmies(a); toast("Armee gespeichert."); if(!ED.pid){ ED=null; UI.page="armies"; } },
+  edBack(){ const pid=ED.pid; ED=null; UI.page=pid?null:"armies"; },
+  card(d){ UI.sheet={t:"card",k:d.k}; },
+  rtab(d){ UI.rtab=d.k; },
+  /* Spiel */
+  view(d){ UI.view=d.p; }, tog(d){ const u=T().u[d.u]; if(!u||u.x) return; const n=gaUnits(T(),u.o).length; const cur=UI.open[d.u]!=null?UI.open[d.u]:n<=4; UI.open[d.u]=!cur; },
+  undo(){ undo(); }, upOk(){ const up=G().up; UI.upSeen=up?up.p+"/"+up.r:null; },
+  res(d){ act(S=>gaRes(S,d.p,d.k,+d.d)); },
+  optVp(d){ const v=Math.max(0,((G().opt||{}).vp||0)+(+d.d)); act(S=>S.set("g/opt/vp",v)); },
+  endTurn(){ const g=G(); if(NET&&NET.me&&NET.me!=="-"&&NET.me!==g.cur&&!confirm(pl(g.cur).n+" ist am Zug. Den Zug trotzdem beenden?")) return; act(S=>gaEndTurn(S)); UI.upSeen=null; window.scrollTo(0,0); },
+  close(){ UI.sheet=null; },
+  /* Bewegung */
+  mv(d){ UI.sheet={t:"mv",uid:d.u,mi:+d.i,extra:0}; },
+  mvExtra(d){ const sh=UI.sheet, u=T().u[sh.uid]; sh.extra=Math.max(-gaCost(u,"m"+sh.mi),sh.extra+(+d.d)); },
+  mvGo(d){ const sh=UI.sheet, u=T().u[sh.uid], cost=Math.max(0,gaCost(u,"m"+sh.mi)+sh.extra)+(+d.b); act(S=>gaMove(S,sh.uid,sh.mi,cost)); UI.sheet=null; },
+  /* Angriff */
+  atk(d){ const ab=gaAbil(T().u[d.u],"a"+d.i); UI.sheet={t:"atk",uid:d.u,ai:+d.i,own:!!ab.area||gaArr(ab.opt).some(o=>o.auto==="ally")||/Verbündete/.test(ab.t||""),tg:{},ter:"plain",los:{light:0,medium:0,obst:0},eng:false,chg:-1,opts:{},touched:{},modAcc:0,modDmg:0,apAdj:0,roll:null}; },
+  shTg(d){ const sh=UI.sheet; if(d.m==="1"){ if(sh.tg[d.u]) delete sh.tg[d.u]; else sh.tg[d.u]=true; } else { const on=sh.tg[d.u]; sh.tg={}; if(!on) sh.tg[d.u]=true; } },
+  shTer(d){ UI.sheet.ter=d.k; }, shEng(){ UI.sheet.eng=!UI.sheet.eng; }, shChg(d){ UI.sheet.chg=+d.i; },
+  shLos(d){ const L=UI.sheet.los; L[d.k]=Math.max(0,(L[d.k]||0)+(+d.d)); }, shLosClr(){ UI.sheet.los={light:0,medium:0,obst:0}; }, shAdv(){ UI.sheet.adv=true; }, shOwn(){ UI.sheet.own=true; },
+  shOpt(d){ const sh=UI.sheet; sh.touched[d.i]=true; if(sh.opts[d.i]) delete sh.opts[d.i]; else sh.opts[d.i]=true; },
+  shMod(d){ const sh=UI.sheet; if(d.k==="apAdj"){ if(atkAp(sh)+(+d.d)>=0) sh.apAdj+=+d.d; } else sh[d.k]+=+d.d; },
+  rollApp(){ UI.sheet.roll=gaRollDice(); }, rollClr(){ UI.sheet.roll=null; },
+  rollT(d){ const sh=UI.sheet; sh.roll=[+d.v,sh.roll?sh.roll[1]:null]; }, rollO(d){ const sh=UI.sheet; sh.roll=[sh.roll?sh.roll[0]:null,+d.v]; },
+  atkGo(){ const sh=UI.sheet, o=atkO(sh), snap=thSnap(o.tg); let r; act(S=>{ r=gaAttack(S,o,sh.roll); }); UI.sheet=null; toast(r.res.join(" · ")); thCheck(snap); },
+  /* Lebenspunkte */
+  dmg(d){ const u=T().u[d.u], ord=gaOrder(T()).filter(p=>p!==u.o); UI.sheet={t:"dmg",uid:d.u,amt:10,heal:false,armor:false,by:ord.length===1?ord[0]:(G().cur!==u.o?G().cur:null)}; },
+  dmgMode(d){ UI.sheet.heal=d.v==="1"; }, dmgAmt(d){ UI.sheet.amt=Math.max(0,UI.sheet.amt+(+d.d)); }, dmgSet(d){ UI.sheet.amt=+d.v; }, dmgArmor(){ UI.sheet.armor=!UI.sheet.armor; }, dmgBy(d){ UI.sheet.by=d.p||null; },
+  dmgGo(){ const sh=UI.sheet, u=T().u[sh.uid], d=gaDef(u), snap=thSnap([sh.uid]);
+    act(S=>{ if(sh.heal){ const v=gaClone(u); v.lp=Math.min(d.lp,v.lp+sh.amt); S.set("u/"+sh.uid,v); gaLog(S,"✚ "+d.n+": +"+(v.lp-u.lp)+" LP (LP "+v.lp+")"); }
+      else { const amt=sh.armor?Math.max(0,sh.amt-gaArmor(u)):sh.amt, lines=[]; if(amt>0){ gaDamage(S,sh.uid,amt,sh.by,lines); gaLog(S,"✖ "+d.n+": "+amt+" Schaden (LP "+u.lp+"→"+Math.max(0,u.lp-amt)+")"+(lines.length?" · "+lines.join(" · "):"")); } } });
+    UI.sheet=null; thCheck(snap); },
+  /* Korrigieren */
+  fix(d){ UI.sheet={t:"fix",uid:d.u}; },
+  fixU(fn){ const id=UI.sheet.uid; act(S=>{ const u=gaClone(S.tree.u[id]); fn(u); S.set("u/"+id,u); }); },
+  fixLp(d){ A.fixU(u=>{ u.lp=Math.max(0,u.lp+(+d.d)); if(u.lp>0) delete u.x; }); },
+  fixCd(d){ A.fixU(u=>{ const c=gaCd(u,d.k), p=Math.max(0,c.p+(+d.d)); u.cd=u.cd||{}; if(p) u.cd[d.k]={p,n:Math.max(1,c.n)}; else delete u.cd[d.k]; }); },
+  fixOff(d){ A.fixU(u=>{ u.off=u.off||{}; if(u.off[d.k]) delete u.off[d.k]; else u.off[d.k]=1; }); },
+  fixFx(d){ A.fixU(u=>{ const f=u.fx&&u.fx[d.id]; if(!f) return; f.r=(f.r||1)+(+d.d); if(f.r<=0) delete u.fx[d.id]; }); },
+  fxDel(d){ A.fixU(u=>{ if(u.fx) delete u.fx[d.id]; }); },
+  fixRel(d){ A.fixU(u=>{ u.rl[d.r]=0; }); },
+  fixMv(){ A.fixU(u=>{ if(u.mv) delete u.mv; else u.mv=1; }); },
+  fixDead(){ A.fixU(u=>{ if(u.x){ delete u.x; if(u.lp<=0) u.lp=1; } else { u.x=1; u.lp=0; } }); },
+  fixRemove(){ const id=UI.sheet.uid; act(S=>S.set("u/"+id,null)); UI.sheet=null; },
+  offSet(d){ A.fixU(u=>{ u.off=u.off||{}; u.off[d.k]=1; }); UI.sheet=null; },
+  /* Effekte */
+  fxAdd(d){ UI.sheet={t:"fx",uid:d.u,kind:"dot",amt:5,r:2,txt:""}; },
+  fxKind(d){ const sh=UI.sheet; sh.kind=d.k; sh.amt=d.k==="dot"?5:d.k==="note"?0:-10; },
+  fxAmt(d){ const sh=UI.sheet; sh.amt+=+d.d; if(sh.kind==="dot") sh.amt=Math.max(5,sh.amt); },
+  fxR(d){ UI.sheet.r=Math.max(1,UI.sheet.r+(+d.d)); },
+  fxGo(){ const sh=UI.sheet, lab={dot:"Laufender Schaden "+sh.amt,dodge:"Ausweichen ",arm:"Rüstung ",acc:"Treffer ",dmgOut:"Schaden "}; let f;
+    if(sh.kind==="note"){ if(!sh.txt.trim()){ toast("Bitte einen Text eingeben."); return; } f={t:sh.txt.trim(),r:sh.r}; }
+    else if(sh.kind==="dot") f={t:lab.dot,r:sh.r,dot:sh.amt}; else { if(!sh.amt){ toast("Wert ist 0."); return; } f={t:lab[sh.kind]+(sh.amt>0?"+":"−")+Math.abs(sh.amt),r:sh.r}; f[sh.kind]=sh.amt; }
+    act(S=>{ gaAddFx(S,sh.uid,f); gaLog(S,"◆ "+gaDef(S.tree.u[sh.uid]).n+": Effekt „"+f.t+"“ für "+f.r+" Runden"); }); UI.sheet=null; },
+  /* Relikte */
+  relic(d){ UI.sheet={t:"relic",uid:d.u,rk:d.r,tg:{},whip:-2,own:!!GA_R[d.r].area}; },
+  whip(d){ UI.sheet.whip=+d.v; },
+  relicGo(){ const sh=UI.sheet, r=GA_R[sh.rk], tg=Object.keys(sh.tg); if((r.eT||r.whip)&&!tg.length){ toast("Bitte ein Ziel wählen."); return; } act(S=>gaUseRelic(S,sh.uid,sh.rk,{tg,whip:sh.whip})); UI.sheet=null; toast(r.n+" eingesetzt."); },
+  /* Merkzettel */
+  noteAdd(){ UI.sheet={t:"note",txt:"",r:0}; }, noteR(d){ UI.sheet.r=Math.max(0,UI.sheet.r+(+d.d)); },
+  noteGo(){ const sh=UI.sheet; if(!sh.txt.trim()){ toast("Bitte einen Text eingeben."); return; } act(S=>S.set("n/n"+Math.random().toString(36).slice(2,8),{t:sh.txt.trim(),r:sh.r||99,o:G().cur})); UI.sheet=null; },
+  noteDel(d){ act(S=>S.set("n/"+d.id,null)); }
+};
+document.addEventListener("click",e=>{ const el=e.target.closest("[data-a]"); if(!el||el.disabled) return; const f=A[el.dataset.a]; if(!f) return; f(el.dataset,el); render(); });
+document.addEventListener("input",e=>{ const el=e.target, k=el.dataset&&el.dataset.in; if(!k) return;
+  if(k==="name") SETUP.names[+el.dataset.i]=el.value; else if(k==="master") SETUP.master=el.value; else if(k==="edName") ED.n=el.value; else if((k==="fxTxt"||k==="noteTxt")&&UI.sheet) UI.sheet.txt=el.value; });
+document.addEventListener("focusout",()=>{ if(PENDING) setTimeout(()=>{ if(PENDING) render(); },50); });
+
+/* ---------- Haupt-Render ---------- */
+function syncLine(){ const el=$("syncline"), ft=$("foot");
+  if(!NET){ el.innerHTML=""; ft.textContent="Läuft offline auf diesem Gerät · Spielstand wird lokal gespeichert · inoffizielles Fan-Werkzeug"; return; }
+  const s=STORE, n=s.out.length, me=NET.me&&G()&&G().pl&&G().pl[NET.me]?G().pl[NET.me].n:"";
+  el.innerHTML=s.denied?`<span class="sync err"><i></i>Partie nicht gefunden</span>`:!s.online?`<span class="sync off"><i></i>offline${n?" · "+n+" Eingabe"+(n>1?"n":"")+" warten":""}</span>`:`<span class="sync on"><i></i>live${me?" · "+esc(me):""}${NET.host?" · Spielleitung":""}</span>`;
+  ft.textContent="Online-Partie · Eingaben erscheinen auf allen Handys · inoffizielles Fan-Werkzeug"; }
+let LAST_SHEET=null;
+function render(){
+  PENDING=false; const app=$("app"); syncLine();
+  const old=document.querySelector(".ovl .card"), st=old?old.scrollTop:0, key=UI.sheet?UI.sheet.t:null; UI.fresh=key!==LAST_SHEET;
+  let h;
+  if(UI.page==="ref") h=renderRef();
+  else if(UI.page==="builder"&&ED) h=renderBuilder();
+  else if(UI.page==="armies") h=renderArmies();
+  else if(UI.page==="setup"&&SETUP) h=renderSetup();
+  else if(NET&&!STORE.ready) h=`<div class="box"><div class="hint" style="margin-top:0">Verbinde mit der Partie …</div><button class="act sec" data-a="quit">Abbrechen</button></div>`;
+  else if(NET&&!G()) h=`<div class="box"><b>Partie nicht gefunden</b><div class="hint">Unter dem Code <span class="code">${esc(fmtCode(NET.code))}</span> läuft keine Golem-Arcana-Partie. Bitte den QR-Code der Spielleitung noch einmal scannen.</div><button class="act sec" data-a="quit">Zurück</button></div>`;
+  else if(!G()) h=renderHome();
+  else if(G().st==="lobby") h=renderLobby();
+  else h=renderPlay();
+  if(UI.sheet&&(UI.sheet.uid&&!(T().u||{})[UI.sheet.uid])) UI.sheet=null;
+  app.innerHTML=h+renderSheet(); LAST_SHEET=UI.sheet?UI.sheet.t:null;
+  document.body.style.overflow=UI.sheet?"hidden":"";
+  const nw=document.querySelector(".ovl .card"); if(nw&&!UI.fresh) nw.scrollTop=st;
+}
+window.addEventListener("hashchange",()=>{ const m=/g=([A-Za-z0-9]+)/.exec(location.hash); if(m&&(!NET||NET.code!==m[1].toUpperCase())) openNet(m[1].toUpperCase(),false); });
+(function init(){
+  const m=/g=([A-Za-z0-9]+)/.exec(location.hash), sess=lsGet("ga.sess",null);
+  if(m&&FIREBASE_URL){ const code=m[1].toUpperCase(); openNet(code,!!(sess&&sess.code===code&&sess.host)); }
+  else if(sess&&sess.code&&FIREBASE_URL) openNet(sess.code,!!sess.host);
+  else { openLocal(); render(); }
+})();
+</script>
+</body>
+</html>
