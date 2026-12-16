@@ -125,7 +125,7 @@
   .airow.cur{border-color:var(--amber);background:rgba(245,166,35,.1)} .airow.done{opacity:.45;text-decoration:line-through} .airow.skip{opacity:.45}
   .aiq{margin-top:12px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--amber);background:rgba(245,166,35,.06)} .aiq>b{display:block;font-size:14.5px;margin-bottom:8px}
   .win{text-align:center;padding:18px;border-radius:var(--r);margin-top:14px;background:linear-gradient(180deg,rgba(245,166,35,.14),var(--card));border:1px solid rgba(245,166,35,.4)}
-  .win b{font-size:19px;display:block;margin-top:4px} .win span{color:var(--mut);font-size:13px}
+  .win b{font-size:19px;display:block;margin-top:4px} .win span{color:var(--mut);font-size:13px;display:block;margin-top:6px} .win .mini{margin-top:8px}
 
   /* Armeen / Karten */
   .army{border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;margin-top:8px;background:var(--bg2);display:block;width:100%;text-align:left;cursor:pointer}
@@ -171,6 +171,47 @@
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   @keyframes pop{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
   .ovl .card.anim{animation:pop .22s ease both}
+  .map{margin-top:10px;border-radius:12px;overflow:hidden;background:#0d0f13;border:1px solid var(--line);padding:4px}
+  .map svg{display:block;width:100%;height:auto;touch-action:manipulation}
+  .leg{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:12px;color:var(--mut)}
+  .leg span{display:inline-flex;align-items:center;gap:6px}
+  .leg svg{border-radius:4px;flex:none}
+  .leg i,.sides i{display:inline-block;width:12px;height:12px;border-radius:3px;flex:none}
+  .sd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:1px}
+  .sides{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .sides div{display:flex;align-items:center;gap:7px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13px}
+  .sides span{color:var(--mut)}
+  .scen{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-top:8px;font-size:13.5px}
+  .scen ul{margin:6px 0 0;padding-left:18px;color:var(--mut);font-size:13px;line-height:1.45}
+  .scline{margin-top:10px;font-size:13.5px;color:var(--mut)}
+  .scline>b{color:var(--ga2)}
+  .obrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
+  .obrow:first-of-type{border-top:0}
+  .obrow>div:first-child{display:flex;flex-direction:column;min-width:86px}
+  .obrow small{color:var(--mut2);font-size:11.5px}
+  .obrow .chips{margin-top:0}
+  .score{width:100%;border-collapse:collapse;margin:12px 0 6px;font-size:13.5px;text-align:left;color:var(--ink)}
+  .score td{padding:5px 2px;border-top:1px solid var(--line)}
+  .score td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .score small{color:var(--mut2)}
+  .score .sum td{color:var(--mut)}
+  .score .tot td{font-weight:800;font-size:17px;color:var(--ga2);border-top:2px solid var(--ga)}
+  .rkhead{display:flex;flex-direction:column;gap:2px}
+  .rkhead b{font-size:26px;color:var(--ga2)}
+  .rkhead span{color:var(--mut);font-size:13px}
+  .rk{width:100%;border-collapse:collapse;margin-top:12px;font-size:13.5px}
+  .rk th{text-align:left;color:var(--mut2);font-weight:600;font-size:11.5px;padding:4px 4px}
+  .rk td{padding:7px 4px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+  .rk td small{display:block;color:var(--mut2);font-size:11.5px}
+  .rkrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+  .rkrow>div{flex:1;min-width:0;display:flex;flex-direction:column}
+  .rkrow small{color:var(--mut2);font-size:11.5px}
+  .rkrow .pts{font-size:17px;color:var(--ga2);font-variant-numeric:tabular-nums}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;margin-top:12px}
+  .tiles div{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .tiles svg{border-radius:6px;max-width:100%;height:auto}
+  .tiles small{color:var(--amber);font-size:11.5px}
+  .tiles a{text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
@@ -423,6 +464,41 @@ const GA_MATCH=[
  {n:"Vier Völker",sz:"Klein",a:["gb_d","gb_g","ok","gs"],d:"Für 4 Spieler: je 3 Golems."}
 ];
 function gaPresetSpec(k){ const p=GA_PRESETS.find(p=>p.k===k); return {n:p.n,u:p.u.map(e=>{ const o={k:e[0]}; if(e.length>1) o.r=e.slice(1); if(e[0]==="valkali") o.m=GA_VM.slice(); return o; })}; }
+/* ===== Kartenteile: 6 Teile mit Seite A und B, jedes Teil gibt es zweimal (Grundbox und Erweiterung sind gleich).
+   Je Seite 9 Regionen, zeilenweise von oben links; die aufgedruckte Nummer steht oben links.
+   Das Gelände ist nach dem Bild der Teile zugeordnet (Scan von Florian) – auf den Teilen selbst steht es nicht. ===== */
+const GA_TC={p:"plain",l:"light",m:"medium",o:"obst",h:"high",s:"shallow",d:"deep",b:"block"};
+const GA_TILES={"1A":"plmlhlmlp","2A":"plppbplol","3A":"mpmldppsp","4A":"hsppphlmp","5A":"hmhlpppss","6A":"pphbllplm",
+ "1B":"mmlmlmllh","2B":"mlslblopm","3B":"mlphsdlms","4B":"hsohpplls","5B":"hshldmlsm","6B":"lmmmhlbll"};
+const GA_FIELDS=[{k:"2x2",w:2,h:2,n:"2 × 2",d:"klein"},{k:"3x2",w:3,h:2,n:"3 × 2",d:"breit"},{k:"2x3",w:2,h:3,n:"2 × 3",d:"lang"},{k:"3x3",w:3,h:3,n:"3 × 3",d:"groß"},{k:"4x3",w:4,h:3,n:"4 × 3",d:"alle 12 Teile"}];
+const GA_WELL=3; /* Mana je Ernte und Grundeinheit des größten Golems; jede Quelle zweimal */
+/* ===== Szenarien – Eigenentwürfe. Die Originale gab es nur in der eingestellten App. =====
+   end: kill | vp | mana | survive · ob: 0 | "n" (mehrere Orte) | "mid" (einer in der Mitte) · mw: 0 | 1 (wenige Quellen) | 2 (viele)
+   goal: Siegpunkte-Ziel für kleine/mittlere/große Armeen · rl: Rundenlimit · seeds: feste Szenario-Karte je Feldgröße */
+const GA_SCEN=[
+ {k:"frei",n:"Freies Spiel",end:"kill",ob:0,mw:1,rl:0,d:"Ohne Vorgaben, wie bisher. Karte, Rundenlimit und Siegpunkte-Ziel nach Wunsch.",
+  r:["Gewonnen hat, wer als Letzter Golems auf dem Feld hat – oder wer zuerst das eingestellte Siegpunkte-Ziel erreicht."]},
+ {k:"vern",n:"Vernichtung",end:"kill",ob:0,mw:1,rl:8,d:"Die gegnerische Armee auslöschen. Nach Runde 8 gewinnt, wer mehr Schaden angerichtet hat.",
+  r:["Sieg, sobald die Gegenseite keine Golems mehr hat.","Nach der letzten Runde zählt der angerichtete Schaden, gemessen am Punktwert der getroffenen Golems.","Manaquellen in der Feldmitte geben zusätzliches Mana."]},
+ {k:"orte",n:"Orte halten",end:"vp",ob:"n",obVp:1,kv:1,mw:1,rl:8,goal:[8,12,16],d:"Drei oder fünf Orte in der Feldmitte. Jeder gehaltene Ort bringt zu Zugbeginn 1 Siegpunkt, zerstörte Golems bringen auch welche.",
+  r:["Zu Beginn des eigenen Zuges gibt es 1 Siegpunkt je Ort, den die eigene Seite hält.","Zerstörte Golems: Kriegswicht 1, Oger 2, Titan 3, Koloss 5 Siegpunkte.","Sieg beim Erreichen des Ziels – sonst gewinnt nach der letzten Runde, wer mehr Siegpunkte hat."],
+  ai:"Steht der Golem auf einem Ort, bleibt er dort stehen und überspringt Bewegungszeilen. Liegt ein Ort, den die KI nicht hält, näher als das Ziel, zieht er dorthin statt zum Ziel."},
+ {k:"huegel",n:"König des Hügels",end:"vp",ob:"mid",obVp:2,kv:0,mw:1,rl:8,goal:[6,8,10],d:"Ein einziger Ort mitten auf dem Feld. Wer ihn zu Zugbeginn hält, bekommt 2 Siegpunkte.",
+  r:["Zu Beginn des eigenen Zuges gibt es 2 Siegpunkte, wenn die eigene Seite den Ort hält.","Zerstörte Golems bringen keine Siegpunkte.","Sieg beim Erreichen des Ziels – sonst gewinnt nach der letzten Runde, wer mehr Siegpunkte hat."],
+  ai:"Steht der Golem auf dem Ort, bleibt er dort stehen und überspringt Bewegungszeilen. Hält die KI den Ort nicht, ziehen Nahkämpfer dorthin statt zum Ziel."},
+ {k:"mana",n:"Mana-Rausch",end:"mana",ob:0,mw:2,rl:7,d:"Viele Manaquellen, kein anderes Ziel: Es gewinnt, wer mehr Mana erntet.",
+  r:["Gezählt wird nur geerntetes Mana aus Quellen – nicht das Mana aus übrigen AP oder zerstörten Golems.","Die Partie endet, wenn alle Quellen versiegt sind, spätestens nach der letzten Runde.","Wer die gegnerische Armee auslöscht, gewinnt sofort."],
+  ai:"Steht der Golem auf einer Quelle mit Mana, bleibt er dort stehen. Liegt eine freie Quelle mit Mana näher als das Ziel, zieht er dorthin statt zum Ziel."},
+ {k:"letzt",n:"Letztes Gefecht",end:"survive",ob:0,mw:1,rl:6,two:1,d:"Unterzahl gegen Übermacht: Der Verteidiger gewinnt, wenn nach Runde 6 noch einer seiner Golems steht.",
+  r:["Der Verteidiger stellt eine Armee auf, die etwa zwei Drittel so groß ist wie die des Angreifers.","Der Angreifer gewinnt nur, wenn er alle Golems des Verteidigers zerstört, bevor Runde 6 endet.","Gegen die KI verteidigen die Menschen. Sonst verteidigt, wer in der Spielerliste oben steht."]}
+];
+/* Feste Szenario-Karten: Startwerte für den Kartengenerator, per Programm aus je 4000 Kandidaten auf Ausgewogenheit ausgesucht */
+const GA_SEEDS={"frei":{"2x2":15874,"3x2":10381862,"2x3":10461036,"3x3":158434,"4x3":221803},"vern":{"2x2":2338350,"3x2":4009276,"2x3":2963952,"3x3":1150518,"4x3":1190130},"orte":{"2x2":2277207,"3x2":3314613,"2x3":2221775,"3x3":2261387,"4x3":2166376},"huegel":{"2x2":4243328,"3x2":27153012,"2x3":5462855,"3x3":4385888,"4x3":4544285},"mana":{"2x2":5235412,"3x2":15427182,"2x3":7175568,"3x3":4103013,"4x3":4190139},"letzt":{"2x2":5538543,"3x2":8682403,"2x3":5340569,"3x3":5530642,"4x3":5388117}};
+const GA_SC={}; GA_SCEN.forEach(s=>GA_SC[s.k]=s);
+const GA_KILLVP={W:1,O:2,T:3,K:5};
+/* Wertung: Ränge nach dem Schnitt der letzten fünf gewerteten Partien */
+const GA_RANKS=[[0,"Tonkneter"],[250,"Runenschüler"],[500,"Golemlenker"],[800,"Kriegsmeister"],[1100,"Großmagus"],[1500,"Erzmagus"]];
+const GA_DIFF=[{n:"Leicht",f:0.8},{n:"Normal",f:1},{n:"Schwer",f:1.25}];
 
 </script>
 <script>
@@ -469,6 +545,7 @@ function gaDamage(S,uid,amt,by,lines){
   if(d.sz==="K"&&u.lp>0){ const th=[0.6,0.4,0.2]; let n=u.th||0; while(n<3&&u.lp<=d.lp*th[n]){ n++; mana+=Math.round(M/4); lines.push("⚠ "+d.n+" fällt unter "+Math.round(th[n-1]*100)+" % – verliert Zugriff auf einen Angriff"); } u.th=n; }
   if(u.lp<=0){ u.x=1; mana+=Math.max(0,M-given); lines.push("☠ "+d.n+" ist zerstört"); }
   S.set("u/"+uid,u);
+  if(u.x&&!u.c&&by&&gaScen(S.tree).kv&&gaTeam(S.tree,by)!==gaTeam(S.tree,u.o)){ const v=GA_KILLVP[d.sz]||0; if(v){ gaRes(S,by,"vp",v); lines.push(gaName(S.tree,by)+" erhält "+v+" Siegpunkt"+(v===1?"":"e")); } }
   if(mana&&by&&by!==u.o){ gaRes(S,by,"mana",mana); lines.push(gaName(S.tree,by)+" erhält "+mana+" Mana"); } else mana=mana&&(!by||by===u.o)?mana:mana;
   return {mana,dead:!!u.x,thr:(u.th||0)};
 }
@@ -575,9 +652,13 @@ function gaEndTurn(S){
 function gaStart(S,first){
   const g=gaClone(S.tree.g), pids=gaOrder(S.tree); ["u","a","l","n"].forEach(k=>S.set(k,null));
   pids.forEach(pid=>{ const spec=g.pl[pid].ar||{}; let apm=(g.opt&&g.opt.ap)||gaApFor(gaSpecVal(spec)); if(g.pl[pid].ai) apm=Math.max(2,apm+(((g.opt||{}).aid==null?1:g.opt.aid)-1)*2);
-    S.set("a/"+pid,{mana:0,vp:0,ap:0,apn:0,apm});
+    S.set("a/"+pid,{mana:0,vp:0,hv:0,ap:0,apn:0,apm});
     gaArr(spec.u).forEach((e,j)=>{ const gd=GA_G[e.k]; if(!gd) return; const u={o:pid,i:j,k:e.k,lp:gd.lp}; const rl={}; gaArr(e.r).forEach(rk=>{ if(GA_R[rk]) rl[rk]=0; }); if(Object.keys(rl).length) u.rl=rl; if(gd.masks) u.mk=gaArr(e.m).slice(0,4); S.set("u/"+pid+"_"+j,u); }); });
-  g.st="play"; g.cur=first&&g.pl[first]?first:pids[0]; g.first=g.cur; g.rnd=1; delete g.up; delete g.ai; S.set("g",g);
+  g.st="play"; g.cur=first&&g.pl[first]?first:pids[0]; g.first=g.cur; g.rnd=1; delete g.up; delete g.ai; delete g.gu; delete g.rkd;
+  g.gid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  if(g.map){ Object.keys(g.map.ob||{}).forEach(k=>{ delete g.map.ob[k].o; }); Object.keys(g.map.mw||{}).forEach(k=>{ g.map.mw[k].n=2; }); }
+  const sc=GA_SC[(g.opt||{}).sc]; if(sc&&sc.goal&&g.opt.vpa){ const mx=Math.max.apply(null,pids.map(p=>gaSpecVal(g.pl[p].ar||{}))); g.opt.vp=sc.goal[mx<=1000?0:mx<=2000?1:2]; }
+  S.set("g",g);
   gaLog(S,"Partie beginnt · "+pids.map(p=>g.pl[p].n+": "+((g.pl[p].ar||{}).n||"Armee")).join(" gegen "));
   gaUpkeep(S,g.cur);
 }
@@ -635,6 +716,105 @@ function gaAiNext(T,uid,ci,ctx){ const u=T.u[uid], d=gaDef(u), role=gaAiRole(d),
       if(ok) return Object.assign({cost:c.ap||0},row); }
   } return null; }
 function gaAiPick(T,pid,done){ const ids=gaUnits(T,pid).filter(id=>!T.u[id].c&&!(done||{})[id]); if(!ids.length) return null; const uid=ids[Math.floor(Math.random()*ids.length)], last=T.u[uid].lc; let ci=Math.floor(Math.random()*GA_AI_CARDS.length); if(ci===last) ci=(ci+1+Math.floor(Math.random()*(GA_AI_CARDS.length-1)))%GA_AI_CARDS.length; return {uid,ci}; }
+/* ===== Teams (Koop): pl.t = Team-Kennung; ohne Angabe ist jeder Spieler sein eigenes Team ===== */
+function gaTeam(T,pid){ const p=T.g&&T.g.pl&&T.g.pl[pid]; return p&&p.t?p.t:pid; }
+function gaTeams(T){ const out=[], ix={}, pl=(T.g&&T.g.pl)||{}; gaOrder(T).forEach(pid=>{ const t=gaTeam(T,pid); if(ix[t]==null){ ix[t]=out.length; out.push({t,p:[]}); } out[ix[t]].p.push(pid); });
+  out.forEach(x=>{ x.n=x.p.map(p=>gaName(T,p)).join(" & "); x.ai=x.p.every(p=>!!pl[p].ai); x.hu=x.p.every(p=>!pl[p].ai); }); return out; }
+function gaFoes(T,pid){ const t=gaTeam(T,pid); return gaOrder(T).filter(p=>gaTeam(T,p)!==t); }
+function gaTeamSum(T,team,key){ return team.p.reduce((s,p)=>s+(((T.a||{})[p]||{})[key]||0),0); }
+function gaScen(T){ return GA_SC[(T&&T.g&&T.g.opt&&T.g.opt.sc)||"frei"]||GA_SC.frei; }
+/* ===== Karte: map = {w,h (Teile), t:[{n,s,r}], c:"Gelände je Region", ob:{x_y:{i,o}}, mw:{x_y:{i,n}}, seed, fix} ===== */
+function gaRng(seed){ let a=(seed>>>0)||1; return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+let GA_TILEFIX={};
+function gaTileStr(id){ const f=GA_TILEFIX&&GA_TILEFIX[id]; return f&&f.length===9?f:GA_TILES[id]; }
+/* Zelle (x,y) eines um r Vierteldrehungen im Uhrzeigersinn gedrehten Teils → Index im Teil */
+function gaTileIdx(x,y,r){ r=(((r||0)%4)+4)%4; let sx=x, sy=y; for(let i=0;i<r;i++){ const nx=sy, ny=2-sx; sx=nx; sy=ny; } return sy*3+sx; }
+function gaMapCells(map){ const W=map.w*3, H=map.h*3, t=gaArr(map.t); let c="";
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const ti=t[Math.floor(y/3)*map.w+Math.floor(x/3)]; c+=gaTileStr(ti.n+ti.s)[gaTileIdx(x%3,y%3,ti.r)]; } return c; }
+function gaCell(map,x,y){ return (map.c||"")[y*map.w*3+x]||"p"; }
+function gaKey(x,y){ return x+"_"+y; }
+function gaXY(key){ const a=String(key).split("_"); return [+a[0],+a[1]]; }
+function gaCellName(x,y){ return "ABCDEFGHIJKL"[x]+(y+1); }
+/* Orte und Manaquellen setzen: punktsymmetrisch zur Feldmitte, nie in den Startreihen, nie auf Blockiert */
+function gaMapPlace(map,sc,sides,rnd){
+  const W=map.w*3, H=map.h*3, cx=(W-1)/2, cy=(H-1)/2, used=[], OB=[], MW=[]; rnd=rnd||Math.random; sc=sc||{};
+  const ok=(x,y)=>x>=0&&y>0&&x<W&&y<H-1&&gaCell(map,x,y)!=="b"&&(sides<3||(x>0&&x<W-1));
+  const far=(p,d)=>used.every(u=>Math.max(Math.abs(u[0]-p[0]),Math.abs(u[1]-p[1]))>=d);
+  const cand=[]; for(let y=0;y<H;y++) for(let x=0;x<W;x++) if(ok(x,y)) cand.push([x,y]);
+  const dist=p=>Math.hypot(p[0]-cx,p[1]-cy), ter=p=>gaCell(map,p[0],p[1]), any=l=>l[Math.floor(rnd()*l.length)];
+  const pickMid=pref=>{ let c=cand.filter(p=>far(p,2)); if(!c.length) c=cand.filter(p=>far(p,1)); if(!c.length) return null;
+    const dm=Math.min.apply(null,c.map(dist)); let near=c.filter(p=>dist(p)<=dm+0.01);
+    if(pref){ const h=c.filter(p=>dist(p)<=dm+1.01&&ter(p)===pref); if(h.length) near=h; }
+    const dry=near.filter(p=>ter(p)!=="d"); return any(dry.length?dry:near); };
+  const pickPair=()=>{ for(const d of [2,1]){ for(const noDeep of [true,false]){ const c=cand.filter(p=>{ const m=[W-1-p[0],H-1-p[1]];
+        return ok(m[0],m[1])&&far(p,d)&&far(m,d)&&Math.max(Math.abs(m[0]-p[0]),Math.abs(m[1]-p[1]))>=2&&(!noDeep||(ter(p)!=="d"&&ter(m)!=="d")); });
+      if(c.length){ const p=any(c); return [p,[W-1-p[0],H-1-p[1]]]; } } } return null; };
+  const big=W*H>54, nOb=sc.ob==="mid"?1:sc.ob==="n"?(big?5:3):0, nMw=sc.mw===2?(big?6:4):sc.mw===1?(W*H>36?4:2):0;
+  if(nOb){ const m=pickMid(sc.ob==="mid"?"h":null); if(m){ used.push(m); OB.push(m); } for(let i=0;i<(nOb-1)/2;i++){ const pr=pickPair(); if(pr) pr.forEach(p=>{ used.push(p); OB.push(p); }); } }
+  for(let i=0;i<nMw/2;i++){ const pr=pickPair(); if(pr) pr.forEach(p=>{ used.push(p); MW.push(p); }); }
+  const srt=(a,b)=>a[1]-b[1]||a[0]-b[0]; delete map.ob; delete map.mw;
+  if(OB.length){ map.ob={}; OB.sort(srt).forEach((p,i)=>{ map.ob[gaKey(p[0],p[1])]={i}; }); }
+  if(MW.length){ map.mw={}; MW.sort(srt).forEach((p,i)=>{ map.mw[gaKey(p[0],p[1])]={i,n:2}; }); }
+  return map; }
+/* Prüft ein Feld: alles Begehbare hängt zusammen, Startreihen kaum blockiert; diff = Deckungsunterschied der Hälften */
+function gaMapCheck(map){ const W=map.w*3, H=map.h*3, pass=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&gaCell(map,x,y)!=="b", seen={}, q=[];
+  for(let x=0;x<W&&!q.length;x++) if(pass(x,H-1)){ seen[gaKey(x,H-1)]=1; q.push([x,H-1]); }
+  while(q.length){ const c=q.shift(); [[1,0],[-1,0],[0,1],[0,-1]].forEach(d=>{ const nx=c[0]+d[0], ny=c[1]+d[1], k=gaKey(nx,ny); if(pass(nx,ny)&&!seen[k]){ seen[k]=1; q.push([nx,ny]); } }); }
+  const cov={p:0,l:1,m:2,o:3,h:2,s:1,d:2,b:4}; let all=true, a=0, b=0, b0=0, b1=0;
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const t=gaCell(map,x,y); if(t!=="b"&&!seen[gaKey(x,y)]) all=false; if(y<(H-1)/2) a+=cov[t]; else if(y>(H-1)/2) b+=cov[t]; if(t==="b"||t==="d"){ if(y===0) b0++; if(y===H-1) b1++; } }
+  return {ok:all&&b0<=map.w-1&&b1<=map.w-1,diff:Math.abs(a-b)+2*Math.abs(b0-b1)+b0+b1}; }
+/* o: {w,h,seed,sc,sides,fix} – ohne seed wird gewürfelt, bis das Feld brauchbar ist */
+function gaMapGen(o){
+  const make=seed=>{ const rnd=gaRng(seed), pool=[]; for(let n=1;n<=6;n++){ pool.push(n); pool.push(n); }
+    for(let i=pool.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)), x=pool[i]; pool[i]=pool[j]; pool[j]=x; }
+    const map={w:o.w,h:o.h,seed,t:[]}; for(let i=0;i<o.w*o.h;i++) map.t.push({n:pool[i],s:rnd()<0.5?"A":"B",r:Math.floor(rnd()*4)});
+    map.c=gaMapCells(map); gaMapPlace(map,o.sc,o.sides||2,rnd); return map; };
+  if(o.seed){ const m=make(o.seed); if(o.fix) m.fix=1; return m; }
+  let m=null; for(let i=0;i<60;i++){ m=make(1+Math.floor(Math.random()*2147483000)); if(gaMapCheck(m).ok) break; } return m; }
+/* ===== Orte, Manaquellen, Zugbeginn ===== */
+function gaHold(S,key,team){ const ob=gaClone(((S.tree.g.map||{}).ob||{})[key]); if(!ob) return; if(team) ob.o=team; else delete ob.o; S.set("g/map/ob/"+key,ob);
+  const tm=gaTeams(S.tree).find(t=>t.t===team), xy=gaXY(key); gaLog(S,"⚑ Ort "+(ob.i+1)+" ("+gaCellName(xy[0],xy[1])+"): "+(tm?"gehalten von "+tm.n:"frei")); }
+function gaHarvest(S,key,pid,b){ const w=gaClone(((S.tree.g.map||{}).mw||{})[key]); if(!w||!(w.n>0)) return 0; const m=GA_WELL*b; w.n--; S.set("g/map/mw/"+key,w);
+  const a=gaClone((S.tree.a||{})[pid]||{}); a.mana=(a.mana||0)+m; a.hv=(a.hv||0)+m; S.set("a/"+pid,a);
+  gaLog(S,"◆ "+gaName(S.tree,pid)+" erntet Manaquelle "+(w.i+1)+": +"+m+" Mana"+(w.n?"":" · Quelle versiegt")); return m; }
+/* Zugbeginn abschließen: Siegpunkte für gehaltene Orte */
+function gaUpScore(S){ const T=S.tree, g=T.g, up=g.up; if(!up||up.ok) return 0; const pid=up.p, t=gaTeam(T,pid), sc=gaScen(T), ob=(g.map&&g.map.ob)||{};
+  const n=Object.keys(ob).filter(k=>ob[k]&&ob[k].o===t).length, vp=n*(sc.obVp||1);
+  if(vp){ gaRes(S,pid,"vp",vp); gaLog(S,"★ "+gaName(T,pid)+" hält "+n+" Ort"+(n===1?"":"e")+" → +"+vp+" Siegpunkt"+(vp===1?"":"e")); }
+  S.set("g/up",Object.assign({},gaClone(up),{ok:1})); return vp; }
+/* ===== Spielende und Wertung ===== */
+function gaTeamVal(T,team,f){ let s=0; Object.keys(T.u||{}).forEach(id=>{ const u=T.u[id]; if(!u||u.c||gaTeam(T,u.o)!==team.t) return; s+=gaUnitVal(u)*(f?f(u,gaDef(u)):1); }); return s; }
+const gaLost=(u,d)=>u.x?1:1-Math.max(0,u.lp)/d.lp;
+function gaDmgDone(T,team){ return Math.round(gaTeams(T).filter(t=>t.t!==team.t).reduce((s,t)=>s+gaTeamVal(T,t,gaLost),0)); }
+/* null solange die Partie läuft, sonst {w:Team|null, n, many, why, end:kill|vp|rnd|gu} */
+function gaResult(T){ const g=T.g; if(!g||g.st!=="play") return null; const tm=gaTeams(T), sc=gaScen(T), o=g.opt||{}; if(tm.length<2) return null;
+  const win=(t,why,end)=>({w:t?t.t:null,n:t?t.n:"",many:!!t&&t.p.length>1,why,end});
+  if(g.gu){ const lo=tm.find(t=>t.t===g.gu), rest=tm.filter(t=>t.t!==g.gu); if(lo&&rest.length===1) return win(rest[0],lo.n+(lo.p.length>1?" haben":" hat")+" aufgegeben","gu"); }
+  const alive=tm.filter(t=>t.p.some(p=>gaAlive(T,p)>0));
+  if(alive.length===1) return win(alive[0],"alle gegnerischen Golems sind zerstört","kill");
+  if(!alive.length) return win(null,"keine Golems mehr auf dem Feld","kill");
+  const vp=t=>gaTeamSum(T,t,"vp"), hv=t=>gaTeamSum(T,t,"hv"), dm=t=>gaDmgDone(T,t);
+  if(o.vp>0){ const v=tm.map(vp), m=Math.max.apply(null,v), w=tm.filter((t,i)=>v[i]===m); if(m>=o.vp&&w.length===1) return win(w[0],o.vp+" Siegpunkte erreicht","vp"); }
+  const over=o.rl>0&&(g.rnd||1)>o.rl, wells=g.map&&g.map.mw?Object.keys(g.map.mw):[], dry=sc.end==="mana"&&wells.length>0&&wells.every(k=>!(g.map.mw[k].n>0));
+  if(sc.end==="survive"&&over) return win(tm.find(t=>t.t===o.def)||tm[0],"bis zum Ende von Runde "+o.rl+" überlebt","rnd");
+  if(over||dry){ const keys=sc.end==="mana"?[[hv,"mehr Mana geerntet"],[dm,"gleich viel Mana, aber mehr Schaden angerichtet"]]:(sc.end==="vp"||o.vp>0)?[[vp,"mehr Siegpunkte"],[dm,"gleich viele Siegpunkte, aber mehr Schaden angerichtet"]]:[[dm,"mehr Schaden angerichtet"]];
+    const pre=over?"Runde "+o.rl+" ist zu Ende":"alle Manaquellen sind versiegt"; let c=tm.slice();
+    for(const k of keys){ const v=c.map(k[0]), m=Math.max.apply(null,v); c=c.filter((t,i)=>v[i]===m); if(c.length===1) return win(c[0],pre+" · "+k[1],"rnd"); }
+    return win(null,pre+" · Gleichstand","rnd"); }
+  return null; }
+/* Gewertet wird nur Mensch(en) gegen KI mit genau zwei Seiten */
+function gaRated(T){ const g=T.g; if(!g||!g.opt||!g.opt.rk) return null; const tm=gaTeams(T); if(tm.length!==2) return null; const H=tm.find(t=>t.hu), K=tm.find(t=>t.ai); return H&&K?{H,K}:null; }
+function gaScore(T,res){ const rt=gaRated(T); if(!rt||!res) return null; const g=T.g, o=g.opt, sc=gaScen(T), H=rt.H, K=rt.K;
+  const vH=gaTeamVal(T,H), vK=gaTeamVal(T,K), kill=vK?gaTeamVal(T,K,gaLost)/vK:0, keep=vH?1-gaTeamVal(T,H,gaLost)/vH:0;
+  const win=res.w===H.t, par=o.rl||8, r=Math.min(par,Math.max(1,(g.rnd||1)-(res.end==="rnd"&&(g.rnd||1)>par?1:0)));
+  const obj=sc.end==="vp"||sc.end==="mana", w=obj?200:300; let gp=0;
+  if(sc.end==="vp"){ const a=gaTeamSum(T,H,"vp"), b=gaTeamSum(T,K,"vp"); gp=Math.min(1,a/Math.max(1,o.vp||0,a,b)); }
+  if(sc.end==="mana"){ const a=gaTeamSum(T,H,"hv"), b=gaTeamSum(T,K,"hv"); gp=a+b?a/(a+b):0; }
+  const parts=[["Sieg",win?500:0,500],["Tempo",win?Math.round(200*(par-r+1)/par):0,200],["Schaden angerichtet",Math.round(w*kill),w],["Eigene Armee erhalten",Math.round(w*keep),w]];
+  if(obj) parts.push(["Szenario-Ziel",Math.round(200*gp),200]);
+  const base=parts.reduce((s,p)=>s+p[1],0), aid=o.aid==null?1:o.aid, fd=GA_DIFF[aid].f, fh=Math.round(Math.max(0.6,Math.min(1.5,vH?vK/vH:1))*100)/100;
+  return {win,draw:res.w==null,parts,base,fd,fh,total:Math.round(base*fd*fh),vH:Math.round(vH),vK:Math.round(vK),r,n:H.n,sc:sc.k,aid,co:H.p.length>1?1:0}; }
+function gaRankOf(avg){ let r=GA_RANKS[0]; GA_RANKS.forEach(x=>{ if(avg>=x[0]) r=x; }); return r[1]; }
 
 </script>
 <script>
@@ -712,16 +892,19 @@ function arkOf(u){ if(u.c){ return null; } return GA_ARK[GA_G[u.k].ark]; }
 /* ---------- Startseite ---------- */
 function renderHome(){
   return `<div class="box"><div class="sectionTitle">Golem Arcana ohne die alte App</div>
-    <div class="hint" style="margin-top:0;font-size:13px;color:var(--mut)">Die Figuren bewegt ihr selbst auf dem Brett. Niemand zum Spielen da? Dann übernimmt ein Solo-Gegner die andere Armee. Hier behaltet ihr den Überblick: Aktionspunkte, Abklingzeichen, Effekte, Lebenspunkte, Mana und Siegpunkte. Der Trefferrechner zieht Ausweichen und Deckung ab – gewürfelt wird mit echten Würfeln oder in der App.</div>
+    <div class="hint" style="margin-top:0;font-size:13px;color:var(--mut)">Die Figuren bewegt ihr selbst auf dem Brett. Niemand zum Spielen da? Dann übernimmt ein Solo-Gegner die andere Armee – allein oder gemeinsam gegen die KI, auf Wunsch mit Szenario, ausgewürfeltem Spielfeld und Wertung. Hier behaltet ihr den Überblick: Aktionspunkte, Abklingzeichen, Effekte, Lebenspunkte, Mana und Siegpunkte. Der Trefferrechner zieht Ausweichen und Deckung ab – gewürfelt wird mit echten Würfeln oder in der App.</div>
     <button class="act" data-a="newgame">Neue Partie</button>
     <button class="act sec" data-a="page" data-p="armies">Meine Armeen &amp; Vorlagen</button>
+    <button class="act sec" data-a="page" data-p="rank">Rangliste &amp; Wertungen</button>
     <button class="act sec" data-a="page" data-p="ref">Karten &amp; Regeln nachschlagen</button></div>`;
 }
 /* ---------- Neue Partie ---------- */
-function newSetup(){ SETUP={names:["",""],ai:[false,false],aid:1,net:false,ap:0,pts:true,vp:0,master:""}; UI.page="setup"; }
+function newSetup(){ SETUP={names:["",""],ai:[false,false],aid:1,net:false,ap:0,pts:true,vp:0,master:"",coop:false,sc:"frei",rl:0,rk:true}; UI.page="setup"; }
+function setupInfo(){ const s=SETUP, nAi=s.ai.filter(x=>x).length, nHu=s.ai.length-nAi, canCoop=nAi>0&&nHu>0&&s.names.length>2, coop=canCoop&&s.coop, sides=coop?2:s.names.length;
+  return {nAi,nHu,canCoop,coop,sides,rate:nAi>0&&nHu>0&&sides===2}; }
 function firstPid(){ const g=G(), ord=gaOrder(T()); return UI.first&&g.pl[UI.first]?UI.first:(ord.find(p=>!g.pl[p].ai)||ord[0]); }
 function renderSetup(){
-  const s=SETUP, need=s.net&&!lsGet("tac.master",null);
+  const s=SETUP, need=s.net&&!lsGet("tac.master",null), si=setupInfo(); if(GA_SC[s.sc].two&&si.sides!==2) s.sc="frei"; const sc=GA_SC[s.sc];
   return `<div class="box"><div class="sectionTitle">Spielweise</div>
     <button class="modecard ${!s.net?"on":""}" data-a="setNet" data-v="0"><b>Ein Gerät</b><span>Ein Handy oder Tablet liegt am Tisch und geht reihum.</span></button>
     <button class="modecard ${s.net?"on":""}" data-a="setNet" data-v="1"><b>Jeder am eigenen Handy</b><span>Alle sehen den Spielstand live. Mitspieler kommen per QR-Code dazu.</span></button>
@@ -731,6 +914,13 @@ function renderSetup(){
     ${s.names.length<4?`<button class="addbtn" data-a="addPl">+ Spieler hinzufügen</button>`:""}
     <div class="hint">„KI“ antippen macht einen Spieler zum Solo-Gegner: Die App sagt dann Zug für Zug, was seine Golems tun.</div>
     ${s.ai.some(x=>x)?`<div class="sectionTitle">Stärke des Solo-Gegners</div><div class="chips">${[[0,"Leicht"],[1,"Normal"],[2,"Schwer"]].map(x=>`<button class="chip ${s.aid===x[0]?"on":""}" data-a="setAid" data-v="${x[0]}">${x[1]}</button>`).join("")}</div><div class="hint">${["Leicht: Die KI hat 2 AP weniger je Zug.","Normal: Die KI hat so viele AP wie ein Mensch mit dieser Armee.","Schwer: Die KI hat 2 AP mehr je Zug und benutzt auch Fähigkeiten, die gerade das Doppelte kosten."][s.aid]}</div>`:""}
+    ${si.canCoop?`<div class="sectionTitle">Seiten</div><div class="chips"><button class="chip ${!s.coop?"on":""}" data-a="setCoop" data-v="0">Jeder gegen jeden</button><button class="chip ${s.coop?"on":""}" data-a="setCoop" data-v="1">Gemeinsam gegen die KI</button></div><div class="hint">${s.coop?"Alle Menschen bilden eine Seite, alle KI-Armeen die andere. Sieg und Siegpunkte zählen gemeinsam.":"Jede Armee kämpft für sich – auch die KI-Armeen gegeneinander."}</div>`:""}
+    <div class="sectionTitle">Szenario</div>
+    ${GA_SCEN.filter(x=>!x.two||si.sides===2).map(x=>`<button class="modecard ${sc.k===x.k?"on":""}" data-a="setSc" data-k="${x.k}">${x.k!=="frei"?`<span class="tag">Eigenentwurf</span>`:""}<b>${esc(x.n)}</b><span>${esc(x.d)}</span></button>`).join("")}
+    <div class="hint">Die Szenarien der alten App sind nicht überliefert – diese hier sind Eigenentwürfe im Geist des Spiels. Das Spielfeld wird im nächsten Schritt ausgewürfelt.</div>
+    <div class="sectionTitle">Rundenlimit</div>
+    <div class="row"><div class="step"><button data-a="setRl" data-v="-1">−</button><b>${s.rl||"–"}</b><button data-a="setRl" data-v="1">+</button></div><span class="hint" style="margin:0">${s.rl?"Nach Runde "+s.rl+" ist Schluss.":"Ohne Limit."}</span></div>
+    ${si.rate?`<div class="sectionTitle">Wertung</div><div class="chips"><button class="chip ${s.rk?"on":""}" data-a="setRk" data-v="1">Ja</button><button class="chip ${!s.rk?"on":""}" data-a="setRk" data-v="0">Nein</button></div><div class="hint">${s.rk?"Am Ende gibt es Punkte für Sieg, Tempo, angerichteten Schaden und die eigene erhaltene Armee – für die Rangliste.":"Diese Partie wird nicht gewertet."}</div>`:""}
     <div class="sectionTitle">Aktionspunkte je Zug</div>
     <div class="chips">${[[0,"Nach Armeegröße"],[6,"6"],[8,"8"],[10,"10"],[12,"12"]].map(x=>`<button class="chip ${s.ap===x[0]?"on":""}" data-a="setAp" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>
     <div class="hint">Nach Armeegröße: bis 500 Punkte 6 AP, bis 1000 Punkte 8, bis 2000 Punkte 10, darüber 12.</div>
@@ -738,15 +928,20 @@ function renderSetup(){
     <div class="chips"><button class="chip ${s.pts?"on":""}" data-a="setPts" data-v="1">Anzeigen</button><button class="chip ${!s.pts?"on":""}" data-a="setPts" data-v="0">Ausblenden</button></div>
     <div class="hint">Die echten Punktwerte standen nur in der alten App. Angezeigt werden Schätzwerte, berechnet aus den Kartenwerten.</div>
     <div class="sectionTitle">Siegpunkte-Ziel</div>
-    <div class="row"><div class="step"><button data-a="setVp" data-v="-1">−</button><b>${s.vp||"–"}</b><button data-a="setVp" data-v="1">+</button></div><span class="hint" style="margin:0">${s.vp?"Wer "+s.vp+" Siegpunkte erreicht, gewinnt.":"Ohne Ziel – gespielt wird, bis eine Armee vernichtet ist."}</span></div>
+    ${sc.goal?`<div class="hint" style="margin-top:0">${esc(sc.n)}: ${sc.goal[0]} Siegpunkte bei kleinen Armeen (bis 1000 Punkte), ${sc.goal[1]} bei mittleren, ${sc.goal[2]} bei großen. Im Spiel unter „Mehr“ änderbar.</div>`
+      :`<div class="row"><div class="step"><button data-a="setVp" data-v="-1">−</button><b>${s.vp||"–"}</b><button data-a="setVp" data-v="1">+</button></div><span class="hint" style="margin:0">${s.vp?"Wer "+s.vp+" Siegpunkte erreicht, gewinnt.":sc.end==="kill"?"Ohne Ziel – gespielt wird, bis eine Armee vernichtet ist.":"Ohne Ziel."}</span></div>`}
     <button class="act" data-a="setupGo">Weiter zu den Armeen</button>
     <button class="act sec" data-a="page" data-p="">Zurück</button></div>`;
 }
 function setupGo(){
   const s=SETUP, plx={}; const def=["gb_d","gb_g","ok","gs"];
   if(s.ai.every(x=>x)){ toast("Mindestens ein Spieler muss ein Mensch sein."); return; }
-  s.names.forEach((n,i)=>{ const o={n:n.trim()||(s.ai[i]?"Solo-Gegner":"Spieler "+(i+1)),i,ar:gaPresetSpec(def[i])}; if(s.ai[i]) o.ai=1; plx["p"+rid(5).toLowerCase()]=o; });
-  const g={st:"lobby",v:1,opt:{ap:s.ap,pts:s.pts?1:0,vp:s.vp,aid:s.aid},pl:plx}; UI.first=null;
+  const si=setupInfo(), sc=GA_SC[s.sc]; let defT=null;
+  s.names.forEach((n,i)=>{ const o={n:n.trim()||(s.ai[i]?"Solo-Gegner"+(si.nAi>1?" "+(s.ai.slice(0,i+1).filter(x=>x).length):""):"Spieler "+(i+1)),i,ar:gaPresetSpec(def[i])}, id="p"+rid(5).toLowerCase(); if(s.ai[i]) o.ai=1; if(si.coop) o.t=s.ai[i]?"K":"H";
+    if(defT==null&&(!si.rate||!s.ai[i])) defT=o.t||id; plx[id]=o; });
+  const g={st:"lobby",v:2,opt:{ap:s.ap,pts:s.pts?1:0,vp:sc.goal?0:s.vp,aid:s.aid,sc:sc.k,rl:s.rl||0},pl:plx}; UI.first=null;
+  if(sc.goal) g.opt.vpa=1; if(si.rate&&s.rk) g.opt.rk=1; if(sc.end==="survive") g.opt.def=defT;
+  if(sc.k!=="frei"){ const f=GA_FIELDS[0]; g.map=gaMapGen({w:f.w,h:f.h,sc,sides:si.sides,seed:GA_SEEDS[sc.k][f.k],fix:1}); }
   if(!s.net){ if(G()&&!confirm("Die laufende Partie auf diesem Gerät verwerfen?")) return; if(NET) leaveNet(); ["g","u","a","l","n"].forEach(k=>STORE.set(k,null)); STORE.set("g",g); UI.page=null; UI.view=null; SETUP=null; render(); return; }
   const pw=lsGet("tac.master",null)||String(s.master||"").trim(); if(!pw){ toast("Bitte das Betreiber-Passwort eingeben."); return; }
   const code=rid(12), st=new NetStore(code,()=>{}); toast("Lege Online-Partie an …");
@@ -763,9 +958,11 @@ function renderLobby(){
   const mt=GA_MATCH.filter(m=>m.a.length===ord.length);
   let h=who()+`<div class="box"><div class="sectionTitle">Armeen</div>`;
   h+=ord.map(pid=>{ const p=g.pl[pid], sp=p.ar||{}; return `<button class="army" data-a="pickArmy" data-p="${pid}"><div class="ah"><b>${esc(p.n)}${p.ai?` <span class="badge">KI</span>`:""}${NET&&NET.me===pid?" (du)":""}</b><span class="meta">${esc(specMeta(sp,g.opt.ap))}</span></div><span class="ln"><b>${esc(sp.n||"Noch keine Armee")}</b></span><span class="ln">${esc(specLine(sp)||"antippen und wählen")}</span></button>`; }).join("");
+  h+=lobbySides();
   if(dups.length) h+=`<div class="warn">Doppelt vergeben (jede Figur und jedes Relikt gibt es nur einmal): ${esc(dups.join(", "))}</div>`;
   h+=`<div class="hint">Armee antippen, um eine Vorlage zu wählen oder selbst zusammenzustellen.</div>`;
   if(mt.length) h+=`<div class="sectionTitle">Schnellstart: fertige Paarungen</div>`+mt.map((m,i)=>`<button class="modecard" data-a="match" data-i="${GA_MATCH.indexOf(m)}"><span class="tag">${m.sz}</span><b>${esc(m.n)}</b><span>${esc(m.d)}</span></button>`).join("");
+  h+=lobbyMap(canStart);
   h+=`<div class="sectionTitle">Wer beginnt?</div><div class="chips">${ord.map(pid=>`<button class="chip ${first===pid?"on":""}" data-a="first" data-p="${pid}">${esc(g.pl[pid].n)}</button>`).join("")}</div>`;
   h+=canStart?`<button class="act good" data-a="start" ${ord.every(pid=>gaArr((g.pl[pid].ar||{}).u).length)?"":"disabled"}>Partie starten</button>`:`<div class="hint">Die Spielleitung startet die Partie, sobald alle Armeen stehen.</div>`;
   if(NET) h+=`<button class="act sec" data-a="invite">📲 Mitspieler einladen</button>`;
@@ -818,8 +1015,6 @@ function mvTxt(m){ return m.bp+" BP · "+(m.fly?"fliegt":"läuft")+" · "+(m.dia
 function atkTxt(a){ return a.acc+" % · "+(a.dmg?a.dmg+" Schaden":"kein Schaden")+" · "+(a.rng?"Reichweite "+a.rng:"Nahkampf")+(a.area?" · Fläche":""); }
 function pipTxt(c){ return c.p?`<span class="pips">${"●".repeat(Math.min(c.p,8))}</span>`:""; }
 function fxTxt(f){ return esc(f.t)+(f.arm&&f.armStep?" ("+f.arm+")":"")+(f.r<90?" · "+f.r+" R":""); }
-function winner(){ const g=G(), ord=gaOrder(T()); if(g.opt&&g.opt.vp){ const w=ord.filter(p=>(((T().a||{})[p]||{}).vp||0)>=g.opt.vp); if(w.length) return w.map(p=>pl(p).n).join(" und ")+(w.length>1?" haben ":" hat ")+g.opt.vp+" Siegpunkte erreicht"; }
-  const alive=ord.filter(p=>gaAlive(T(),p)>0); if(ord.length>1&&alive.length===1) return pl(alive[0]).n+" gewinnt – alle gegnerischen Golems sind zerstört"; return null; }
 function abilBtn(u,d,key,ab,isAtk,live){ const c=gaCd(u,key), cost=gaCost(u,key), off=(u.off||{})[key];
   const inner=`<div class="nm"><b>${esc(ab.n)}${ab.mask?` <span class="badge">${esc(ab.mask.replace("Maske ",""))}</span>`:""} ${pipTxt(c)}</b><span>${isAtk?atkTxt(ab):mvTxt(ab)}</span>${ab.t?`<span>${esc(ab.t)}</span>`:""}</div><div class="cost">${live?cost:ab.ap}<small>AP</small></div>`;
   return live?`<button class="ab ${c.p?"hot":""}" data-a="${isAtk?"atk":"mv"}" data-u="${u._id}" data-i="${key.slice(1)}" ${off||u.x?"disabled":""}>${inner}</button>`:`<div class="ab" style="cursor:default">${inner}</div>`; }
@@ -840,26 +1035,29 @@ function unitCard(uid,n){
     h+=`<div class="row" style="margin-top:12px"><button class="mini" data-a="dmg" data-u="${uid}">± Lebenspunkte</button><button class="mini" data-a="fxAdd" data-u="${uid}">+ Effekt</button><button class="mini" data-a="fix" data-u="${uid}">Korrigieren</button></div></div>`; }
   return h+`</div>`;
 }
+function teamVp(pid){ const tm=gaTeams(T()).find(t=>t.p.includes(pid)); return tm&&tm.p.length>1?`<small> · Seite ${gaTeamSum(T(),tm,"vp")}</small>`:""; }
 function resPanel(pid){ const a=(T().a||{})[pid]||{}, g=G(), cur=g.cur===pid;
   return `<div class="res"><div class="rs ap ${a.ap<0?"neg":""}"><div class="lb">Aktionspunkte</div><div class="vl">${cur?(a.ap||0):"–"}<small>/${a.apm||0}</small></div><div class="pm"><button data-a="res" data-p="${pid}" data-k="ap" data-d="-1">−</button><button data-a="res" data-p="${pid}" data-k="ap" data-d="1">+</button></div></div>
     <div class="rs"><div class="lb">Mana</div><div class="vl">${a.mana||0}</div><div class="pm"><button data-a="res" data-p="${pid}" data-k="mana" data-d="-5">−5</button><button data-a="res" data-p="${pid}" data-k="mana" data-d="-1">−1</button><button data-a="res" data-p="${pid}" data-k="mana" data-d="1">+1</button><button data-a="res" data-p="${pid}" data-k="mana" data-d="5">+5</button></div></div>
-    <div class="rs"><div class="lb">Siegpunkte</div><div class="vl">${a.vp||0}${g.opt&&g.opt.vp?`<small>/${g.opt.vp}</small>`:""}</div><div class="pm"><button data-a="res" data-p="${pid}" data-k="vp" data-d="-1">−</button><button data-a="res" data-p="${pid}" data-k="vp" data-d="1">+</button></div></div></div>`; }
+    <div class="rs"><div class="lb">Siegpunkte</div><div class="vl">${a.vp||0}${g.opt&&g.opt.vp?`<small>/${g.opt.vp}</small>`:""}${teamVp(pid)}</div><div class="pm"><button data-a="res" data-p="${pid}" data-k="vp" data-d="-1">−</button><button data-a="res" data-p="${pid}" data-k="vp" data-d="1">+</button></div></div></div>`; }
 function renderPlay(){
   const g=G(), ord=gaOrder(T()), A_=T().a||{}, cur=g.cur, me=NET&&NET.me;
   if(UI.lastCur!==cur){ if(!NET&&(UI.view==null||UI.view===UI.lastCur)) UI.view=cur; if(NET&&me===cur&&UI.lastCur!=null){ toast("Du bist am Zug."); try{ navigator.vibrate&&navigator.vibrate(120); }catch(e){} } UI.lastCur=cur; }
-  if(UI.view==null||(UI.view!=="log"&&UI.view!=="more"&&!g.pl[UI.view])) UI.view=me&&g.pl[me]?me:cur;
-  const w=winner(), up=g.up, upKey=up?up.p+"/"+up.r:null, notes=T().n||{};
+  if(UI.view==null||(UI.view!=="log"&&UI.view!=="more"&&UI.view!=="map"&&!g.pl[UI.view])) UI.view=me&&g.pl[me]?me:cur;
+  const res=gaResult(T()), notes=T().n||{}, o=g.opt||{}, scn=gaScen(T()), special=scn.k!=="frei"||!!g.map||gaTeams(T()).length<ord.length;
   let h=who();
-  if(w) h+=`<div class="win"><div style="font-size:38px">🏆</div><b>${esc(w)}</b><span>Weiterspielen ist möglich – oder unter „Mehr“ eine neue Partie beginnen.</span></div>`;
-  h+=`<div class="box"><div class="turn"><div class="rnd"><b>${g.rnd||1}</b><span>Runde</span></div><div class="who"><b>${esc(pl(cur).n)} ist am Zug${me===cur?" (du)":pl(cur).ai?" (KI)":""}</b><span>${(A_[cur]||{}).ap||0} von ${(A_[cur]||{}).apm||0} AP übrig · ${(A_[cur]||{}).mana||0} Mana</span></div><button class="mini" data-a="undo" ${UNDO.length?"":"disabled"}>↶ Zurück</button></div>`;
-  if(up&&UI.upSeen!==upKey){ const ls=gaArr(up.l).filter(x=>x!=="–");
-    h+=`<div class="uplist"><b>Zugbeginn ${esc(pl(up.p).n)}</b><ul><li>AP aufgefüllt, je Fähigkeit 1 Abklingzeichen entfernt</li>${ls.map(x=>`<li>${esc(x)}</li>`).join("")}<li class="rem">Selbst eintragen: Mana aus Manaquellen · Siegpunkte für gehaltene Orte · 5 Schaden für Golems im Sumpf</li></ul><button class="mini" style="margin-top:8px" data-a="upOk">Erledigt</button></div>`; }
+  if(res) h+=winPanel(res);
+  h+=`<div class="box"><div class="turn"><div class="rnd"><b>${g.rnd||1}</b><span>${o.rl>0?"von "+o.rl:"Runde"}</span></div><div class="who"><b>${esc(pl(cur).n)} ist am Zug${me===cur?" (du)":pl(cur).ai?" (KI)":""}</b><span>${(A_[cur]||{}).ap||0} von ${(A_[cur]||{}).apm||0} AP übrig · ${(A_[cur]||{}).mana||0} Mana</span></div><button class="mini" data-a="undo" ${UNDO.length?"":"disabled"}>↶ Zurück</button></div>`;
+  if(special) h+=scenStatus();
+  h+=upPanel();
   Object.keys(notes).forEach(id=>{ const n=notes[id]; if(n) h+=`<div class="note"><span>${esc(n.t)}${n.o&&g.pl[n.o]?" <small style='color:var(--mut2)'>("+esc(pl(n.o).n)+")</small>":""}</span><b>${n.r<90?n.r+" R":""}</b><button class="del" data-a="noteDel" data-id="${id}">×</button></div>`; });
   h+=`<div class="row" style="margin-top:10px"><button class="mini" data-a="noteAdd">+ Merkzettel</button>${pl(cur).ai&&UI.view!==cur?`<button class="mini on" data-a="view" data-p="${cur}">Zum Zug der KI</button>`:""}</div></div>`;
   h+=`<div class="tabs">`+ord.map(pid=>{ const a=A_[pid]||{}; return `<button class="tab ${UI.view===pid?"on":""} ${cur===pid?"cur":""}" data-a="view" data-p="${pid}"><b>${esc(pl(pid).n)}${pl(pid).ai?" · KI":""}</b><small>${gaAlive(T(),pid)} Golems · ${a.mana||0} Mana · ${a.vp||0} SP</small></button>`; }).join("")
+    +(special?`<button class="tab ${UI.view==="map"?"on":""}" data-a="view" data-p="map"><b>Karte</b><small>${esc(scn.n)}</small></button>`:"")
     +`<button class="tab ${UI.view==="log"?"on":""}" data-a="view" data-p="log"><b>Protokoll</b><small>Verlauf</small></button><button class="tab" data-a="page" data-p="ref"><b>Regeln</b><small>Karten</small></button><button class="tab ${UI.view==="more"?"on":""}" data-a="view" data-p="more"><b>Mehr</b><small>Optionen</small></button></div>`;
   if(UI.view==="log") return h+renderLog();
   if(UI.view==="more") return h+renderMore();
+  if(UI.view==="map") return h+renderMapTab();
   const pid=UI.view, all=gaUnits(T(),pid,true), live=all.filter(id=>!T().u[id].x), dead=all.filter(id=>T().u[id].x);
   if(pid===cur&&pl(cur).ai) h+=aiPanel();
   h+=`<div class="box" style="padding:12px">${resPanel(pid)}</div>`;
@@ -875,7 +1073,10 @@ function renderLog(){ const L=T().l||{}, ks=Object.keys(L).sort().reverse().slic
 function renderMore(){ const g=G(), ord=gaOrder(T()), A_=T().a||{};
   let h=`<div class="box"><div class="sectionTitle">Aktionspunkte je Zug</div>`+ord.map(pid=>`<div class="frow"><div class="grow"><b>${esc(pl(pid).n)}</b></div><div class="step"><button data-a="res" data-p="${pid}" data-k="apm" data-d="-1">−</button><b>${(A_[pid]||{}).apm||0}</b><button data-a="res" data-p="${pid}" data-k="apm" data-d="1">+</button></div></div>`).join("");
   h+=`<div class="sectionTitle">Siegpunkte-Ziel</div><div class="row"><div class="step"><button data-a="optVp" data-d="-1">−</button><b>${(g.opt&&g.opt.vp)||"–"}</b><button data-a="optVp" data-d="1">+</button></div></div>`;
+  h+=`<div class="sectionTitle">Rundenlimit</div><div class="row"><div class="step"><button data-a="optRl" data-d="-1">−</button><b>${(g.opt&&g.opt.rl)||"–"}</b><button data-a="optRl" data-d="1">+</button></div></div>`;
   if(NET) h+=`<button class="act sec" data-a="invite">📲 Mitspieler einladen</button>`;
+  if(gaTeams(T()).length===2&&!gaResult(T())) h+=`<button class="act sec" data-a="giveUp">Aufgeben</button>`;
+  h+=`<button class="act sec" data-a="page" data-p="rank">Rangliste &amp; Wertungen</button>`;
   h+=`<button class="act sec" data-a="rematch">Neue Partie mit denselben Spielern</button><button class="act sec" data-a="quit">${NET&&!NET.host?"Partie verlassen":"Partie beenden"}</button>
     <div class="hint">Alles lässt sich von Hand korrigieren: Lebenspunkte, Abklingzeichen und Effekte über „Korrigieren“ an jedem Golem, AP, Mana und Siegpunkte über die Plus- und Minus-Tasten. „↶ Zurück“ nimmt die letzte eigene Eingabe auf diesem Gerät zurück.</div></div>`;
   return h; }
@@ -885,7 +1086,7 @@ function aiState(){ return (G()&&G().ai)||{}; }
 function aiCtx(){ const st=aiState(); return {tg:st.tg,d:st.d,los:st.los,used:st.used||{},no:st.no||{},hard:((G().opt||{}).aid===2)}; }
 function aiNextRow(){ const st=aiState(); if(!st.u||!T().u[st.u]||st.tg==null||st.d==null||(st.d>0&&st.los==null)) return null; if((st.n||0)>=GA_AI_CARDS[st.c].acts) return null; return gaAiNext(T(),st.u,st.c,aiCtx()); }
 function aiPanel(){
-  const g=G(), pid=g.cur, st=aiState(), ap=((T().a||{})[pid]||{}).ap||0, left=gaUnits(T(),pid).filter(id=>!T().u[id].c&&!(st.dn||{})[id]);
+  const g=G(), pid=g.cur, st=aiState(), scn=gaScen(T()), ap=((T().a||{})[pid]||{}).ap||0, left=gaUnits(T(),pid).filter(id=>!T().u[id].c&&!(st.dn||{})[id]);
   let h=`<div class="box ai"><div class="sectionTitle">Solo-Gegner am Zug · ${ap} AP übrig</div>`; const u=st.u&&T().u[st.u];
   if(!u||u.x){ if(left.length&&ap>0) h+=`<div class="hint" style="margin-top:0">${left.length===1?"Ein Golem ist":left.length+" Golems sind"} noch nicht aktiviert. Wer drankommt und welche Karte er zieht, entscheidet der Zufall.</div><button class="act warnb" data-a="aiNext">Nächsten Golem aktivieren</button>`;
     else h+=`<div class="hint" style="margin-top:0">${ap>0?"Alle Golems der KI waren dran.":"Die KI hat keine AP mehr."} Beende jetzt ihren Zug mit dem Knopf ganz unten.</div>`;
@@ -894,7 +1095,7 @@ function aiPanel(){
   const ready=tOk&&st.d!=null&&(st.d===0||st.los!=null), nx=ready&&n<card.acts?gaAiNext(T(),st.u,st.c,aiCtx()):null;
   h+=`<div class="aihd"><b>${esc(d.n)}</b><span class="badge">Karte „${card.n}“</span><span class="badge">${n} von ${card.acts} Aktion${card.acts>1?"en":""}</span></div><div class="hint" style="margin-top:4px">${card.d} Die Karte wird von oben nach unten gelesen: Die erste Zeile, deren Bedingung zutrifft, wird ausgeführt.</div>`;
   const rowsHtml=`<div class="abl" style="margin-top:14px">Die Karte</div>`+rows.map(r=>{ const x=gaAiRowText(T(),st.u,r), used=(st.used||{})[r.key], no=(st.no||{})[r.key]; return `<div class="airow ${nx&&nx.key===r.key&&(!nx.mode||nx.mode===r.mode)?"cur":used?"done":no?"skip":""}"><i>WENN</i>${esc(x.when)} <i style="margin-left:4px">DANN</i><b>${esc(x.then)}</b></div>`; }).join("");
-  if(!tOk){ const ps=gaOrder(T()).filter(p=>p!==pid);
+  if(!tOk){ const ps=gaFoes(T(),pid);
     h+=`<div class="aiq"><b>Wer ist das Ziel?</b><div class="hint" style="margin:0 0 8px">${d.sz==="K"?"":"Steht ein Gegner in seiner Region, ist der das Ziel. Sonst: "}${GA_AI_TG[card.tg]}.</div>${ps.map(p=>`<div class="chips" style="margin-top:6px">${gaUnits(T(),p).map(id=>`<button class="chip sm" data-a="aiTg" data-u="${id}">${esc(gaDef(T().u[id]).n)}<small>${T().u[id].lp} LP</small></button>`).join("")}</div>`).join("")}</div>`; }
   else if(st.d==null) h+=`<div class="aiq"><b>Wie viele Regionen ist ${esc(td.n)} entfernt?</b><div class="chips">${[0,1,2,3,4,5,6].filter(v=>v>0||!big).map(v=>`<button class="chip sm" data-a="aiD" data-v="${v}">${v===0?"gleiche Region":v===6?"6 oder mehr":v}</button>`).join("")}</div><div class="hint">Diagonal zählt mit.</div></div>`;
   else if(st.d>0&&st.los==null) h+=`<div class="aiq"><b>Freie Sichtlinie zu ${esc(td.n)}?</b><div class="chips"><button class="chip" data-a="aiLos" data-v="1">Ja</button><button class="chip" data-a="aiLos" data-v="0">Nein</button></div><div class="hint">Blockierte Regionen, Kolosse und Anhöhen dazwischen versperren die Sicht.</div></div>`;
@@ -908,15 +1109,15 @@ function aiPanel(){
       else if(nx.t==="mv"){ const m=d.m[nx.mi]; const how=nx.mode==="back"?`Löse ${esc(d.n)} vom Gegner: mit ${esc(m.n)} eine Region zurück, sodass möglichst ein Gegner in Reichweite und Sicht bleibt. Der Durchbruch (+1 AP) ist eingerechnet.`
           :nx.shooter?`Bewege ${esc(d.n)} mit ${esc(m.n)} (${m.bp} BP), bis ${esc(td.n)} höchstens ${nx.range} Region${nx.range>1?"en":""} entfernt und in Sicht ist – nicht näher als nötig. Bei gleich guten Regionen: erst Deckung, dann Anhöhe.`
           :`Bewege ${esc(d.n)} mit ${esc(m.n)} (${m.bp} BP) so nah wie möglich an ${esc(td.n)} heran – wenn es reicht, bis in ${td.sz==="K"||d.sz==="K"?"eine Nachbarregion":"dessen Region"}. Bei gleich guten Wegen: in Deckung enden.`;
-        q=how; go=`<button class="act warnb" style="margin-top:0" data-a="aiGo">Bewegt · ${nx.cost} AP</button>`; }
+        q=how+(scn.ai&&nx.mode!=="back"?`<span class="hint" style="display:block;margin-top:6px;font-weight:400"><b style="color:var(--amber)">${esc(scn.n)}:</b> ${esc(scn.ai)}</span>`:""); go=`<button class="act warnb" style="margin-top:0" data-a="aiGo">Bewegt · ${nx.cost} AP</button>`; }
       else { const r=GA_R[nx.rk]; q=`Relikt ${esc(r.n)} einsetzen`; go=`<button class="act warnb" style="margin-top:0" data-a="aiGo">Relikt einsetzen · ${costTxt(r)}</button>`; }
       h+=`<div class="aiq"><b>${q}</b>${go}${nx.ask?"":`<button class="act sec" data-a="aiSkip" data-k="${nx.key}">Geht nicht oder bringt nichts – nächste Zeile</button>`}</div>`; }
     if(n<card.acts&&nx) h+=`<div class="row" style="margin-top:10px"><a data-a="aiDone" style="font-size:12.5px;color:var(--mut);text-decoration:underline;cursor:pointer">Aktivierung vorzeitig beenden</a></div>`; }
   return h+rowsHtml+`</div>`;
 }
 /* ---------- Fenster (Sheets) ---------- */
-function tgChips(sh,multi,exclude){ const ord=gaOrder(T()), u=T().u[sh.uid]; const ps=ord.filter(p=>p!==u.o); if(sh.own) ps.push(u.o);
-  return (sh.own?"":`<div class="row" style="justify-content:flex-end;margin-bottom:-4px"><a data-a="shOwn" style="font-size:12px;color:var(--mut);text-decoration:underline;cursor:pointer">auch eigene Golems zeigen</a></div>`)+ps.map(p=>{ const ids=gaUnits(T(),p).filter(id=>id!==exclude); if(!ids.length) return ""; return `<div class="hint" style="margin:8px 0 6px">${esc(pl(p).n)}${p===u.o?" (eigene)":""}</div><div class="chips">${ids.map(id=>{ const t=T().u[id]; return `<button class="chip sm ${sh.tg[id]?"on":""}" data-a="shTg" data-u="${id}" data-m="${multi?1:0}">${esc(gaDef(t).n)}<small>${t.lp} LP</small></button>`; }).join("")}</div>`; }).join(""); }
+function tgChips(sh,multi,exclude){ const ord=gaOrder(T()), u=T().u[sh.uid]; const ps=gaFoes(T(),u.o); if(sh.own) ord.forEach(p=>{ if(!ps.includes(p)) ps.push(p); });
+  return (sh.own?"":`<div class="row" style="justify-content:flex-end;margin-bottom:-4px"><a data-a="shOwn" style="font-size:12px;color:var(--mut);text-decoration:underline;cursor:pointer">auch eigene Golems zeigen</a></div>`)+ps.map(p=>{ const ids=gaUnits(T(),p).filter(id=>id!==exclude); if(!ids.length) return ""; return `<div class="hint" style="margin:8px 0 6px">${esc(pl(p).n)}${p===u.o?" (eigene)":gaTeam(T(),p)===gaTeam(T(),u.o)?" (verbündet)":""}</div><div class="chips">${ids.map(id=>{ const t=T().u[id]; return `<button class="chip sm ${sh.tg[id]?"on":""}" data-a="shTg" data-u="${id}" data-m="${multi?1:0}">${esc(gaDef(t).n)}<small>${t.lp} LP</small></button>`; }).join("")}</div>`; }).join(""); }
 function stepper(a,val,d1,extra){ return `<div class="step"><button data-a="${a}" data-d="${-d1}" ${extra||""}>−</button><b>${val}</b><button data-a="${a}" data-d="${d1}" ${extra||""}>+</button></div>`; }
 function atkCtx(sh){ const u=T().u[sh.uid], d=gaDef(u), atk=d.a[sh.ai]; return {u,d,atk,melee:!atk.rng}; }
 function atkAuto(sh){ const {u,atk}=atkCtx(sh), tg=Object.keys(sh.tg); gaArr(atk.opt).forEach((op,i)=>{ if(!op.auto||sh.touched[i]) return; let v=false;
@@ -957,7 +1158,7 @@ function sheetMv(sh){ const u=T().u[sh.uid], d=gaDef(u), m=d.m[sh.mi], c=gaCd(u,
     <button class="act sec" data-a="mvGo" data-b="1">Mit Durchbruch aus Gegner-Region · ${cost+1} AP</button>
     <div class="hint">${m.fly?"Fliegen kostet 1 BP je Region, blockierte Felder dürfen überflogen werden. Durchbruch nur, wenn dort ein Gegner fliegen kann.":d.sz==="K"?"Ein Koloss zahlt immer 1 BP je Region.":"Laufen: Ebene, leichte Deckung und flaches Wasser 1 BP · mittlere Deckung, Hindernisse, Anhöhe und tiefes Wasser 2 BP."} Die Bewegung endet in einer Region mit Gegner.</div>
     <button class="act sec" data-a="close">Abbrechen</button>`; }
-function sheetDmg(sh){ const u=T().u[sh.uid], d=gaDef(u), ord=gaOrder(T()).filter(p=>p!==u.o), arm=gaArmor(u), eff=sh.heal?sh.amt:(sh.armor?Math.max(0,sh.amt-arm):sh.amt);
+function sheetDmg(sh){ const u=T().u[sh.uid], d=gaDef(u), ord=gaFoes(T(),u.o), arm=gaArmor(u), eff=sh.heal?sh.amt:(sh.armor?Math.max(0,sh.amt-arm):sh.amt);
   return `<h3>${esc(d.n)}<small>LP ${u.lp} von ${d.lp}</small></h3>
     <div class="chips" style="margin-top:10px"><button class="chip ${!sh.heal?"on":""}" data-a="dmgMode" data-v="0">Schaden</button><button class="chip ${sh.heal?"on":""}" data-a="dmgMode" data-v="1">Heilung</button></div>
     <div class="row" style="justify-content:center;margin-top:14px"><div class="step"><button data-a="dmgAmt" data-d="-5">−5</button><button data-a="dmgAmt" data-d="-1">−1</button><b style="font-size:26px;min-width:60px">${sh.amt}</b><button data-a="dmgAmt" data-d="1">+1</button><button data-a="dmgAmt" data-d="5">+5</button></div></div>
@@ -1005,27 +1206,258 @@ function relicCard(r){ return `<div class="unit" style="--fc:#8a94a8"><div class
 function renderSheet(){ const sh=UI.sheet; if(!sh) return ""; let h="";
   if(sh.t==="atk") h=sheetAtk(sh); else if(sh.t==="mv") h=sheetMv(sh); else if(sh.t==="dmg") h=sheetDmg(sh); else if(sh.t==="fix") h=sheetFix(sh); else if(sh.t==="fx") h=sheetFx(sh);
   else if(sh.t==="relic") h=sheetRelic(sh); else if(sh.t==="off") h=sheetOff(sh); else if(sh.t==="note") h=sheetNote(sh); else if(sh.t==="invite") h=sheetInvite(); else if(sh.t==="army") h=sheetArmy(sh);
+  else if(sh.t==="cell") h=sheetCell(sh); else if(sh.t==="tile") h=sheetTile(sh); else if(sh.t==="rkqr") h=sheetRkQr();
   else if(sh.t==="relpick") h=sheetRelPick(sh); else if(sh.t==="card") h=golemCard(GA_G[sh.k])+`<button class="act sec" data-a="close">Schließen</button>`;
   return `<div class="ovl"><div class="card ${UI.fresh?"anim":""}">${h}</div></div>`; }
 
 /* ---------- Nachschlagen ---------- */
 const TER_IMG={plain:"Sand, freie Fläche",light:"einzelne Pflanzen",medium:"dichter Bewuchs",obst:"Felsbrocken, Trümmer",high:"helle Felsplateaus",shallow:"türkises Wasser",deep:"dunkelblaues Wasser",block:"unpassierbare Felsen und Schluchten"};
-function renderRef(){ const t=UI.rtab; let h=`<div class="box"><div class="chips">${[["golems","Golems"],["relics","Relikte"],["terrain","Gelände"],["rules","Regeln kurz"]].map(x=>`<button class="chip sm ${t===x[0]?"on":""}" data-a="rtab" data-k="${x[0]}">${x[1]}</button>`).join("")}</div><button class="act sec" data-a="page" data-p="">Zurück</button></div>`;
+function renderRef(){ const t=UI.rtab; let h=`<div class="box"><div class="chips">${[["golems","Golems"],["relics","Relikte"],["terrain","Gelände"],["teile","Kartenteile"],["szen","Szenarien"],["rules","Regeln kurz"]].map(x=>`<button class="chip sm ${t===x[0]?"on":""}" data-a="rtab" data-k="${x[0]}">${x[1]}</button>`).join("")}</div><button class="act sec" data-a="page" data-p="">Zurück</button></div>`;
   if(t==="golems") Object.keys(GA_ARK).forEach(ak=>{ h+=`<div class="sectionTitle" style="margin-top:18px"><span class="dot" style="background:${GA_ARK[ak].c}"></span>${GA_ARK[ak].n}</div>`+GA_GOLEMS.filter(g=>g.ark===ak).map(golemCard).join(""); });
   else if(t==="relics"){ h+=GA_RELICS.map(relicCard).join("")+`<div class="sectionTitle" style="margin-top:18px">Masken der Valkali</div>`+GA_MASKS.map(m=>`<div class="unit" style="--fc:${GA_ARK.G.c}"><div class="uhead" style="cursor:default"><div class="uname">${esc(m.n)}</div></div><div class="ubody">${abilBtn({k:"valkali",mk:[m.k],_id:""},{},"a0",m.a,true,false)}</div></div>`).join(""); }
+  else if(t==="teile") h+=refTiles();
+  else if(t==="szen") h+=refScen();
   else if(t==="terrain") h+=`<div class="box"><div class="sectionTitle">Gelände</div><table class="tt"><tr><th>Gelände</th><th>Laufen</th><th>Kriegs&shy;wicht</th><th>Oger</th><th>Titan</th></tr>${GA_TERRAIN.map(x=>`<tr><td><b>${x.n}</b><br><span style="color:var(--mut2)">${TER_IMG[x.k]}</span></td><td>${x.bp?x.bp+" BP":"–"}</td><td>${x.cov[0]||"–"}</td><td>${x.cov[1]||"–"}</td><td>${x.cov[2]||"–"}</td></tr>`).join("")}</table>
     <div class="hint">Die Zahlen sind die Deckung, die vom Trefferwurf abgezogen wird. Kolosse erhalten nie Deckung und zahlen immer 1 BP je Region. Fliegen kostet immer 1 BP. Regionen mit Deckung auf der Schusslinie zählen zur Hälfte.</div>
-    <div class="hint">Die Kartenteile sind nicht beschriftet. Welche Zeichnung welches Gelände ist, habe ich nach dem Bild zugeordnet – im Zweifel am Tisch einigen.</div>
+    <div class="hint">Die Kartenteile sind nicht beschriftet. Welche Zeichnung welches Gelände ist, habe ich nach dem Bild zugeordnet – unter „Kartenteile“ steht jedes Teil Region für Region und lässt sich dort korrigieren.</div>
     <div class="sectionTitle">Sondergelände anderer Sets</div><div class="rules"><p><b>Grube:</b> 1 BP, 10 Schaden beim Betreten, Durchbruch kostet 2 AP. Angriffe innerhalb der Grube +50, Fernangriffe hinaus −30.</p><p><b>Sumpf:</b> 1 BP, 5 Schaden beim Betreten und zu jedem Zugbeginn, keine Deckung.</p></div></div>`;
-  else h+=`<div class="box rules"><div class="sectionTitle">Zugablauf</div><p><b>1. Zugbeginn:</b> AP auffüllen, von jeder Fähigkeit 1 Abklingzeichen entfernen, laufenden Schaden abhandeln – das macht die App. Mana aus Manaquellen und Siegpunkte tragt ihr selbst ein.</p><p><b>2. Aktionen:</b> AP in beliebiger Reihenfolge auf Bewegungen, Angriffe und Relikte verteilen.</p><p><b>3. Zugende:</b> Übrige AP werden zu Mana.</p>
+  else h+=`<div class="box rules"><div class="sectionTitle">Zugablauf</div><p><b>1. Zugbeginn:</b> AP auffüllen, von jeder Fähigkeit 1 Abklingzeichen entfernen, laufenden Schaden abhandeln – das macht die App. Mit Karte fragt sie dabei, wer welchen Ort hält und wer Manaquellen erntet; ohne Karte tragt ihr Mana und Siegpunkte selbst ein.</p><p><b>2. Aktionen:</b> AP in beliebiger Reihenfolge auf Bewegungen, Angriffe und Relikte verteilen.</p><p><b>3. Zugende:</b> Übrige AP werden zu Mana.</p>
     <div class="sectionTitle">Aktionspunkte und Abklingzeichen</div><p>Bis 500 Punkte 6 AP je Zug, bis 1000 Punkte 8, bis 2000 Punkte 10, darüber 12.</p><p>Eine Bewegung erhält bei Benutzung 1 Abklingzeichen, ein Angriff 2. Solange Zeichen liegen, kostet die Fähigkeit das Doppelte; jede weitere Benutzung legt 1 Zeichen dazu und verdoppelt erneut.</p>
     <div class="sectionTitle">Bewegung</div><p>Laufen kostet je Region 1 oder 2 BP (siehe Gelände), Fliegen immer 1 BP. Blockierte Regionen dürfen überflogen, aber nicht betreten werden. Wer eine Region mit Gegner betritt, bleibt stehen. Das Verlassen einer Region mit Gegner kostet 1 AP zusätzlich (Durchbruch).</p><p><b>Platz:</b> Eine Region fasst 4 Grundeinheiten – Kriegswicht und Oger je 1, Titan 2, Koloss 4. Jedes Hindernis nimmt 1 Platz weg.</p>
     <div class="sectionTitle">Angriff</div><p><b>Trefferchance</b> = Treffsicherheit − Ausweichen des Ziels − Deckung. Mit zwei Zehnerwürfeln höchstens die Chance würfeln.</p><p><b>Schaden</b> = Schaden des Angriffs − Rüstung des Ziels.</p><p><b>Pasch</b> trifft immer: unter der Chance kritisch (Schaden × 1,5), darüber ein Glückstreffer. <b>00</b> ist superkritisch: Schaden × 1,5 und kein Abklingzeichen.</p><p>Fernangriffe gehen nicht gegen Ziele in der eigenen Region. Steht ein Gegner in der eigenen Region und das Ziel woanders: −20.</p><p><b>Sichtlinie</b> von Mitte zu Mitte. Blockierte Regionen, Kolosse und Anhöhen versperren sie – Anhöhen nicht, wenn Angreifer oder Ziel selbst erhöht stehen. Reichweite zählt auch diagonal.</p><p><b>Flächenangriffe</b> treffen alle Golems der Zielregion mit einem Wurf und ignorieren deren Deckung.</p><p><b>Sturmangriff:</b> Bewegung plus Nahangriff in einem – beides kostet AP und Abklingzeichen. Ein Treffer verdrängt ein Ziel gleicher oder kleinerer Größe.</p>
     <div class="sectionTitle">Mana</div><p>Mana gibt es für übrige AP, aus Manaquellen und für zerstörte Golems (ein Fünftel ihres Punktwerts). Mit Mana werden manche Relikte bezahlt.</p>
     <div class="sectionTitle">Kolosse</div>${GA_KOLOSS_RULES.map(x=>`<p>${esc(x)}</p>`).join("")}
     <div class="sectionTitle">Solo-Gegner</div><p>Beim Anlegen einer Partie lässt sich jeder Spieler auf „KI“ stellen. Ist die KI am Zug, aktiviert die App ihre Golems einzeln in zufälliger Reihenfolge. Jeder zieht eine von vier Verhaltenskarten mit Wenn-dann-Zeilen.</p><p>Ihr sagt der App das Ziel, die Entfernung und ob Sicht besteht. Sie geht die Zeilen von oben nach unten durch und führt die erste aus, deren Bedingung zutrifft – so oft, wie die Karte Aktionen erlaubt und die AP reichen. Jede Zeile gilt nur einmal je Aktivierung.</p><p>Fähigkeiten, die gerade das Doppelte kosten, lässt die KI aus – außer auf Stufe „Schwer“. Im Zweifel entscheidet ihr zugunsten der KI; sie tut aber nichts, was ihr nichts bringt.</p>
-    <div class="sectionTitle">Was fehlt</div><p>Ritter und Alt-Ehrwürdige gab es nur in der alten App – dazu existieren keine Karten, sie sind hier nicht enthalten. Wo die Figuren stehen, weiß die App nicht: Gelände und Schusslinie gebt ihr beim Angriff an.</p></div>`;
+    <div class="sectionTitle">Was fehlt</div><p>Ritter und Alt-Ehrwürdige gab es nur in der alten App – dazu existieren keine Karten, sie sind hier nicht enthalten. Wo die Figuren stehen, weiß die App nicht – auch mit Karte: Gelände und Schusslinie gebt ihr beim Angriff an, gehaltene Orte zu Zugbeginn.</p></div>`;
   return h; }
+/* ---------- Seiten, Spielfeld, Szenario, Wertung ---------- */
+const SIDE_COL=["#38b6ff","#ff6a5a","#f5a623","#a78bfa"], SIDE_EDGE=["untere Reihe","obere Reihe","linke Spalte","rechte Spalte"];
+const TER_COL={p:"#6b5b3e",l:"#62703a",m:"#365c30",o:"#7d624d",h:"#cdb878",s:"#2c9a92",d:"#4b3b8a",b:"#1b1d25"};
+const KEY_FIX="golem.tilefix.v1", KEY_RK="golem.rank.v1", KEY_RKL="golem.rank.list", KEY_RKO="golem.rank.out";
+GA_TILEFIX=lsGet(KEY_FIX,{})||{};
+const RK={net:null,load:false,err:null,busy:false};
+function sideIdx(t){ return Math.max(0,gaTeams(T()).findIndex(x=>x.t===t)); }
+function terOf(c){ return GA_T[GA_TC[c]]||GA_T.plain; }
+function fieldKey(m){ return m?m.w+"x"+m.h:""; }
+function hasObj(m){ return !!(m&&(Object.keys(m.ob||{}).length||Object.keys(m.mw||{}).length)); }
+function byI(o){ return Object.keys(o||{}).sort((a,b)=>(o[a].i||0)-(o[b].i||0)); }
+
+/* Schematische Karte – bewusst keine Fotos der Teile */
+function terMark(t,x,y,s){
+  const c=(dx,dy,r,f)=>`<circle cx="${(x+dx*s).toFixed(1)}" cy="${(y+dy*s).toFixed(1)}" r="${r}" fill="${f}"/>`;
+  const wv=(dy,col)=>`<path d="M${(x+s*.2).toFixed(1)} ${(y+s*dy).toFixed(1)}q${(s*.075).toFixed(1)} ${(-s*.11).toFixed(1)} ${(s*.15).toFixed(1)} 0t${(s*.15).toFixed(1)} 0t${(s*.15).toFixed(1)} 0t${(s*.15).toFixed(1)} 0" fill="none" stroke="${col}" stroke-width="${(s*.04).toFixed(1)}" stroke-linecap="round"/>`;
+  if(t==="l") return c(.3,.34,s*.06,"#a9cf62")+c(.7,.66,s*.06,"#a9cf62");
+  if(t==="m") return [[.25,.28],[.72,.26],[.5,.5],[.27,.74],[.73,.73]].map(p=>c(p[0],p[1],s*.08,"#86d86c")).join("");
+  if(t==="o") return [[.2,.24],[.58,.42],[.28,.64]].map(p=>`<rect x="${(x+p[0]*s).toFixed(1)}" y="${(y+p[1]*s).toFixed(1)}" width="${(s*.22).toFixed(1)}" height="${(s*.16).toFixed(1)}" rx="1.5" fill="#e0c3a8"/>`).join("");
+  if(t==="h") return `<rect x="${(x+s*.14).toFixed(1)}" y="${(y+s*.14).toFixed(1)}" width="${(s*.72).toFixed(1)}" height="${(s*.72).toFixed(1)}" rx="${(s*.2).toFixed(1)}" fill="#e9d9a2" stroke="#8a7440" stroke-width="1.2"/>`;
+  if(t==="s") return wv(.52,"#b9fff6");
+  if(t==="d") return wv(.4,"#cfc2ff")+wv(.64,"#cfc2ff");
+  if(t==="b") return `<path d="M${(x+s*.22).toFixed(1)} ${(y+s*.22).toFixed(1)}L${(x+s*.78).toFixed(1)} ${(y+s*.78).toFixed(1)}M${(x+s*.78).toFixed(1)} ${(y+s*.22).toFixed(1)}L${(x+s*.22).toFixed(1)} ${(y+s*.78).toFixed(1)}" stroke="#6b7791" stroke-width="${(s*.07).toFixed(1)}" stroke-linecap="round"/>`;
+  return ""; }
+function starPts(cx,cy,R,r){ let p=[]; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, q=i%2?r:R; p.push((cx+Math.cos(a)*q).toFixed(1)+","+(cy+Math.sin(a)*q).toFixed(1)); } return p.join(" "); }
+function mapSvg(m,o){ o=o||{}; const W=m.w*3, H=m.h*3, s=40, px=17, py=17, tw=W*s+px+8, th=H*s+py+8, tm=gaTeams(T()), ob=m.ob||{}, mw=m.mw||{}, tl=gaArr(m.t);
+  let h=`<svg viewBox="0 0 ${tw} ${th}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spielfeld">`; let lab="";
+  for(let x=0;x<W;x++) h+=`<text x="${px+x*s+s/2}" y="10" text-anchor="middle" font-size="9" fill="#9aa7bd">${"ABCDEFGHIJKL"[x]}</text>`;
+  for(let y=0;y<H;y++) h+=`<text x="5" y="${py+y*s+s/2+3}" text-anchor="middle" font-size="9" fill="#9aa7bd">${y+1}</text>`;
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const c=gaCell(m,x,y), X=px+x*s, Y=py+y*s; h+=`<rect x="${X}" y="${Y}" width="${s}" height="${s}" fill="${TER_COL[c]||TER_COL.p}" stroke="#0d0f13" stroke-width="1"/>`+terMark(c,X,Y,s); }
+  tm.slice(0,4).forEach((t,i)=>{ const col=SIDE_COL[i]; if(tm.length<2) return;
+    if(i===0) h+=`<rect x="${px}" y="${py+(H-1)*s}" width="${W*s}" height="${s}" fill="${col}" opacity=".2"/><rect x="${px}" y="${py+H*s+2}" width="${W*s}" height="4" rx="2" fill="${col}"/>`;
+    if(i===1) h+=`<rect x="${px}" y="${py}" width="${W*s}" height="${s}" fill="${col}" opacity=".2"/><rect x="${px}" y="${py-5}" width="${W*s}" height="3" rx="1.5" fill="${col}"/>`;
+    if(i===2) h+=`<rect x="${px}" y="${py+s}" width="${s}" height="${(H-2)*s}" fill="${col}" opacity=".2"/><rect x="${px-5}" y="${py+s}" width="3" height="${(H-2)*s}" rx="1.5" fill="${col}"/>`;
+    if(i===3) h+=`<rect x="${px+(W-1)*s}" y="${py+s}" width="${s}" height="${(H-2)*s}" fill="${col}" opacity=".2"/><rect x="${px+W*s+2}" y="${py+s}" width="4" height="${(H-2)*s}" rx="2" fill="${col}"/>`; });
+  for(let ty=0;ty<m.h;ty++) for(let tx=0;tx<m.w;tx++){ const t=tl[ty*m.w+tx], X=px+tx*3*s, Y=py+ty*3*s, r=t.r||0, right=r===1||r===2, low=r>=2;
+    h+=`<rect x="${X+1}" y="${Y+1}" width="${3*s-2}" height="${3*s-2}" fill="none" stroke="#f2f5fa" stroke-opacity=".6" stroke-width="2"/>`;
+    lab+=`<text x="${right?X+3*s-5:X+5}" y="${low?Y+3*s-5:Y+13}" text-anchor="${right?"end":"start"}" font-size="10" font-weight="700" fill="#fff" stroke="#0d0f13" stroke-width="2.6" paint-order="stroke">${t.n}${t.s}</text>`; }
+  Object.keys(ob).forEach(k=>{ const xy=gaXY(k), cx=px+xy[0]*s+s/2, cy=py+xy[1]*s+s/2, hold=ob[k].o;
+    if(hold) h+=`<circle cx="${cx}" cy="${cy}" r="17" fill="none" stroke="${SIDE_COL[sideIdx(hold)]}" stroke-width="3.5"/>`;
+    h+=`<polygon points="${starPts(cx,cy,14,6.5)}" fill="#ffd34d" stroke="#0d0f13" stroke-width="1.5"/><text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#2a2000">${ob[k].i+1}</text>`; });
+  Object.keys(mw).forEach(k=>{ const xy=gaXY(k), cx=px+xy[0]*s+s/2, cy=py+xy[1]*s+s/2, n=mw[k].n||0;
+    h+=`<rect x="${cx-9}" y="${cy-9}" width="18" height="18" rx="2" transform="rotate(45 ${cx} ${cy})" fill="${n?"#38b6ff":"#566178"}" stroke="#0d0f13" stroke-width="1.5"/><text x="${cx}" y="${cy+3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="${n?"#031a2b":"#c9d2e3"}">${mw[k].i+1}</text>`;
+    for(let i=0;i<n;i++) h+=`<circle cx="${cx-4+i*8}" cy="${cy+16}" r="2.2" fill="#86d4ff" stroke="#0d0f13" stroke-width=".8"/>`; });
+  h+=lab;
+  if(o.sel){ const xy=gaXY(o.sel); h+=`<rect x="${px+xy[0]*s+1.5}" y="${py+xy[1]*s+1.5}" width="${s-3}" height="${s-3}" fill="none" stroke="#fff" stroke-width="3"/>`; }
+  if(o.tap) for(let y=0;y<H;y++) for(let x=0;x<W;x++) h+=`<rect x="${px+x*s}" y="${py+y*s}" width="${s}" height="${s}" fill="transparent" data-a="cell" data-k="${x}_${y}" style="cursor:pointer"/>`;
+  return h+`</svg>`; }
+function mapLegend(m){ const tm=gaTeams(T());
+  let h=`<div class="leg">`+Object.keys(GA_TC).map(c=>`<span><svg viewBox="0 0 20 20" width="18" height="18"><rect width="20" height="20" rx="3" fill="${TER_COL[c]}"/>${terMark(c,0,0,20)}</svg>${esc(terOf(c).n)}</span>`).join("");
+  if(m&&Object.keys(m.ob||{}).length) h+=`<span><svg viewBox="0 0 20 20" width="18" height="18"><polygon points="${starPts(10,10,9,4)}" fill="#ffd34d"/></svg>Ort</span>`;
+  if(m&&Object.keys(m.mw||{}).length) h+=`<span><svg viewBox="0 0 20 20" width="18" height="18"><rect x="4.5" y="4.5" width="11" height="11" transform="rotate(45 10 10)" fill="#38b6ff"/></svg>Manaquelle</span>`;
+  h+=`</div>`;
+  if(tm.length>1) h+=`<div class="leg">`+tm.slice(0,4).map((t,i)=>`<span><i style="background:${SIDE_COL[i]}"></i>${esc(t.n)}: ${SIDE_EDGE[i]}</span>`).join("")+`</div>`;
+  return h; }
+function mkMap(fk,fix){ const f=GA_FIELDS.find(x=>x.k===fk), sc=gaScen(T()), sides=Math.max(2,gaTeams(T()).length); return gaMapGen({w:f.w,h:f.h,sc,sides,seed:fix?GA_SEEDS[sc.k][fk]:0,fix:fix?1:0}); }
+
+/* ---------- Lobby ---------- */
+function lobbySides(){ const tm=gaTeams(T()), g=G(), sc=gaScen(T()); if(tm.length===gaOrder(T()).length&&sc.end!=="survive") return "";
+  const val=t=>t.p.reduce((s,p)=>s+gaSpecVal(g.pl[p].ar||{}),0);
+  let h=`<div class="sides">`+tm.map((t,i)=>`<div><i style="background:${SIDE_COL[i]}"></i><b>${esc(t.n)}</b><span>${showPts()?"≈ "+val(t)+" P":""}${g.opt.def===t.t?(showPts()?" · ":"")+"verteidigt":""}</span></div>`).join("")+`</div>`;
+  h+=`<div class="hint">${sc.end==="survive"?"Letztes Gefecht: Der Verteidiger sollte etwa zwei Drittel der Punkte des Angreifers haben.":"Faustregel: Die KI-Seite sollte etwa so viele Punkte haben wie alle Menschen zusammen."}</div>`;
+  return h; }
+function scenBox(sc){ return `<div class="scen"><b>${esc(sc.n)}</b>${sc.k!=="frei"?` <span class="badge">Eigenentwurf</span>`:""}<ul>${sc.r.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`; }
+function lobbyMap(can){ const g=G(), sc=gaScen(T()), m=g.map, fk=fieldKey(m);
+  let h=`<div class="sectionTitle">Szenario</div>`+scenBox(sc)+`<div class="sectionTitle">Spielfeld</div>`;
+  if(can){ h+=`<div class="chips">${sc.k==="frei"?`<button class="chip sm ${!m?"on":""}" data-a="mapSize" data-k="">Ohne Karte</button>`:""}${GA_FIELDS.map(f=>`<button class="chip sm ${fk===f.k?"on":""}" data-a="mapSize" data-k="${f.k}">${f.n}<small>${f.d}</small></button>`).join("")}</div>`;
+    if(m) h+=`<div class="chips" style="margin-top:8px"><button class="chip sm ${m.fix?"on":""}" data-a="mapFix" data-v="1">Szenario-Karte</button><button class="chip sm ${!m.fix?"on":""}" data-a="mapFix" data-v="0">Zufall</button>${!m.fix?`<button class="chip sm" data-a="mapRoll">🎲 Neu würfeln</button>`:""}</div>`; }
+  if(!m) return h+`<div class="hint">Ohne Karte baut ihr das Feld frei auf. Mit Karte gibt die App Teile, Drehung, Manaquellen und Startreihen vor.</div>`;
+  h+=`<div class="map">${mapSvg(m,{tap:true})}</div>`+mapLegend(m);
+  h+=`<div class="hint">${m.w*m.h} Teile, ${m.w} nebeneinander und ${m.h} hintereinander. Die Beschriftung (zum Beispiel ${gaArr(m.t)[0].n}${gaArr(m.t)[0].s}) steht in der Ecke, in der beim echten Teil die Nummer aufgedruckt ist – so stimmt auch die Drehung. ${m.fix?"Die Szenario-Karte ist immer dieselbe, damit Wertungen vergleichbar sind.":"Zufallskarte: jedes Mal anders."}</div>`;
+  h+=`<div class="hint">Region antippen zeigt das Gelände${can?" – dort lässt es sich auch korrigieren, falls meine Zuordnung nicht zum echten Teil passt":""}. Aufstellung in der eigenen Startreihe.</div>`;
+  return h; }
+
+/* ---------- Orte und Manaquellen ---------- */
+function ortRows(){ const m=G().map||{}, tm=gaTeams(T()), ob=m.ob||{};
+  return byI(ob).map(k=>{ const o=ob[k], xy=gaXY(k); return `<div class="obrow"><div><b>★ Ort ${o.i+1}</b><small>${gaCellName(xy[0],xy[1])}</small></div><div class="chips"><button class="chip sm ${!o.o?"on":""}" data-a="hold" data-k="${k}" data-t="">frei</button>${tm.map((t,i)=>`<button class="chip sm ${o.o===t.t?"on":""}" data-a="hold" data-k="${k}" data-t="${t.t}"><i class="sd" style="background:${SIDE_COL[i]}"></i>${esc(t.n)}</button>`).join("")}</div></div>`; }).join(""); }
+function wellRows(){ const g=G(), m=g.map||{}, mw=m.mw||{}, cur=g.cur, bs={}; gaUnits(T(),cur).forEach(id=>{ const u=T().u[id]; if(!u.c) bs[GA_SIZE[gaDef(u).sz].b]=1; });
+  const lab={1:"Kriegswicht/Oger",2:"Titan",4:"Koloss"};
+  return byI(mw).map(k=>{ const w=mw[k], xy=gaXY(k); return `<div class="obrow"><div><b>◆ Quelle ${w.i+1}</b><small>${gaCellName(xy[0],xy[1])} · ${w.n>0?"noch "+w.n+"×":"versiegt"}</small></div>${w.n>0?`<div class="chips">${[1,2,4].filter(b=>bs[b]).map(b=>`<button class="chip sm" data-a="harvest" data-k="${k}" data-b="${b}">+${GA_WELL*b} Mana<small>${lab[b]}</small></button>`).join("")}</div>`:""}</div>`; }).join(""); }
+function upPanel(){ const g=G(), up=g.up; if(!up) return ""; const m=g.map, has=hasObj(m), key=up.p+"/"+up.r;
+  if(has?up.ok:UI.upSeen===key) return ""; if(gaResult(T())) return "";
+  const ls=gaArr(up.l).filter(x=>x!=="–"), sc=gaScen(T()), nOb=Object.keys((m&&m.ob)||{}).length, nMw=Object.keys((m&&m.mw)||{}).filter(k=>m.mw[k].n>0).length;
+  let h=`<div class="uplist"><b>Zugbeginn ${esc(pl(up.p).n)}</b><ul><li>AP aufgefüllt, je Fähigkeit 1 Abklingzeichen entfernt</li>${ls.map(x=>`<li>${esc(x)}</li>`).join("")}`;
+  if(!has) return h+`<li class="rem">Selbst eintragen: Mana aus Manaquellen · Siegpunkte für gehaltene Orte · 5 Schaden für Golems im Sumpf</li></ul><button class="mini" style="margin-top:8px" data-a="upOk">Erledigt</button></div>`;
+  h+=`<li class="rem">Selbst eintragen: 5 Schaden für Golems im Sumpf</li></ul>`;
+  if(nOb){ const t=gaTeam(T(),up.p), n=Object.keys(m.ob).filter(k=>m.ob[k].o===t).length;
+    h+=`<div class="abl" style="margin-top:12px">Wer hält welchen Ort?</div>`+ortRows()+`<div class="hint">Gehalten ist ein Ort, wenn dort ein eigener Golem steht und kein gegnerischer. ${esc(pl(up.p).n)} bekommt jetzt ${n*(sc.obVp||1)} Siegpunkt${n*(sc.obVp||1)===1?"":"e"}.</div>`; }
+  if(nMw) h+=`<div class="abl" style="margin-top:12px">Manaquellen ernten für ${esc(pl(up.p).n)}</div>`+wellRows()+`<div class="hint">Ernten darf, wer mit einem Golem auf der Quelle steht, ohne dass ein Gegner dort ist. Es zählt der größte eigene Golem in der Region. Jede Quelle gibt zweimal Mana.</div>`;
+  return h+`<button class="mini on" style="margin-top:10px" data-a="upDone">Zugbeginn abschließen</button></div>`; }
+function scenStatus(){ const g=G(), sc=gaScen(T()), tm=gaTeams(T()), o=g.opt||{}, bits=[];
+  if(o.vp>0) bits.push("Ziel "+o.vp+" SP"); if(o.rl>0) bits.push("Runde "+Math.min(g.rnd||1,o.rl)+" von "+o.rl);
+  const val=t=>sc.end==="mana"?gaTeamSum(T(),t,"hv")+" Mana geerntet":gaTeamSum(T(),t,"vp")+" SP";
+  const show=sc.end==="mana"||sc.end==="vp"||o.vp>0||tm.some(t=>gaTeamSum(T(),t,"vp")>0);
+  return `<div class="scline"><b>${esc(sc.n)}</b>${bits.length?" · "+bits.join(" · "):""}${show?`<div class="sides" style="margin-top:6px">${tm.map((t,i)=>`<div><i style="background:${SIDE_COL[i%4]}"></i><b>${esc(t.n)}</b><span>${val(t)}</span></div>`).join("")}</div>`:""}</div>`; }
+function renderMapTab(){ const g=G(), m=g.map, sc=gaScen(T()); let h=`<div class="box">${scenBox(sc)}</div>`;
+  if(!m) return h+`<div class="box"><div class="hint" style="margin-top:0">Diese Partie läuft ohne Karte.</div></div>`;
+  h+=`<div class="box" style="padding:12px"><div class="map">${mapSvg(m,{tap:true})}</div>${mapLegend(m)}<div class="hint">Region antippen: Gelände, Deckung, Ort oder Quelle.</div></div>`;
+  if(hasObj(m)) h+=`<div class="box">${Object.keys(m.ob||{}).length?`<div class="sectionTitle">Orte</div>`+ortRows():""}${Object.keys(m.mw||{}).length?`<div class="sectionTitle">Manaquellen · ernten für ${esc(pl(g.cur).n)}</div>`+wellRows():""}</div>`;
+  return h; }
+function sheetCell(sh){ const g=G(), m=g.map; if(!m) return ""; const xy=gaXY(sh.k), x=xy[0], y=xy[1], c=gaCell(m,x,y), td=terOf(c), ti=gaArr(m.t)[Math.floor(y/3)*m.w+Math.floor(x/3)], ob=(m.ob||{})[sh.k], w=(m.mw||{})[sh.k], can=!NET||NET.host, play=g.st==="play", sc=gaScen(T()), tm=gaTeams(T());
+  let h=`<h3>Region ${gaCellName(x,y)} <span class="badge">Teil ${ti.n}${ti.s}</span></h3>
+    <div class="calc"><div class="ln"><span>Gelände</span><b>${esc(td.n)}</b></div><div class="ln"><span>Laufen</span><b>${td.bp?td.bp+" BP":"nicht betretbar"}</b></div><div class="ln"><span>Deckung Kriegswicht · Oger · Titan</span><b>${td.cov.slice(0,3).join(" · ")}</b></div></div><div class="hint">${esc(td.d)}</div>`;
+  if(ob){ h+=`<div class="sectionTitle">★ Ort ${ob.i+1}</div>`;
+    if(play) h+=`<div class="chips"><button class="chip sm ${!ob.o?"on":""}" data-a="hold" data-k="${sh.k}" data-t="">frei</button>${tm.map((t,i)=>`<button class="chip sm ${ob.o===t.t?"on":""}" data-a="hold" data-k="${sh.k}" data-t="${t.t}"><i class="sd" style="background:${SIDE_COL[i]}"></i>${esc(t.n)}</button>`).join("")}</div>`;
+    h+=`<div class="hint">${sc.obVp||1} Siegpunkt${(sc.obVp||1)===1?"":"e"} zu Beginn des eigenen Zuges für die Seite, die ihn hält.</div>`; }
+  if(w){ h+=`<div class="sectionTitle">◆ Manaquelle ${w.i+1}</div><div class="hint" style="margin-top:0">${w.n>0?"Gibt noch "+w.n+"-mal Mana: "+GA_WELL+" je Grundeinheit des größten Golems (Kriegswicht und Oger 1, Titan 2, Koloss 4).":"Versiegt."}</div>`; }
+  if(can&&!play) h+=`<div class="row" style="margin-top:12px"><button class="mini ${ob?"on":""}" data-a="cellOb" ${c==="b"?"disabled":""}>${ob?"Ort entfernen":"Ort hier setzen"}</button><button class="mini ${w?"on":""}" data-a="cellMw" ${c==="b"?"disabled":""}>${w?"Quelle entfernen":"Quelle hier setzen"}</button></div>`;
+  if(can) h+=`<div class="sectionTitle">Gelände korrigieren</div><div class="chips">${Object.keys(GA_TC).map(k=>`<button class="chip sm ${c===k?"on":""}" data-a="cellTer" data-c="${k}">${esc(terOf(k).n)}</button>`).join("")}</div><div class="hint">Passt das Gelände nicht zum echten Teil? Hier ändern – dieses Gerät merkt es sich für Teil ${ti.n}${ti.s}.</div>`;
+  return h+`<button class="act sec" data-a="close">Schließen</button>`; }
+function tileFixSet(id,idx,c){ const s=gaTileStr(id), n=s.slice(0,idx)+c+s.slice(idx+1); if(n===GA_TILES[id]) delete GA_TILEFIX[id]; else GA_TILEFIX[id]=n; lsSet(KEY_FIX,Object.keys(GA_TILEFIX).length?GA_TILEFIX:null); }
+
+/* ---------- Spielende und Wertung ---------- */
+function resText(res){ return res.w?esc(res.n)+(res.many?" gewinnen":" gewinnt")+" – "+esc(res.why):"Unentschieden – "+esc(res.why); }
+function winPanel(res){ const g=G(), sco=gaScore(T(),res), can=!NET||NET.host;
+  let h=`<div class="win"><div style="font-size:38px">${res.w?"🏆":"🤝"}</div><b>${resText(res)}</b>`;
+  if(sco){ h+=`<table class="score">${sco.parts.map(p=>`<tr><td>${p[0]}</td><td>${p[1]}<small> / ${p[2]}</small></td></tr>`).join("")}<tr class="sum"><td>Zwischensumme</td><td>${sco.base}</td></tr><tr><td>Stärke der KI: ${GA_DIFF[sco.aid].n}</td><td>× ${String(sco.fd).replace(".",",")}</td></tr><tr><td>Kräfteverhältnis (KI ${sco.vK} P : ${sco.vH} P)</td><td>× ${String(sco.fh).replace(".",",")}</td></tr><tr class="tot"><td>Wertung</td><td>${sco.total}</td></tr></table>`;
+    h+=`<span>Das entspricht dem Rang „${gaRankOf(sco.total)}“.</span>`;
+    h+=g.rkd?`<span style="color:var(--green)">✓ In die Rangliste eingetragen.</span><button class="mini" data-a="page" data-p="rank">Zur Rangliste</button>`:can?`<button class="act good" style="margin-top:10px" data-a="rkSave">Wertung eintragen</button>`:`<span>Die Spielleitung trägt die Wertung ein.</span>`; }
+  return h+`<span>Weiterspielen ist möglich – oder unter „Mehr“ eine neue Partie beginnen.</span></div>`; }
+function rkAll(){ return lsGet(KEY_RK,[])||[]; }
+function rkList(){ return lsGet(KEY_RKL,null); }
+function rkEntry(){ const res=gaResult(T()), sc=gaScore(T(),res); if(!sc) return null; const g=G();
+  return {id:g.gid||("x"+rid(8).toLowerCase()),t:Date.now(),n:sc.n,sc:sc.sc,aid:sc.aid,w:sc.win?1:0,dr:sc.draw?1:0,r:sc.r,s:sc.total,b:sc.base,vh:sc.vH,vk:sc.vK,co:sc.co,m:g.map?fieldKey(g.map)+(g.map.fix?"f":"z"):"-"}; }
+function rkSave(){ const e=rkEntry(); if(!e){ toast("Diese Partie wird nicht gewertet."); return; } const a=rkAll().filter(x=>x.id!==e.id); a.push(e); lsSet(KEY_RK,a.slice(-300)); STORE.set("g/rkd",1);
+  if(rkList()){ rkQueue([e]); toast("Wertung eingetragen: "+e.s+" Punkte – wird in die gemeinsame Liste übertragen."); } else toast("Wertung eingetragen: "+e.s+" Punkte."); }
+function rkQueue(list){ const o=(lsGet(KEY_RKO,[])||[]).filter(x=>!list.some(e=>e.id===x.id)).concat(list); lsSet(KEY_RKO,o.length?o:null); rkFlush(); }
+function rkFlush(){ const L=rkList(), o=lsGet(KEY_RKO,[])||[]; if(!L||!o.length||RK.busy) return; RK.busy=true; const e=o[0];
+  fetch(FIREBASE_URL+"/ga/"+L.code+"/rk/"+e.id+".json?x-http-method-override=PUT",{method:"POST",body:JSON.stringify(e)}).then(r=>{ RK.busy=false;
+      if(r.ok||r.status===400||r.status===401||r.status===403){ const q=(lsGet(KEY_RKO,[])||[]).filter(x=>x.id!==e.id); lsSet(KEY_RKO,q.length?q:null); if(!r.ok) toast("Gemeinsame Liste: Eintrag abgelehnt ("+r.status+")"); else if(RK.net&&!RK.net.some(x=>x.id===e.id)) RK.net.push(e); if(q.length) rkFlush(); else if(UI.page==="rank") render(); } })
+    .catch(()=>{ RK.busy=false; }); }
+function rkFetch(){ const L=rkList(); if(!L||RK.load) return; RK.load=true; RK.err=null;
+  fetch(FIREBASE_URL+"/ga/"+L.code+".json",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{ RK.load=false;
+      if(!d||!d.rkl){ RK.err="Unter diesem Code gibt es keine Rangliste."; RK.net=null; render(); return; }
+      RK.net=Object.keys(d.rk||{}).map(k=>d.rk[k]).filter(e=>e&&e.n); if(d.rkl.n&&d.rkl.n!==L.n) lsSet(KEY_RKL,{code:L.code,n:d.rkl.n,host:L.host}); render(); rkFlush(); })
+    .catch(e=>{ RK.load=false; RK.err=(e===401||e===403)?"Unter diesem Code gibt es keine Rangliste.":"Keine Verbindung zur gemeinsamen Liste."; render(); }); }
+function rkJoin(code){ lsSet(KEY_RKL,{code,n:""}); RK.net=null; UI.rk={src:"net",sc:"",aid:-1}; UI.page="rank"; UI.sheet=null; try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} rkFetch(); }
+function rkUrl(){ return location.origin+location.pathname+location.search+"#r="+rkList().code; }
+function rkStats(list){ const by={}; list.forEach(e=>{ (by[e.n]=by[e.n]||[]).push(e); });
+  return Object.keys(by).map(n=>{ const a=by[n].slice().sort((x,y)=>x.t-y.t), last=a.slice(-5), avg=Math.round(last.reduce((s,e)=>s+e.s,0)/last.length); return {n,g:a.length,w:a.filter(e=>e.w).length,best:Math.max.apply(null,a.map(e=>e.s)),avg,rank:gaRankOf(avg)}; }).sort((x,y)=>y.best-x.best||y.avg-x.avg); }
+function fmtDay(t){ const d=new Date(t); return ("0"+d.getDate()).slice(-2)+"."+("0"+(d.getMonth()+1)).slice(-2)+"."; }
+function renderRank(){ const u=UI.rk=UI.rk||{src:"dev",sc:"",aid:-1}, L=rkList(), mine=rkAll(); if(!L) u.src="dev";
+  if(L&&u.src==="net"&&RK.net==null&&!RK.load&&!RK.err) rkFetch();
+  let h=`<div class="box"><div class="sectionTitle">Dein Stand auf diesem Gerät</div>`;
+  if(mine.length){ const a=mine.slice().sort((x,y)=>x.t-y.t), last=a.slice(-5), avg=Math.round(last.reduce((s,e)=>s+e.s,0)/last.length);
+    h+=`<div class="rkhead"><b>${gaRankOf(avg)}</b><span>Schnitt der letzten ${last.length===1?"Partie":last.length+" Partien"}: ${avg} Punkte</span></div><div class="stat3"><div><small>Partien</small>${a.length}</div><div><small>Siege</small>${a.filter(e=>e.w).length}</div><div><small>Bestwert</small>${Math.max.apply(null,a.map(e=>e.s))}</div></div>`;
+    const nx=GA_RANKS.find(r=>r[0]>avg); if(nx) h+=`<div class="hint">Nächster Rang „${nx[1]}“ ab einem Schnitt von ${nx[0]} Punkten.</div>`; }
+  else h+=`<div class="hint" style="margin-top:0">Noch keine gewertete Partie. Gewertet werden Partien gegen die KI, wenn beim Anlegen „Wertung: Ja“ gewählt ist – am Ende im Siegfenster auf „Wertung eintragen“ tippen.</div>`;
+  h+=`<button class="act sec" data-a="page" data-p="">Zurück</button></div>`;
+  const src=u.src==="net"?(RK.net||[]):mine, list=src.filter(e=>(!u.sc||e.sc===u.sc)&&(u.aid<0||e.aid===u.aid));
+  h+=`<div class="box"><div class="sectionTitle">Rangliste</div>`;
+  if(L) h+=`<div class="chips"><button class="chip sm ${u.src==="dev"?"on":""}" data-a="rkSrc" data-v="dev">Dieses Gerät</button><button class="chip sm ${u.src==="net"?"on":""}" data-a="rkSrc" data-v="net">Gemeinsame Liste${L.n?"<small>"+esc(L.n)+"</small>":""}</button></div>`;
+  h+=`<div class="chips" style="margin-top:8px"><button class="chip sm ${!u.sc?"on":""}" data-a="rkSc" data-k="">Alle Szenarien</button>${GA_SCEN.map(s=>`<button class="chip sm ${u.sc===s.k?"on":""}" data-a="rkSc" data-k="${s.k}">${esc(s.n)}</button>`).join("")}</div>`;
+  h+=`<div class="chips" style="margin-top:8px"><button class="chip sm ${u.aid<0?"on":""}" data-a="rkAid" data-v="-1">Jede Stärke</button>${GA_DIFF.map((d,i)=>`<button class="chip sm ${u.aid===i?"on":""}" data-a="rkAid" data-v="${i}">${d.n}</button>`).join("")}</div>`;
+  if(u.src==="net"&&RK.load) h+=`<div class="hint">Lade die gemeinsame Liste …</div>`;
+  else if(u.src==="net"&&RK.err) h+=`<div class="warn">${esc(RK.err)}</div><button class="mini" style="margin-top:8px" data-a="rkReload">Noch einmal versuchen</button>`;
+  else if(!list.length) h+=`<div class="hint">Keine Einträge für diese Auswahl.</div>`;
+  else { h+=`<table class="rk"><tr><th>#</th><th>Name</th><th>Bestwert</th><th>Schnitt</th><th>Siege</th></tr>${rkStats(list).map((s,i)=>`<tr><td>${i+1}</td><td><b>${esc(s.n)}</b><small>${s.rank}</small></td><td>${s.best}</td><td>${s.avg}</td><td>${s.w}/${s.g}</td></tr>`).join("")}</table>`;
+    h+=`<div class="sectionTitle">Letzte Partien</div>`+list.slice().sort((x,y)=>y.t-x.t).slice(0,25).map(e=>`<div class="rkrow"><div><b>${esc(e.n)}</b><small>${fmtDay(e.t)} · ${esc((GA_SC[e.sc]||{n:"?"}).n)} · ${GA_DIFF[e.aid]?GA_DIFF[e.aid].n:""} · ${e.w?"Sieg":e.dr?"Unentschieden":"Niederlage"} in Runde ${e.r}${e.m&&e.m!=="-"?" · Feld "+esc(e.m.slice(0,3).replace("x"," × "))+(e.m.slice(-1)==="f"?"":" Zufall"):""}</small></div><b class="pts">${e.s}</b>${u.src==="dev"?`<button class="del" data-a="rkDel" data-id="${esc(e.id)}">×</button>`:""}</div>`).join(""); }
+  if(u.src==="net"&&!RK.load) h+=`<button class="mini" style="margin-top:10px" data-a="rkReload">Aktualisieren</button>`;
+  h+=`</div><div class="box"><div class="sectionTitle">Gemeinsame Liste</div>`;
+  if(L){ const wait=(lsGet(KEY_RKO,[])||[]).length;
+    h+=`<div class="hint" style="margin-top:0">Dieses Gerät trägt neue Wertungen automatisch in die Liste${L.n?" „"+esc(L.n)+"“":""} ein. Code: <span class="code">${esc(fmtCode(L.code))}</span>${wait?" · "+wait+" Eintrag"+(wait>1?"e warten":" wartet")+" auf Übertragung":""}</div>
+      <button class="act sec" data-a="rkQr">📲 Andere zur Liste einladen</button>${mine.length?`<button class="act sec" data-a="rkUp">Bisherige Wertungen dieses Geräts hochladen (${mine.length})</button>`:""}<button class="act sec" data-a="rkLeave">Liste verlassen</button>`; }
+  else { const need=!lsGet("tac.master",null);
+    h+=`<div class="hint" style="margin-top:0">Für eine Rangliste über mehrere Geräte: Liste einmal anlegen, die anderen scannen den QR-Code. Danach landet jede eingetragene Wertung bei allen.</div>
+      <input type="text" data-in="rkName" value="${esc(u.name||"")}" placeholder="Name der Liste, z. B. Spielerunde" maxlength="30" style="margin-top:10px">
+      ${need?`<input type="password" data-in="rkPw" value="${esc(u.pw||"")}" placeholder="Betreiber-Passwort" autocomplete="off" style="margin-top:8px"><div class="hint">Anlegen kann nur, wer das Betreiber-Passwort kennt. Mitmachen geht ohne.</div>`:""}
+      <button class="act sec" data-a="rkCreate">Gemeinsame Liste anlegen</button>`; }
+  h+=`</div><div class="box rules"><div class="sectionTitle">So wird gewertet</div>${rankRules()}</div>`;
+  return h; }
+function rankRules(){ return `<p><b>Sieg</b> 500 Punkte. <b>Tempo</b> bis 200 – je früher der Sieg, desto mehr (gemessen am Rundenlimit, ohne Limit an 8 Runden).</p><p><b>Schaden angerichtet</b> und <b>eigene Armee erhalten</b> je bis 300, gemessen am Punktwert der Golems und ihren Lebenspunkten. In Szenarien mit Siegpunkten oder Mana-Ernte je bis 200, dazu bis 200 für das <b>Szenario-Ziel</b>.</p><p>Die Summe wird mit der <b>Stärke der KI</b> malgenommen (Leicht × 0,8 · Normal × 1 · Schwer × 1,25) und mit dem <b>Kräfteverhältnis</b>: Punktwert der KI-Armee geteilt durch den eigenen, begrenzt auf 0,6 bis 1,5.</p><p><b>Rang</b> nach dem Schnitt der letzten fünf Partien: ${GA_RANKS.map(r=>r[1]+(r[0]?" ab "+r[0]:"")).join(" · ")}.</p><p>Auch Niederlagen bringen Punkte – für Schaden und für das, was von der eigenen Armee noch steht.</p>`; }
+function sheetRkQr(){ const L=rkList(), url=rkUrl();
+  return `<div style="text-align:center"><h3>📲 Zur Rangliste einladen</h3><div class="hint" style="margin-top:2px">QR-Code mit dem Handy scannen – danach trägt auch dieses Handy seine Wertungen in die Liste${L.n?" „"+esc(L.n)+"“":""} ein.</div><div style="margin-top:12px"><span class="qr">${qrSvg(url,220)||""}</span></div><div class="code" style="margin-top:10px">${esc(fmtCode(L.code))}</div><div class="row" style="justify-content:center;margin-top:12px"><button class="mini" data-a="rkCopy">Link kopieren</button></div><button class="act" data-a="close">Fertig</button></div>`; }
+
+/* ---------- Nachschlagen: Szenarien und Kartenteile ---------- */
+function refScen(){ return `<div class="box"><div class="sectionTitle">Szenarien</div><div class="hint" style="margin-top:0">Die Szenarien der alten App sind nicht überliefert. Diese hier sind Eigenentwürfe – gern am Tisch abwandeln.</div>${GA_SCEN.map(scenBox).join("")}
+    <div class="sectionTitle">Orte und Manaquellen</div><div class="rules"><p><b>Halten:</b> Ein Ort oder eine Quelle gehört der Seite, die dort einen Golem stehen hat, während kein Gegner in der Region ist. Wer was hält, tippt ihr zu Zugbeginn an – die App weiß nicht, wo die Figuren stehen.</p><p><b>Manaquelle:</b> Zu Beginn des eigenen Zuges ernten: ${GA_WELL} Mana je Grundeinheit des größten eigenen Golems dort (Kriegswicht und Oger 1, Titan 2, Koloss 4). Nach der zweiten Ernte ist die Quelle versiegt.</p><p><b>Aufstellung:</b> in der eigenen Startreihe am Feldrand. Orte und Quellen liegen spiegelbildlich zur Feldmitte, damit keine Seite näher dran ist.</p></div>
+    <div class="sectionTitle">Gemeinsam gegen die KI</div><div class="rules"><p>Beim Anlegen „KI“ für die Gegner-Armeen antippen und „Gemeinsam gegen die KI“ wählen. Sieg, Siegpunkte und Orte zählen dann für die ganze Seite. Die KI-Golems greifen nur Menschen an.</p></div>
+    <div class="sectionTitle">Wertung</div><div class="rules">${rankRules()}</div></div>`; }
+function tileSvg(id){ const s=gaTileStr(id), z=34; let h=`<svg viewBox="0 0 ${3*z} ${3*z}" width="${3*z}" height="${3*z}">`;
+  for(let i=0;i<9;i++){ const x=(i%3)*z, y=Math.floor(i/3)*z; h+=`<rect x="${x}" y="${y}" width="${z}" height="${z}" fill="${TER_COL[s[i]]}" stroke="#0d0f13"/>`+terMark(s[i],x,y,z)+`<rect x="${x}" y="${y}" width="${z}" height="${z}" fill="transparent" data-a="tileCell" data-id="${id}" data-i="${i}" style="cursor:pointer"/>`; }
+  return h+`<text x="4" y="12" font-size="10" font-weight="700" fill="#fff" stroke="#0d0f13" stroke-width="2.6" paint-order="stroke">${id}</text></svg>`; }
+function refTiles(){ const fx=Object.keys(GA_TILEFIX);
+  let h=`<div class="box"><div class="sectionTitle">Kartenteile</div><div class="hint" style="margin-top:0">Sechs Teile, jedes mit Seite A und B, jedes zweimal vorhanden. So habe ich das Gelände aus den Bildern gelesen – die Nummer steht oben links. Stimmt eine Region nicht, antippen und ändern: Das Gerät merkt es sich für alle künftigen Karten.</div><div class="tiles">`;
+  for(let n=1;n<=6;n++) ["A","B"].forEach(sd=>{ const id=n+sd; h+=`<div>${tileSvg(id)}${GA_TILEFIX[id]?`<small>geändert · <a data-a="tileReset" data-id="${id}">zurücksetzen</a></small>`:""}</div>`; });
+  h+=`</div>${mapLegend(null)}`;
+  if(fx.length) h+=`<div class="sectionTitle">Deine Korrekturen</div><div class="hint" style="margin-top:0">Diesen Text kannst du an Claude schicken, dann werden die Korrekturen fest eingebaut:</div><div class="code" style="font-size:13px;word-break:break-all;margin-top:6px">${fx.sort().map(id=>id+":"+GA_TILEFIX[id]).join(" ")}</div><button class="mini" style="margin-top:8px" data-a="tileCopy">Text kopieren</button>`;
+  return h+`</div>`; }
+function sheetTile(sh){ const c=gaTileStr(sh.id)[sh.i]; return `<h3>Teil ${sh.id} · Region ${sh.i+1} von 9</h3><div class="hint" style="margin-top:0">Welches Gelände zeigt das echte Teil hier?</div><div class="chips" style="margin-top:10px">${Object.keys(GA_TC).map(k=>`<button class="chip sm ${c===k?"on":""}" data-a="tileSet" data-c="${k}">${esc(terOf(k).n)}</button>`).join("")}</div><div class="hint">${TER_IMG[GA_TC[c]]||""}</div><button class="act sec" data-a="close">Schließen</button>`; }
+
+/* ---------- Aktionen ---------- */
+const A2={
+  setCoop(d){ SETUP.coop=d.v==="1"; }, setRk(d){ SETUP.rk=d.v==="1"; }, setRl(d){ SETUP.rl=Math.max(0,Math.min(20,SETUP.rl+(+d.v))); },
+  setSc(d){ SETUP.sc=d.k; SETUP.rl=GA_SC[d.k].rl||0; },
+  mapSize(d){ const m=G().map; STORE.set("g/map",d.k?mkMap(d.k,m?!!m.fix:gaScen(T()).k!=="frei"):null); },
+  mapFix(d){ const m=G().map; if(m) STORE.set("g/map",mkMap(fieldKey(m),d.v==="1")); },
+  mapRoll(){ const m=G().map; if(m) STORE.set("g/map",mkMap(fieldKey(m),false)); },
+  cell(d){ UI.sheet={t:"cell",k:d.k}; },
+  cellTer(d){ const g=G(), m=g.map, xy=gaXY(UI.sheet.k), tl=gaArr(m.t), ti=tl[Math.floor(xy[1]/3)*m.w+Math.floor(xy[0]/3)], id=ti.n+ti.s, idx=gaTileIdx(xy[0]%3,xy[1]%3,ti.r); let c=m.c.split("");
+    for(let y=0;y<m.h*3;y++) for(let x=0;x<m.w*3;x++){ const t=tl[Math.floor(y/3)*m.w+Math.floor(x/3)]; if(t.n+t.s===id&&gaTileIdx(x%3,y%3,t.r)===idx) c[y*m.w*3+x]=d.c; }
+    tileFixSet(id,idx,d.c); act(S=>S.set("g/map/c",c.join(""))); },
+  cellOb(){ const k=UI.sheet.k, m=G().map, ob=m.ob||{}; if(ob[k]) STORE.set("g/map/ob/"+k,null); else { const used=Object.keys(ob).map(x=>ob[x].i); let i=0; while(used.includes(i)) i++; STORE.set("g/map/ob/"+k,{i}); } },
+  cellMw(){ const k=UI.sheet.k, m=G().map, mw=m.mw||{}; if(mw[k]) STORE.set("g/map/mw/"+k,null); else { const used=Object.keys(mw).map(x=>mw[x].i); let i=0; while(used.includes(i)) i++; STORE.set("g/map/mw/"+k,{i,n:2}); } },
+  hold(d){ if(G().st!=="play") return; act(S=>gaHold(S,d.k,d.t||null)); },
+  harvest(d){ let m=0; act(S=>{ m=gaHarvest(S,d.k,S.tree.g.cur,+d.b); }); if(m) toast(pl(G().cur).n+": +"+m+" Mana"); },
+  upDone(){ let v=0; act(S=>{ v=gaUpScore(S); }); if(v) toast("+"+v+" Siegpunkt"+(v===1?"":"e")+" für gehaltene Orte"); },
+  optRl(d){ const v=Math.max(0,Math.min(30,((G().opt||{}).rl||0)+(+d.d))); act(S=>S.set("g/opt/rl",v)); },
+  giveUp(){ const rt=gaRated(T()), g=G(), t=rt?rt.H.t:gaTeam(T(),NET&&NET.me&&NET.me!=="-"&&g.pl[NET.me]?NET.me:g.cur), tm=gaTeams(T()).find(x=>x.t===t);
+    if(!confirm((tm?tm.n:"?")+": wirklich aufgeben?"+(rt?" Die Partie zählt dann als Niederlage.":""))) return; act(S=>S.set("g/gu",t)); UI.view=null; window.scrollTo(0,0); },
+  rkSave(){ rkSave(); },
+  rkSrc(d){ UI.rk.src=d.v; if(d.v==="net"&&RK.net==null) rkFetch(); }, rkSc(d){ UI.rk.sc=d.k; }, rkAid(d){ UI.rk.aid=+d.v; },
+  rkReload(){ RK.net=null; RK.err=null; rkFetch(); },
+  rkDel(d){ if(!confirm("Diesen Eintrag auf diesem Gerät löschen?")) return; const a=rkAll().filter(e=>e.id!==d.id); lsSet(KEY_RK,a.length?a:null); },
+  rkQr(){ UI.sheet={t:"rkqr"}; },
+  rkCopy(){ const url=rkUrl(); (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>toast("Link kopiert.")).catch(()=>prompt("Link kopieren:",url)); },
+  rkUp(){ rkQueue(rkAll()); toast("Wertungen werden übertragen."); },
+  rkLeave(){ if(!confirm("Die gemeinsame Liste auf diesem Gerät verlassen? Deine eigenen Wertungen bleiben auf dem Gerät.")) return; lsSet(KEY_RKL,null); lsSet(KEY_RKO,null); RK.net=null; RK.err=null; UI.rk.src="dev"; },
+  rkCreate(){ const u=UI.rk, name=String(u.name||"").trim()||"Rangliste", pw=lsGet("tac.master",null)||String(u.pw||"").trim(); if(!pw){ toast("Bitte das Betreiber-Passwort eingeben."); return; }
+    const code=rid(12), st=new NetStore(code,()=>{}); toast("Lege die gemeinsame Liste an …");
+    st.claim(pw).then(ok=>{ if(!ok){ lsSet("tac.master",null); toast("Das Betreiber-Passwort stimmt nicht."); render(); return null; } lsSet("tac.master",pw);
+        return fetch(FIREBASE_URL+"/ga/"+code+"/rkl.json?x-http-method-override=PUT",{method:"POST",body:JSON.stringify({n:name,t:Date.now()})}).then(r=>{ if(!r.ok) throw new Error("http"); lsSet(KEY_RKL,{code,n:name,host:1}); RK.net=[]; RK.err=null; u.src="net"; u.pw=""; UI.sheet={t:"rkqr"}; render(); }); })
+      .catch(()=>toast("Keine Verbindung zur Datenbank. Internet prüfen.")); },
+  tileCell(d){ UI.sheet={t:"tile",id:d.id,i:+d.i}; },
+  tileSet(d){ tileFixSet(UI.sheet.id,UI.sheet.i,d.c); },
+  tileReset(d){ delete GA_TILEFIX[d.id]; lsSet(KEY_FIX,Object.keys(GA_TILEFIX).length?GA_TILEFIX:null); },
+  tileCopy(){ const t=Object.keys(GA_TILEFIX).sort().map(id=>id+":"+GA_TILEFIX[id]).join(" "); (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Text kopiert.")).catch(()=>prompt("Text kopieren:",t)); }
+};
 /* ---------- Aktionen ---------- */
 function thSnap(ids){ const m={}; ids.forEach(id=>{ const u=T().u[id]; if(u) m[id]=u.th||0; }); return m; }
 function thCheck(snap){ const id=Object.keys(snap).find(id=>{ const u=T().u[id]; return u&&!u.x&&(u.th||0)>snap[id]; }); if(id) UI.sheet={t:"off",uid:id}; }
@@ -1090,7 +1522,7 @@ const A={
   rollT(d){ const sh=UI.sheet; sh.roll=[+d.v,sh.roll?sh.roll[1]:null]; }, rollO(d){ const sh=UI.sheet; sh.roll=[sh.roll?sh.roll[0]:null,+d.v]; },
   atkGo(){ const sh=UI.sheet, o=atkO(sh), snap=thSnap(o.tg); let r; act(S=>{ r=gaAttack(S,o,sh.roll); if(sh.bot) aiAfter(S,sh.bot,o.chg>=0); }); UI.sheet=null; toast(r.res.join(" · ")); thCheck(snap); },
   /* Lebenspunkte */
-  dmg(d){ const u=T().u[d.u], ord=gaOrder(T()).filter(p=>p!==u.o); UI.sheet={t:"dmg",uid:d.u,amt:10,heal:false,armor:false,by:ord.length===1?ord[0]:(G().cur!==u.o?G().cur:null)}; },
+  dmg(d){ const u=T().u[d.u], ord=gaFoes(T(),u.o); UI.sheet={t:"dmg",uid:d.u,amt:10,heal:false,armor:false,by:ord.length===1?ord[0]:(G().cur!==u.o?G().cur:null)}; },
   dmgMode(d){ UI.sheet.heal=d.v==="1"; }, dmgAmt(d){ UI.sheet.amt=Math.max(0,UI.sheet.amt+(+d.d)); }, dmgSet(d){ UI.sheet.amt=+d.v; }, dmgArmor(){ UI.sheet.armor=!UI.sheet.armor; }, dmgBy(d){ UI.sheet.by=d.p||null; },
   dmgGo(){ const sh=UI.sheet, u=T().u[sh.uid], d=gaDef(u), snap=thSnap([sh.uid]);
     act(S=>{ if(sh.heal){ const v=gaClone(u); v.lp=Math.min(d.lp,v.lp+sh.amt); S.set("u/"+sh.uid,v); gaLog(S,"✚ "+d.n+": +"+(v.lp-u.lp)+" LP (LP "+v.lp+")"); }
@@ -1139,9 +1571,10 @@ const A={
   noteGo(){ const sh=UI.sheet; if(!sh.txt.trim()){ toast("Bitte einen Text eingeben."); return; } act(S=>S.set("n/n"+Math.random().toString(36).slice(2,8),{t:sh.txt.trim(),r:sh.r||99,o:G().cur})); UI.sheet=null; },
   noteDel(d){ act(S=>S.set("n/"+d.id,null)); }
 };
+Object.assign(A,A2);
 document.addEventListener("click",e=>{ const el=e.target.closest("[data-a]"); if(!el||el.disabled) return; const f=A[el.dataset.a]; if(!f) return; f(el.dataset,el); render(); });
 document.addEventListener("input",e=>{ const el=e.target, k=el.dataset&&el.dataset.in; if(!k) return;
-  if(k==="name") SETUP.names[+el.dataset.i]=el.value; else if(k==="master") SETUP.master=el.value; else if(k==="edName") ED.n=el.value; else if((k==="fxTxt"||k==="noteTxt")&&UI.sheet) UI.sheet.txt=el.value; });
+  if(k==="name") SETUP.names[+el.dataset.i]=el.value; else if(k==="master") SETUP.master=el.value; else if(k==="edName") ED.n=el.value; else if(k==="rkName"&&UI.rk) UI.rk.name=el.value; else if(k==="rkPw"&&UI.rk) UI.rk.pw=el.value; else if((k==="fxTxt"||k==="noteTxt")&&UI.sheet) UI.sheet.txt=el.value; });
 document.addEventListener("focusout",()=>{ if(PENDING) setTimeout(()=>{ if(PENDING) render(); },50); });
 
 /* ---------- Haupt-Render ---------- */
@@ -1158,6 +1591,7 @@ function render(){
   if(UI.page==="ref") h=renderRef();
   else if(UI.page==="builder"&&ED) h=renderBuilder();
   else if(UI.page==="armies") h=renderArmies();
+  else if(UI.page==="rank") h=renderRank();
   else if(UI.page==="setup"&&SETUP) h=renderSetup();
   else if(NET&&!STORE.ready) h=`<div class="box"><div class="hint" style="margin-top:0">Verbinde mit der Partie …</div><button class="act sec" data-a="quit">Abbrechen</button></div>`;
   else if(NET&&!G()) h=`<div class="box"><b>Partie nicht gefunden</b><div class="hint">Unter dem Code <span class="code">${esc(fmtCode(NET.code))}</span> läuft keine Golem-Arcana-Partie. Bitte den QR-Code der Spielleitung noch einmal scannen.</div><button class="act sec" data-a="quit">Zurück</button></div>`;
@@ -1165,14 +1599,16 @@ function render(){
   else if(G().st==="lobby") h=renderLobby();
   else h=renderPlay();
   if(UI.sheet&&(UI.sheet.uid&&!(T().u||{})[UI.sheet.uid])) UI.sheet=null;
+  if(UI.sheet&&UI.sheet.t==="cell"&&!(G()&&G().map)) UI.sheet=null;
   app.innerHTML=h+renderSheet(); LAST_SHEET=UI.sheet?UI.sheet.t:null;
   document.body.style.overflow=UI.sheet?"hidden":"";
   const nw=document.querySelector(".ovl .card"); if(nw&&!UI.fresh) nw.scrollTop=st;
 }
-window.addEventListener("hashchange",()=>{ const m=/g=([A-Za-z0-9]+)/.exec(location.hash); if(m&&(!NET||NET.code!==m[1].toUpperCase())) openNet(m[1].toUpperCase(),false); });
+window.addEventListener("hashchange",()=>{ const r=/r=([A-Za-z0-9]+)/.exec(location.hash); if(r){ rkJoin(r[1].toUpperCase()); render(); return; } const m=/g=([A-Za-z0-9]+)/.exec(location.hash); if(m&&(!NET||NET.code!==m[1].toUpperCase())) openNet(m[1].toUpperCase(),false); });
 (function init(){
-  const m=/g=([A-Za-z0-9]+)/.exec(location.hash), sess=lsGet("ga.sess",null);
-  if(m&&FIREBASE_URL){ const code=m[1].toUpperCase(); openNet(code,!!(sess&&sess.code===code&&sess.host)); }
+  const m=/g=([A-Za-z0-9]+)/.exec(location.hash), sess=lsGet("ga.sess",null), r=/r=([A-Za-z0-9]+)/.exec(location.hash);
+  if(r&&FIREBASE_URL){ if(sess&&sess.code) openNet(sess.code,!!sess.host); else openLocal(); rkJoin(r[1].toUpperCase()); render(); }
+  else if(m&&FIREBASE_URL){ const code=m[1].toUpperCase(); openNet(code,!!(sess&&sess.code===code&&sess.host)); }
   else if(sess&&sess.code&&FIREBASE_URL) openNet(sess.code,!!sess.host);
   else { openLocal(); render(); }
 })();
