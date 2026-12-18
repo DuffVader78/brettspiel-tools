@@ -123,6 +123,7 @@
   .airow{font-size:12.5px;line-height:1.45;padding:6px 9px;border-radius:9px;border:1px solid var(--line);background:var(--bg2);margin-top:5px;color:var(--mut)}
   .airow i{font-style:normal;font-size:10px;letter-spacing:.8px;font-weight:800;color:var(--mut2);margin-right:4px} .airow b{color:var(--ink)}
   .airow.cur{border-color:var(--amber);background:rgba(245,166,35,.1)} .airow.done{opacity:.45;text-decoration:line-through} .airow.skip{opacity:.45}
+  .aidk{margin-top:12px;border-top:1px solid var(--line);padding-top:8px} .aidk summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ink);padding:4px 0;list-style:none} .aidk summary::-webkit-details-marker{display:none} .aidk summary::before{content:"▸ ";color:var(--amber)} .aidk[open] summary::before{content:"▾ "}
   .aiq{margin-top:12px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--amber);background:rgba(245,166,35,.06)} .aiq>b{display:block;font-size:14.5px;margin-bottom:8px}
   .win{text-align:center;padding:18px;border-radius:var(--r);margin-top:14px;background:linear-gradient(180deg,rgba(245,166,35,.14),var(--card));border:1px solid rgba(245,166,35,.4)}
   .win b{font-size:19px;display:block;margin-top:4px} .win span{color:var(--mut);font-size:13px;display:block;margin-top:6px} .win .mini{margin-top:8px}
@@ -171,6 +172,14 @@
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   @keyframes pop{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
   .ovl .card.anim{animation:pop .22s ease both}
+  .ovl.ko{align-items:center;padding:18px;z-index:55}
+  .kocard{--fc:#8a94a8;background:var(--card);background:linear-gradient(180deg,color-mix(in srgb,var(--fc) 24%,var(--card)),var(--card) 62%);border:1.5px solid var(--fc);border-radius:20px;padding:24px 20px 18px;max-width:380px;width:100%;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.65),0 0 46px color-mix(in srgb,var(--fc) 38%,transparent)}
+  .kocard.anim{animation:koin .42s cubic-bezier(.2,1.35,.4,1) both} .kocard.anim .koic{animation:kocrack .7s ease .12s both}
+  @keyframes koin{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}} @keyframes kocrack{0%{transform:rotate(-8deg) scale(1.15);opacity:.2}55%{transform:rotate(3deg) scale(1)}100%{transform:none;opacity:1}}
+  @media(prefers-reduced-motion:reduce){ .kocard.anim,.kocard.anim .koic{animation:none} }
+  .koic{width:84px;height:84px;display:block;margin:0 auto 10px} .kolb{font-size:11.5px;letter-spacing:2.6px;text-transform:uppercase;font-weight:800;color:var(--fc);filter:brightness(1.35)}
+  .konm{font-size:25px;font-weight:800;line-height:1.15;margin-top:4px;color:var(--ink)} .kosub{font-size:13px;color:var(--mut);margin-top:4px}
+  .koinfo{margin:14px 0 2px;padding:10px 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-size:13.5px;line-height:1.5;color:var(--mut)} .koinfo b{color:var(--ink)}
   .map{margin-top:10px;border-radius:12px;overflow:hidden;background:#0d0f13;border:1px solid var(--line);padding:4px}
   .map svg{display:block;width:100%;height:auto;touch-action:manipulation}
   .leg{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:12px;color:var(--mut)}
@@ -695,7 +704,7 @@ function gaStart(S,first){
   if(g.map){ Object.keys(g.map.ob||{}).forEach(k=>{ delete g.map.ob[k].o; }); const all=g.map.mq||g.map.mw;
     if(all){ Object.keys(all).forEach(k=>{ all[k].n=2; }); g.map.mq=gaClone(all); if(g.map.mwm||gaNeedMana(S.tree)) g.map.mw=gaClone(all); else delete g.map.mw; } }
   const sc=GA_SC[(g.opt||{}).sc]; if(sc&&sc.goal&&g.opt.vpa){ const mx=Math.max.apply(null,pids.map(p=>gaSpecVal(g.pl[p].ar||{}))); g.opt.vp=sc.goal[mx<=850?0:mx<=1500?1:2]; }
-  const pos=!!(g.opt&&g.opt.pos&&g.map); delete g.dep; delete g.dq; delete g.dp; if(g.map) delete g.map.ks;
+  const pos=!!(g.opt&&g.opt.pos&&g.map); delete g.dep; delete g.dq; delete g.dl; delete g.dp; if(g.map) delete g.map.ks;
   if(pos){ g.dep=1; g.dq=g.cur; } else if(g.map) g.dp=1;
   S.set("g",g);
   gaLog(S,"Partie beginnt · "+pids.map(p=>g.pl[p].n+": "+((g.pl[p].ar||{}).n||"Armee")).join(" gegen "));
@@ -709,27 +718,80 @@ const GA_AI_CARDS=[
  {n:"List und Tücke",acts:2,tg:"near",rows:["back","fx","relic","best","near"],d:"Bevorzugt Angriffe mit Nebenwirkung."},
  {n:"Abwarten",acts:1,tg:"near",rows:["cheap","near"],d:"Nur eine Aktion – spart Kräfte."}
 ];
-const GA_AI_TG={near:"der nächste Gegner – bei Gleichstand der mit weniger Lebenspunkten",weak:"der Gegner mit den wenigsten Lebenspunkten, den er in diesem Zug noch angreifen könnte – sonst der nächste"};
+const GA_AI_TG={near:"der nächste Gegner – bei Gleichstand der mit weniger Lebenspunkten",weak:"der Gegner mit den wenigsten Lebenspunkten, den er in diesem Zug noch angreifen könnte – sonst der nächste",fx:"ein erreichbarer Gegner, der gelähmt ist, brennt oder gebremst wurde (bei mehreren der mit weniger Lebenspunkten) – sonst der nächste",crowd:"der Gegner in Reichweite und Sicht, in dessen Region die meisten Gegner stehen – sonst der nächste"};
 const GA_AI_RELIC={amukta:"far",zargin:"atk",vajra:"con",dusaka:"atk",parasit:"tgt",akhir:"eng",ghora:"eng",zephir:"fx",nebelkelch:"tgt",nihata:"con",salbung:"atk",davati:"low",blutbrunnen:"con",laterne:"eng",blutpeitsche:"tgt",granat:"tgt",hantra:"off"};
 const GA_AI_RTXT={far:"Ziel 4 oder mehr Regionen entfernt",atk:"ein Angriff ist gleich möglich",con:"Ziel höchstens 2 Regionen entfernt",eng:"Gegner in der eigenen oder angrenzenden Region",fx:"er trägt einen Effekt",tgt:"Ziel in Reichweite und Sicht",low:"höchstens halbe Lebenspunkte und ein Angriff ist möglich",off:"ein Angriff ist ausgefallen"};
+/* ===== Eigene Decks (wie bei Snap Ships Tactics): je Golem 4 Karten mit eigenen Zeilen. Golems ohne Eintrag spielen die allgemeinen Karten oben.
+   Zeile: "relic" · {a:Angriff,if:[..],hot:maxAP,nochg:1} · {mv:"near|range|back|high|open",r:Abstand,mi:Bewegung,if:[..],hot:maxAP,again:1}
+   hot = auch abklingend, solange die verdoppelten Kosten höchstens so hoch sind · nochg = kein Sturmangriff · again = auch nach einer Bewegung
+   Bedingungen (if): did, mcd, nofx, multi, tcov, alone – Texte in GA_AI_COND. high und open gibt es nur mit Kartenführung. */
+const GA_AI_DECK={
+ hueter:[
+  {n:"Sense und Schwinge",acts:2,tg:"near",d:"Schlägt zu und hebt danach ab – wer unter ihm steht, bekommt es zu spüren.",rows:["relic",{a:2},{mv:"back",mi:0,if:["mcd","alone"]},{a:1},{a:0},{mv:"near"}]},
+  {n:"Blitzgewitter",acts:2,tg:"weak",d:"Hält Abstand und schleudert Blitze.",rows:[{mv:"back"},{a:1,hot:2},{a:0},{mv:"range",r:3}]},
+  {n:"Bebender Boden",acts:2,tg:"near",d:"Bremst den Gegner aus, bevor der herankommt.",rows:["relic",{a:0,if:["nofx"]},{a:2},{a:1},{mv:"range",r:2}]},
+  {n:"Wachsam",acts:1,tg:"near",d:"Bleibt, wo er ist, und nimmt, was sich bietet.",rows:[{a:1},{a:2,nochg:1},{a:0}]}],
+ ramme:[
+  {n:"Feuerregen",acts:2,tg:"crowd",d:"Sucht die Region, in der sich die Gegner drängen.",rows:["relic",{mv:"back"},{a:0,if:["multi"]},{a:0,if:["tcov"]},{a:1},{a:0},{mv:"range",r:3}]},
+  {n:"Stellung beziehen",acts:2,tg:"near",d:"Sucht die Anhöhe – von dort schießt sie zwei Regionen weiter.",rows:[{mv:"back"},{mv:"high"},{a:1},{a:0},{mv:"range",r:2}]},
+  {n:"Kanonade",acts:2,tg:"weak",d:"Schießt auf den Schwächsten, notfalls mit heißem Rohr.",rows:["relic",{mv:"back"},{a:1,hot:4},{a:0},{mv:"range",r:2}]},
+  {n:"Nachladen",acts:1,tg:"near",d:"Ein Schuss, mehr nicht.",rows:[{a:1},{a:0},{mv:"back"}]}],
+ harpyie:[
+  {n:"Sturzflug",acts:3,tg:"weak",d:"Stößt herab, schlägt zu und ist wieder weg.",rows:["relic",{mv:"back",if:["did"],hot:2,again:1},{a:1},{a:0},{mv:"near"}]},
+  {n:"Flügelschlag",acts:2,tg:"near",d:"Fegt den Gegner aus seiner Stellung.",rows:[{a:0},{a:1},{mv:"near"}]},
+  {n:"Krallen",acts:2,tg:"near",d:"Bleibt dran und hackt weiter.",rows:["relic",{a:1,hot:2},{a:0},{mv:"near"}]},
+  {n:"Kreisen",acts:1,tg:"weak",d:"Wartet auf die Lücke.",rows:[{a:1,nochg:1},{mv:"near"}]}],
+ dschinn:[
+  {n:"Feuersturm",acts:3,tg:"near",d:"Setzt das Ziel in Brand und schlägt sofort nach.",rows:["relic",{a:1,if:["nofx"]},{a:2},{a:1},{a:0},{mv:"near"}]},
+  {n:"Lava-Lanze",acts:2,tg:"weak",d:"Schießt zuerst und kommt dann.",rows:[{a:0},{a:2},{a:1},{mv:"range",r:3}]},
+  {n:"Zermalmen",acts:2,tg:"fx",d:"Geht auf den, den das Rudel schon angeschlagen hat.",rows:["relic",{a:2,hot:2},{a:1,hot:2},{mv:"near"}]},
+  {n:"Glut",acts:1,tg:"near",d:"Ein Hieb oder ein Schuss aus dem Stand.",rows:[{a:1,if:["nofx"],nochg:1},{a:2,nochg:1},{a:0}]}],
+ viper:[
+  {n:"Stachel-Salve",acts:2,tg:"near",d:"Hält den Gegner auf Abstand und schießt.",rows:["relic",{mv:"back"},{a:0},{mv:"range",r:2},{a:1}]},
+  {n:"Zustoßen und entgleiten",acts:2,tg:"near",d:"Sticht zu, gleitet weg und schießt hinterher.",rows:[{a:1},{a:0},{mv:"near"}]},
+  {n:"Dünenläufer",acts:2,tg:"weak",d:"Sucht offenes Gelände – dort ist sie am schwersten zu treffen.",rows:["relic",{mv:"back"},{mv:"open"},{a:0},{a:1},{mv:"range",r:2}]},
+  {n:"Lauern",acts:1,tg:"near",d:"Wartet, bis jemand in Reichweite kommt.",rows:[{a:0},{a:1,nochg:1}]}],
+ loewe:[
+  {n:"Lähmen und reißen",acts:2,tg:"near",d:"Erst lähmen, dann zubeißen.",rows:["relic",{a:0,if:["nofx"]},{a:1},{a:0},{mv:"near"}]},
+  {n:"Rudeljagd",acts:2,tg:"fx",d:"Fällt über den her, der schon gelähmt ist oder brennt.",rows:[{a:1},{a:0,if:["nofx"]},{mv:"near"}]},
+  {n:"Anspringen",acts:2,tg:"weak",d:"Springt den Schwächsten an.",rows:["relic",{a:1},{a:0,hot:2},{mv:"near"}]},
+  {n:"Umkreisen",acts:1,tg:"near",d:"Schleicht heran, ohne sich festzubeißen.",rows:[{a:0,if:["nofx"],nochg:1},{mv:"near"},{a:1,nochg:1}]}]
+};
+const GA_AI_COND={did:"in dieser Aktivierung schon gehandelt",mcd:"der Nahkampfangriff klingt noch ab",nofx:"das Ziel trägt diesen Effekt noch nicht",multi:"in der Zielregion stehen mindestens 2 Gegner und kein eigener Golem",tcov:"die Zielregion hat normale oder mittlere Deckung",alone:"kein eigener Golem in derselben Region"};
+function gaAiDeck(u){ return (u&&!u.c&&GA_AI_DECK[u.k])||GA_AI_CARDS; }
+function gaAiCard(u,ci){ const dk=gaAiDeck(u); return dk[ci]||dk[0]; }
+function gaAiOwn(u){ return gaAiDeck(u)!==GA_AI_CARDS; }
+/* Stapel je Golem: gemischt, der Reihe nach aufgedeckt, erst wenn alle Karten gespielt sind, wird neu gemischt (u.dk = Rest des Stapels) */
+function gaAiDraw(u,rnd){ rnd=rnd||Math.random; const n=gaAiDeck(u).length; let dk=gaArr(u.dk).map(Number).filter(i=>i>=0&&i<n); if(!dk.length){ for(let i=0;i<n;i++) dk.push(i); for(let i=n-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)), x=dk[i]; dk[i]=dk[j]; dk[j]=x; } } return {ci:dk[0],dk:dk.slice(1)}; }
+function gaAiDebuff(f){ return !!f&&(f.dodge<0||f.dot>0||!!f.dots||f.bp<0||f.dmgIn>0||f.dmgInMelee>0||f.arm<0||f.armor<0||f.acc<0); }
 function gaAiScore(a){ return a.acc/100*((a.dmg||0)+((a.e||a.eSelf||a.note)?8:0)+(a.area?5:0)); }
 function gaAiRole(d){ const R=[],M=[]; d.a.forEach((a,i)=>(a.rng?R:M).push(i)); const best=l=>l.reduce((m,i)=>Math.max(m,gaAiScore(d.a[i])),0), maxR=R.reduce((m,i)=>Math.max(m,d.a[i].rng),0);
   const shooter=R.length>0&&(M.length===0||best(R)>=best(M)); return {R,M,maxR,shooter,pref:shooter?Math.max(1,maxR-1):0}; }
 /* Zeilen einer Karte für einen Golem, von oben nach unten */
-function gaAiList(T,uid,ci){ const u=T.u[uid], d=gaDef(u), role=gaAiRole(d), card=GA_AI_CARDS[ci], out=[], seen={};
-  const push=r=>{ const id=r.key+(r.mode?":"+(r.mode!=="back"&&!role.shooter?"adv":r.mode):""); if(!seen[id]){ seen[id]=1; out.push(r); } }, idx=d.a.map((a,i)=>i), byScore=(x,y)=>gaAiScore(d.a[y])-gaAiScore(d.a[x]);
-  card.rows.forEach(k=>{
+function gaAiList(T,uid,ci){ const u=T.u[uid], d=gaDef(u), role=gaAiRole(d), card=gaAiCard(u,ci), out=[], seen={}, pos=!!(T.g&&T.g.opt&&T.g.opt.pos&&T.g.map), canMove=d.m.some(m=>m.bp>0);
+  const push=r=>{ const id=r.key+(r.mode?":"+(r.mode!=="back"&&!role.shooter?"adv":r.mode):""); if(!seen[id]){ seen[id]=1; r.id=id; out.push(r); } }, idx=d.a.map((a,i)=>i), byScore=(x,y)=>gaAiScore(d.a[y])-gaAiScore(d.a[x]);
+  card.rows.forEach((k,ri)=>{
+    if(k&&typeof k==="object"){
+      if(k.a!=null){ if(d.a[k.a]) out.push({key:"a"+k.a,id:"a"+k.a+"#"+ri,t:"a",i:k.a,own:1,if:k.if,hot:k.hot,nochg:k.nochg}); }
+      else if(canMove&&(pos||(k.mv!=="high"&&k.mv!=="open"))) out.push({key:"mv",id:"mv#"+ri,t:"mv",mode:k.mv,own:1,r:k.r,pm:k.mi,if:k.if,hot:k.hot,again:k.again});
+      return; }
     if(k==="relic") Object.keys(u.rl||{}).forEach(rk=>{ if(u.rl[rk]===0&&GA_AI_RELIC[rk]) push({key:"r:"+rk,t:"r",rk}); });
-    else if(k==="back"){ if(role.shooter&&d.sz!=="K"&&d.m.some(m=>m.bp>0)) push({key:"mv",t:"mv",mode:"back"}); }
+    else if(k==="back"){ if(role.shooter&&d.sz!=="K"&&canMove) push({key:"mv",t:"mv",mode:"back"}); }
     else if(k==="best") idx.slice().sort(byScore).forEach(i=>push({key:"a"+i,t:"a",i}));
     else if(k==="fx") idx.filter(i=>d.a[i].e||d.a[i].eSelf||d.a[i].note||d.a[i].area||!d.a[i].dmg).sort(byScore).forEach(i=>push({key:"a"+i,t:"a",i}));
     else if(k==="cheap") idx.slice().sort((x,y)=>d.a[x].ap-d.a[y].ap||byScore(x,y)).forEach(i=>push({key:"a"+i,t:"a",i}));
-    else if((k==="near"||k==="close")&&d.m.some(m=>m.bp>0)) push({key:"mv",t:"mv",mode:k});
+    else if((k==="near"||k==="close")&&canMove) push({key:"mv",t:"mv",mode:k});
   }); return out; }
 function gaAiMove(u,d,ap,hard,minBp){ let best=-1,bc=1e9; d.m.forEach((m,i)=>{ const bp=gaBp(u,i); if(bp<=0||bp<(minBp||0)) return; if(gaCd(u,"m"+i).p&&!hard) return; const c=gaCost(u,"m"+i); if(c>ap) return; if(c<bc||(c===bc&&bp>gaBp(u,best))){ best=i; bc=c; } }); return best; }
-function gaAiRowText(T,uid,row){ const u=T.u[uid], d=gaDef(u), role=gaAiRole(d);
-  if(row.t==="a"){ const a=d.a[row.i]; return {when:a.rng?"Ziel in Reichweite "+a.rng+" und in Sicht":(d.sz==="K"?"Ziel per Sturmangriff erreichbar":"Ziel in derselben Region oder per Sturmangriff erreichbar"),then:a.n}; }
+function gaAiRowText(T,uid,row){ const u=T.u[uid], d=gaDef(u), role=gaAiRole(d), ifs=gaArr(row.if).map(c=>GA_AI_COND[c]).filter(Boolean), W=w=>[w].concat(ifs).join(" und ");
+  if(row.t==="a"){ const a=d.a[row.i]; return {when:W(a.rng?"Ziel in Reichweite "+a.rng+" und in Sicht":(d.sz==="K"?"Ziel per Sturmangriff erreichbar":row.nochg?"Ziel in derselben Region":"Ziel in derselben Region oder per Sturmangriff erreichbar")),then:a.n+(row.hot?" – auch wenn es noch abklingt":"")}; }
   if(row.t==="r") return {when:GA_AI_RTXT[GA_AI_RELIC[row.rk]],then:"Relikt "+GA_R[row.rk].n};
+  if(row.own){ const m=row.pm!=null?d.m[row.pm]:null;
+    if(row.mode==="back") return {when:W("ein Gegner steht in der eigenen Region"),then:m&&m.fly&&(d.pas||{}).leaveFly?"auffliegen und Abstand nehmen – "+d.pas.leaveFly+" Schaden an alle, die dort stehen":"lösen und Abstand nehmen"};
+    if(row.mode==="range") return {when:W("Ziel weiter als "+row.r+" Region"+(row.r>1?"en":"")+" entfernt oder nicht in Sicht"),then:"auf Schussweite heran"};
+    if(row.mode==="high") return {when:W("nicht erhöht, und eine Anhöhe mit Schussfeld ist erreichbar"),then:"auf die Anhöhe"};
+    if(row.mode==="open") return {when:W("in Deckung, und offenes Gelände mit Schussfeld ist erreichbar"),then:"ins offene Gelände"};
+    return {when:W("Ziel nicht in derselben Region"),then:"heranrücken"}; }
   if(row.mode==="back") return {when:"Gegner in der eigenen Region",then:"zurückweichen"};
   if(row.mode==="close") return {when:role.shooter?"Ziel weiter als "+role.pref+" Region"+(role.pref>1?"en":"")+" entfernt oder nicht in Sicht":"Ziel nicht in derselben Region",then:"vorrücken"};
   return {when:role.shooter?"Ziel außer Reichweite oder nicht in Sicht":"Ziel nicht in derselben Region",then:"vorrücken"}; }
@@ -742,14 +804,33 @@ function gaAiNext0(T,uid,ci,ctx){ const u=T.u[uid], d=gaDef(u), role0=gaAiRole(d
   const anyAtk=()=>d.a.some((x,i)=>atkNow(i));
   const free=i=>!(u.off||{})["a"+i]&&!used["a"+i]&&!no["a"+i]&&(!gaCd(u,"a"+i).p||hard), rdy=i=>free(i)&&gaCost(u,"a"+i)<=ap;
   /* Plan B: klingen alle Fernangriffe ab (oder sind ausgefallen), kämpft der Schütze in dieser Aktivierung als Nahkämpfer */
-  const planB=role.shooter&&d.sz!=="K"&&!role.R.some(free)&&role.M.some(rdy), shooter=role.shooter&&!planB, mcMin=planB?Math.min.apply(null,role.M.filter(rdy).map(i=>gaCost(u,"a"+i))):0;
-  const rows=gaAiList(T,uid,ci);
-  for(const row of rows){ if(used[row.key]||no[row.key]) continue;
-    if(row.t==="a"){ const i=row.i, x=d.a[i]; if((u.off||{})["a"+i]) continue; if(gaCd(u,"a"+i).p&&!hard) continue; const c=gaCost(u,"a"+i); if(c>ap) continue;
+  const own=gaAiOwn(u), planB=!own&&role.shooter&&d.sz!=="K"&&!role.R.some(free)&&role.M.some(rdy), shooter=role.shooter&&!planB, mcMin=planB?Math.min.apply(null,role.M.filter(rdy).map(i=>gaCost(u,"a"+i))):0;
+  const rows=gaAiList(T,uid,ci), team=gaTeam(T,u.o), foes=gaFoes(T,u.o), posU=!!(ctx.pos&&u.p&&T.g&&T.g.map), posT=posU&&!!t.p;
+  const cond=(c,row)=>{ if(c==="did") return (ctx.n||0)>0; if(c==="mcd") return role0.M.length>0&&!role0.M.some(free);
+    if(c==="nofx"){ const x=d.a[row.i], e=x&&x.e; return !e||!gaFxList(t).some(f=>f.t===e.t); }
+    if(c==="multi"){ if(!posT) return true; const here=gaUnitsAt(T,t.p); return here.filter(id=>foes.includes(T.u[id].o)).length>=2&&!here.some(id=>gaTeam(T,T.u[id].o)===team); }
+    if(c==="tcov") return !posT||"lm".indexOf(gaCellOf(T.g.map,t.p))>=0;
+    if(c==="alone") return !posU||!gaUnitsAt(T,u.p).some(id=>id!==uid&&gaTeam(T,T.u[id].o)===team);
+    return true; };
+  /* Flächenangriff einer eigenen Karte: nur, wenn in der Zielregion mehr Gegner als eigene Golems stehen */
+  const areaOk=()=>{ if(!posT) return true; const here=gaUnitsAt(T,t.p); return here.filter(id=>foes.includes(T.u[id].o)).length>here.filter(id=>gaTeam(T,T.u[id].o)===team).length; };
+  for(const row of rows){ if(used[row.key]&&!(row.t==="mv"&&row.again)) continue; if(no[row.key]||no[row.id]) continue;
+    if(row.if&&!gaArr(row.if).every(c=>cond(c,row))) continue;
+    if(row.t==="a"){ const i=row.i, x=d.a[i]; if((u.off||{})["a"+i]) continue; const c=gaCost(u,"a"+i); if(gaCd(u,"a"+i).p&&!hard&&!(row.hot&&c<=row.hot)) continue; if(c>ap) continue;
+      if(row.own&&x.area&&!areaOk()) continue;
       if(x.rng){ if(dist>=1&&dist<=x.rng+rb&&los) return Object.assign({cost:c,chg:-1},row); continue; }
       if(dist===0&&!bigK) return Object.assign({cost:c,chg:-1,planB},row);
-      if(dist>=1&&!used.mv&&!no.chg&&(!shooter||d.sz==="K")){ const mi=ctx.pos?gaChargeMi(T,uid,ctx.tg,ap-c,hard):gaAiMove(u,d,ap-c,hard,dist); if(mi>=0) return Object.assign({cost:c+gaCost(u,"m"+mi),chg:mi,ask:!ctx.pos,planB},row); }
+      if(dist>=1&&!used.mv&&!no.chg&&(row.own?!row.nochg:(!shooter||d.sz==="K"))){ const mi=ctx.pos?gaChargeMi(T,uid,ctx.tg,ap-c,hard):gaAiMove(u,d,ap-c,hard,dist); if(mi>=0) return Object.assign({cost:c+gaCost(u,"m"+mi)+(posU?gaBreak(T,uid,mi):0),chg:mi,ask:!ctx.pos,planB},row); }
       continue; }
+    if(row.t==="mv"&&row.own){ const mode=row.mode; let ok=false, R=0;
+      if(mode==="back") ok=dist===0&&!bigK; else if(mode==="near") ok=dist>=1&&!(bigK&&dist===1);
+      else if(mode==="range"){ R=row.r+rb; ok=dist>R||!los; } else ok=posT&&dist>=1;
+      if(!ok) continue; const cand=[];
+      d.m.forEach((m,i)=>{ if(gaBp(u,i)<=0) return; const c0=gaCost(u,"m"+i); if(gaCd(u,"m"+i).p&&!hard&&!(row.hot&&c0<=row.hot)) return; const c=c0+(posU?gaBreak(T,uid,i):(mode==="back"?1:0)); if(c<=ap) cand.push({i,c}); });
+      if(!cand.length) continue; cand.sort((x,y)=>x.c-y.c||gaBp(u,y.i)-gaBp(u,x.i)); const pm=cand.find(x=>x.i===row.pm)||cand[0];
+      const nx=Object.assign({mi:pm.i,cost:pm.c,shooter:mode!=="near",range:R||role.maxR,planB:false},row);
+      if(posT&&(mode==="high"||mode==="open"||mode==="back")&&!gaAiDest(T,uid,nx,ctx.tg)) continue;
+      return nx; }
     if(row.t==="mv"){ let ok=false, extra=0, minBp=0;
       if(row.mode==="back"){ ok=dist===0&&!planB; extra=1; }
       else if(row.mode==="close") ok=shooter?(dist>role.pref||!los):dist>=1;
@@ -760,7 +841,7 @@ function gaAiNext0(T,uid,ci,ctx){ const u=T.u[uid], d=gaDef(u), role0=gaAiRole(d
       const ok=h==="far"?dist>=4:h==="atk"?anyAtk():h==="con"?dist<=2:h==="eng"?dist<=(bigK?1:0):h==="fx"?gaFxList(u).length>0:h==="tgt"?(dist<=(r.rng||1)&&los):h==="low"?(u.lp<=d.lp/2&&anyAtk()):h==="off"?Object.keys(u.off||{}).length>0:false;
       if(ok) return Object.assign({cost:c.ap||0},row); }
   } return null; }
-function gaAiPick(T,pid,done){ const ids=gaUnits(T,pid).filter(id=>!T.u[id].c&&!(done||{})[id]); if(!ids.length) return null; const lm=Math.min.apply(null,ids.map(id=>T.u[id].la||0)), pool=ids.filter(id=>(T.u[id].la||0)===lm), uid=pool[Math.floor(Math.random()*pool.length)], last=T.u[uid].lc; let ci=Math.floor(Math.random()*GA_AI_CARDS.length); if(ci===last) ci=(ci+1+Math.floor(Math.random()*(GA_AI_CARDS.length-1)))%GA_AI_CARDS.length; return {uid,ci}; }
+function gaAiPick(T,pid,done){ const ids=gaUnits(T,pid).filter(id=>!T.u[id].c&&!(done||{})[id]); if(!ids.length) return null; const lm=Math.min.apply(null,ids.map(id=>T.u[id].la||0)), pool=ids.filter(id=>(T.u[id].la||0)===lm), uid=pool[Math.floor(Math.random()*pool.length)], dr=gaAiDraw(T.u[uid]); return {uid,ci:dr.ci,dk:dr.dk}; }
 /* ===== Teams (Koop): pl.t = Team-Kennung; ohne Angabe ist jeder Spieler sein eigenes Team ===== */
 function gaTeam(T,pid){ const p=T.g&&T.g.pl&&T.g.pl[pid]; return p&&p.t?p.t:pid; }
 function gaTeams(T){ const out=[], ix={}, pl=(T.g&&T.g.pl)||{}; gaOrder(T).forEach(pid=>{ const t=gaTeam(T,pid); if(ix[t]==null){ ix[t]=out.length; out.push({t,p:[]}); } out[ix[t]].p.push(pid); });
@@ -916,10 +997,12 @@ function gaChargeMi(T,uid,tid,ap,hard,any){ const u=T.u[uid], t=T.u[tid]; if(!u|
     if(ok&&c<bc){ best=i; bc=c; } }); return best; }
 /* --- Aufstellung: abwechselnd je ein Golem, es beginnt, wer den ersten Zug hat --- */
 function gaDepLeft(T,pid){ return gaUnits(T,pid).filter(id=>!T.u[id].c&&!T.u[id].p); }
-function gaDeploy(S,uid,key){ const u=gaClone(S.tree.u[uid]); u.p=key; S.set("u/"+uid,u); const T=S.tree, ord=gaOrder(T), i0=ord.indexOf(u.o);
+/* hold: nach dem letzten Golem nicht gleich beginnen, sondern auf gaDepDone warten (g.dep = 2, g.dl = zuletzt gestellter Golem) */
+function gaDeploy(S,uid,key,hold){ const u=gaClone(S.tree.u[uid]); u.p=key; S.set("u/"+uid,u); const T=S.tree, ord=gaOrder(T), i0=ord.indexOf(u.o);
   gaLog(S,"⚐ "+gaName(T,u.o)+" stellt "+gaDef(u).n+" auf "+gaKeyName(key)); let nx=null;
   for(let k=1;k<=ord.length;k++){ const p=ord[(i0+k)%ord.length]; if(gaDepLeft(S.tree,p).length){ nx=p; break; } }
-  if(nx) S.set("g/dq",nx); else { S.set("g/dep",null); S.set("g/dq",null); gaLog(S,"Aufstellung abgeschlossen"); gaUpkeep(S,S.tree.g.cur); } }
+  if(nx) S.set("g/dq",nx); else if(hold){ S.set("g/dep",2); S.set("g/dq",null); S.set("g/dl",uid); } else gaDepDone(S); }
+function gaDepDone(S){ if(!S.tree.g||!S.tree.g.dep) return; S.set("g/dep",null); S.set("g/dq",null); S.set("g/dl",null); gaLog(S,"Aufstellung abgeschlossen"); gaUpkeep(S,S.tree.g.cur); }
 /* KI wählt Golem und Startregion: Schützen suchen Anhöhe und Deckung, Nahkämpfer die Nähe zu Zielen und Gegnern */
 function gaDepKi(T,pid,rnd){ rnd=rnd||Math.random; const ids=gaDepLeft(T,pid); if(!ids.length) return null; const U=T.u, uid=ids.slice().sort((a,b)=>GA_SI[gaDef(U[b]).sz]-GA_SI[gaDef(U[a]).sz]||(U[a].i||0)-(U[b].i||0))[0], u=U[uid], d=gaDef(u), role=gaAiRole(d), map=T.g.map, W=map.w*3, H=map.h*3;
   const zone=gaZone(T,pid).filter(k=>gaRoom(T,k,uid)); if(!zone.length) return null;
@@ -961,21 +1044,28 @@ function gaPxOpts(T,st){ const a=T.u[st.uid], r=T.u[st.ref], map=T.g.map; if(!a|
   if(st.how==="nocov"){ const l=[]; for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const k=gaKey(x,y), c=gaCell(map,x,y); if((c==="p"||c==="h")&&k!==a.p&&gaRoom(T,k,st.uid)) l.push(k); } return {keys:l,auto:false}; }
   return {keys:ring,auto:false}; }
 /* --- KI mit Positionen: Ziel, Entfernung, Sicht und Zielregion der Bewegung --- */
-function gaAiSense(T,uid,ci){ const u=T.u[uid]; if(!u||!u.p) return null; const d=gaDef(u), card=GA_AI_CARDS[ci]||{}, role=gaAiRole(d), c=[];
+function gaAiSense(T,uid,ci){ const u=T.u[uid]; if(!u||!u.p) return null; const d=gaDef(u), card=gaAiCard(u,ci)||{}, role=gaAiRole(d), c=[];
   gaFoes(T,u.o).forEach(p=>gaUnits(T,p).forEach(id=>{ const t=T.u[id]; if(t.p) c.push({id,d:gaDist(u.p,t.p),lp:t.lp,los:gaLos(T,u.p,t.p,uid).ok,con:t.c?1:0}); })); if(!c.length) return null;
-  const byLp=(a,b)=>a.con-b.con||a.lp-b.lp, here=c.filter(x=>x.d===0).sort(byLp); let pick=here[0];
-  if(!pick&&card.tg==="weak"){ const mb=Math.max.apply(null,[0].concat(d.m.map((m,i)=>gaBp(u,i)))); pick=c.filter(x=>(x.d<=role.maxR+gaRngBonus(T,u)&&x.los)||x.d<=mb).sort(byLp)[0]; }
+  const byLp=(a,b)=>a.con-b.con||a.lp-b.lp, here=c.filter(x=>x.d===0).sort(byLp), rr=role.maxR?role.maxR+gaRngBonus(T,u):0; let pick=here[0];
+  const mb=Math.max.apply(null,[0].concat(d.m.map((m,i)=>gaBp(u,i)))), inReach=()=>c.filter(x=>(x.d<=rr&&x.los)||x.d<=mb);
+  if(!pick&&card.tg==="weak") pick=inReach().sort(byLp)[0];
+  if(!pick&&card.tg==="fx") pick=inReach().filter(x=>gaFxList(T.u[x.id]).some(gaAiDebuff)).sort(byLp)[0];
+  if(!pick&&card.tg==="crowd"){ const cnt=x=>gaFoeAt(T,T.u[x.id].p,u.o).length; pick=c.filter(x=>x.d>=1&&x.d<=rr&&x.los).sort((a,b)=>cnt(b)-cnt(a)||byLp(a,b))[0]; }
   if(!pick) pick=c.sort((a,b)=>a.con-b.con||a.d-b.d||a.lp-b.lp)[0];
   return {tg:pick.id,d:Math.min(6,pick.d),los:pick.d===0||pick.los?1:0}; }
 function gaAiDest(T,uid,nx,tid){ const u=T.u[uid], t=T.u[tid]; if(!u||!t||!u.p||!t.p) return null; const d=gaDef(u), role=gaAiRole(d), reach=gaReach(T,uid,nx.mi), keys=Object.keys(reach); if(!keys.length) return null;
-  const map=T.g.map, sc=gaScen(T), cv={p:0,l:1,m:2,o:2,h:2,s:0,d:0}, team=gaTeam(T,u.o), big=d.sz==="K"||gaDef(t).sz==="K", R=nx.mode==="close"?role.pref:role.maxR;
-  const score=k=>{ const dd=gaDist(k,t.p), c=gaCellOf(map,k), los=gaLos(T,k,t.p,uid).ok, foe=gaFoeAt(T,k,u.o).length; let s=0;
-    if(nx.mode==="back") s=(foe?-60:0)+(dd>=1&&dd<=role.maxR&&los?25:0)-Math.abs(dd-Math.max(1,role.pref))*2+cv[c];
-    else if(role.shooter&&!nx.planB&&d.sz!=="K"){ const Rk=R+gaHighRng(d,c); s=(dd>=1&&dd<=Rk&&los?40:0)-(foe?25:0)-Math.max(0,dd-Rk)*5+Math.min(dd,Rk)*0.6+cv[c]; }
+  const map=T.g.map, sc=gaScen(T), openT=!!(d.pas||{}).dodgeNoCover, cv=openT?{p:2,h:2,l:0,m:0,o:0,s:0,d:0}:{p:0,l:1,m:2,o:2,h:2,s:0,d:0}, team=gaTeam(T,u.o), big=d.sz==="K"||gaDef(t).sz==="K";
+  const own=!!nx.own, R=own?(nx.mode==="range"?nx.r:role.maxR):(nx.mode==="close"?role.pref:role.maxR), shoot=own?nx.mode!=="near":(role.shooter&&!nx.planB&&d.sz!=="K"), prefB=role.maxR?Math.max(1,role.maxR-1):2, c0=gaCellOf(map,u.p);
+  if(own&&((nx.mode==="high"&&c0==="h")||(nx.mode==="open"&&(c0==="p"||c0==="h")))) return null;
+  const score=k=>{ const dd=gaDist(k,t.p), c=gaCellOf(map,k), los=gaLos(T,k,t.p,uid).ok, foe=gaFoeAt(T,k,u.o).length, Rk=R+gaHighRng(d,c), inR=dd>=1&&dd<=Rk&&los; let s=0;
+    if(own&&(nx.mode==="high"||nx.mode==="open")){ if(foe||!inR||(nx.mode==="high"?c!=="h":(c!=="p"&&c!=="h"))) return null; s=dd*0.6+cv[c]; }
+    else if(own&&nx.mode==="back"){ if(foe) return null; s=(role.maxR&&inR?25:0)-Math.abs(dd-prefB)*2+cv[c]; }
+    else if(nx.mode==="back") s=(foe?-60:0)+(dd>=1&&dd<=role.maxR&&los?25:0)-Math.abs(dd-Math.max(1,role.pref))*2+cv[c];
+    else if(shoot) s=(inR?40:0)-(foe?25:0)-Math.max(0,dd-Rk)*5+Math.min(dd,Rk)*0.6+cv[c];
     else s=-dd*5+(big&&dd===1?3:0)+cv[c]*0.3;
     if(map.ob&&map.ob[k]&&map.ob[k].o!==team) s+=sc.ob?7:0; if(map.mw&&map.mw[k]&&map.mw[k].n>0) s+=sc.end==="mana"?7:2;
     return s-reach[k]*0.05; };
-  let best=null, bs=-1e9; keys.forEach(k=>{ const s=score(k); if(s>bs){ bs=s; best=k; } }); return best; }
+  let best=null, bs=-1e9; keys.forEach(k=>{ const s=score(k); if(s!=null&&s>bs){ bs=s; best=k; } }); return best; }
 
 </script>
 <script>
@@ -1258,17 +1348,17 @@ function aiState(){ return (G()&&G().ai)||{}; }
 function aiCtx(){ const st=aiState(), pos=posOn(), u=st.u&&T().u[st.u], m=G().map||{}; let no=st.no||{};
   if(pos&&u&&u.p&&(((m.ob||{})[u.p]&&gaScen(T()).ob)||((m.mw||{})[u.p]&&m.mw[u.p].n>0&&gaScen(T()).end==="mana"))&&!gaFoeAt(T(),u.p,u.o).length) no=Object.assign({mv:1},no);
   return {tg:st.tg,d:st.d,los:st.los,used:st.used||{},no,hard:((G().opt||{}).aid===2),pos,n:st.n||0}; }
-function aiNextRow(){ const st=aiState(); if(!st.u||!T().u[st.u]||st.tg==null||st.d==null||(st.d>0&&st.los==null)) return null; if((st.n||0)>=GA_AI_CARDS[st.c].acts) return null; return gaAiNext(T(),st.u,st.c,aiCtx()); }
+function aiNextRow(){ const st=aiState(); if(!st.u||!T().u[st.u]||st.tg==null||st.d==null||(st.d>0&&st.los==null)) return null; if((st.n||0)>=gaAiCard(T().u[st.u],st.c).acts) return null; return gaAiNext(T(),st.u,st.c,aiCtx()); }
 function aiPanel(){
   const g=G(), pid=g.cur, st=aiState(), scn=gaScen(T()), ap=((T().a||{})[pid]||{}).ap||0, left=gaUnits(T(),pid).filter(id=>!T().u[id].c&&!(st.dn||{})[id]);
   let h=`<div class="box ai"><div class="sectionTitle">Solo-Gegner am Zug · ${ap} AP übrig</div>`; const u=st.u&&T().u[st.u];
-  if(!u||u.x){ if(left.length&&ap>0) h+=`<div class="hint" style="margin-top:0">${left.length===1?"Ein Golem ist":left.length+" Golems sind"} noch nicht aktiviert. Zuerst kommt dran, wer am längsten nichts getan hat – bei Gleichstand entscheidet der Zufall, ebenso über die Karte.</div><button class="act warnb" data-a="aiNext">Nächsten Golem aktivieren</button>`;
+  if(!u||u.x){ if(left.length&&ap>0) h+=`<div class="hint" style="margin-top:0">${left.length===1?"Ein Golem ist":left.length+" Golems sind"} noch nicht aktiviert. Zuerst kommt dran, wer am längsten nichts getan hat – bei Gleichstand entscheidet der Zufall. Jeder Golem hat einen Stapel aus vier Karten: gemischt, der Reihe nach aufgedeckt und erst neu gemischt, wenn alle vier gespielt sind.</div><button class="act warnb" data-a="aiNext">Nächsten Golem aktivieren</button>`;
     else h+=`<div class="hint" style="margin-top:0">${ap>0?"Alle Golems der KI waren dran.":"Die KI hat keine AP mehr."} Beende jetzt ihren Zug mit dem Knopf ganz unten.</div>`;
     return h+`<div class="hint">Im Zweifel gilt: zugunsten der KI. Sie tut aber nichts, was ihr nichts bringt.</div></div>`; }
-  const d=gaDef(u), card=GA_AI_CARDS[st.c], rows=gaAiList(T(),st.u,st.c), n=st.n||0, t=st.tg&&T().u[st.tg], tOk=t&&!t.x, td=tOk?gaDef(t):null, big=d.sz==="K"||(td&&td.sz==="K");
+  const d=gaDef(u), card=gaAiCard(u,st.c), ownDk=gaAiOwn(u), dkLeft=gaArr(u.dk).length, rows=gaAiList(T(),st.u,st.c), n=st.n||0, t=st.tg&&T().u[st.tg], tOk=t&&!t.x, td=tOk?gaDef(t):null, big=d.sz==="K"||(td&&td.sz==="K");
   const ready=tOk&&st.d!=null&&(st.d===0||st.los!=null), nx=ready&&n<card.acts?gaAiNext(T(),st.u,st.c,aiCtx()):null;
-  h+=`<div class="aihd"><b>${esc(d.n)}</b><span class="badge">Karte „${card.n}“</span><span class="badge">${n} von ${card.acts} Aktion${card.acts>1?"en":""}</span></div><div class="hint" style="margin-top:4px">${card.d} Die Karte wird von oben nach unten gelesen: Die erste Zeile, deren Bedingung zutrifft, wird ausgeführt.</div>`;
-  const rowsHtml=`<div class="abl" style="margin-top:14px">Die Karte</div>`+rows.map(r=>{ const x=gaAiRowText(T(),st.u,r), used=(st.used||{})[r.key], no=(st.no||{})[r.key]; return `<div class="airow ${nx&&nx.key===r.key&&(!nx.mode||nx.mode===r.mode)?"cur":used?"done":no?"skip":""}"><i>WENN</i>${esc(x.when)} <i style="margin-left:4px">DANN</i><b>${esc(x.then)}</b></div>`; }).join("");
+  h+=`<div class="aihd"><b>${esc(d.n)}</b><span class="badge">Karte „${card.n}“</span><span class="badge">${n} von ${card.acts} Aktion${card.acts>1?"en":""}</span><span class="badge">${ownDk?"eigener Stapel":"allgemeiner Stapel"} · ${dkLeft?"noch "+dkLeft+" verdeckt":"danach neu mischen"}</span></div><div class="hint" style="margin-top:4px">${card.d} Die Karte wird von oben nach unten gelesen: Die erste Zeile, deren Bedingung zutrifft, wird ausgeführt.</div>`;
+  const rowsHtml=`<div class="abl" style="margin-top:14px">Die Karte</div>`+rows.map(r=>{ const x=gaAiRowText(T(),st.u,r), used=(st.used||{})[r.key]&&!(r.t==="mv"&&r.again), no=(st.no||{})[r.key]||(st.no||{})[r.id]; return `<div class="airow ${nx&&nx.id===r.id?"cur":used?"done":no?"skip":""}"><i>WENN</i>${esc(x.when)} <i style="margin-left:4px">DANN</i><b>${esc(x.then)}</b></div>`; }).join("");
   if(!tOk){ const ps=gaFoes(T(),pid);
     h+=`<div class="aiq"><b>Wer ist das Ziel?</b><div class="hint" style="margin:0 0 8px">${d.sz==="K"?"":"Steht ein Gegner in seiner Region, ist der das Ziel. Sonst: "}${GA_AI_TG[card.tg]}.</div>${ps.map(p=>`<div class="chips" style="margin-top:6px">${gaUnits(T(),p).map(id=>`<button class="chip sm" data-a="aiTg" data-u="${id}">${esc(gaDef(T().u[id]).n)}<small>${T().u[id].lp} LP</small></button>`).join("")}</div>`).join("")}</div>`; }
   else if(st.d==null) h+=`<div class="aiq"><b>Wie viele Regionen ist ${esc(td.n)} entfernt?</b><div class="chips">${[0,1,2,3,4,5,6].filter(v=>v>0||!big).map(v=>`<button class="chip sm" data-a="aiD" data-v="${v}">${v===0?"gleiche Region":v===6?"6 oder mehr":v}</button>`).join("")}</div><div class="hint">Diagonal zählt mit.</div></div>`;
@@ -1282,15 +1372,15 @@ function aiPanel(){
         else { q=`${esc(a.n)} auf ${esc(td.n)}`; go=`<button class="act warnb" style="margin-top:0" data-a="aiGo">Angriff ausführen · ${nx.cost} AP</button>`; }
         if(a.area) q+=`<span class="hint" style="display:block;margin-top:4px;font-weight:400">Flächenangriff: nur ausführen, wenn in der Zielregion mehr Gegner der KI als eigene Golems stehen.</span>`; }
       else if(nx.t==="mv"&&posOn()){ const m=d.m[nx.mi], dest=gaAiDest(T(),st.u,nx,st.tg), hi={}; if(dest) hi[dest]="";
-        if(dest){ const cst=gaCost(u,"m"+nx.mi)+gaBreak(T(),st.u,nx.mi); q=`${esc(d.n)} ${nx.mode==="back"?"weicht zurück":"rückt vor"}: mit ${esc(m.n)} nach <span style="color:var(--amber)">${gaKeyName(dest)}</span><div class="map" style="margin:8px 0">${mapSvg(g.map,{hi,unit:st.u})}</div>`; go=`<button class="act warnb" style="margin-top:0" data-a="aiGo">Figur versetzt · ${cst} AP</button>`; }
+        if(dest){ const cst=gaCost(u,"m"+nx.mi)+gaBreak(T(),st.u,nx.mi); q=`${esc(d.n)} ${nx.mode==="back"?(nx.own?"löst sich":"weicht zurück"):nx.mode==="high"?"bezieht Stellung auf der Anhöhe":nx.mode==="open"?"sucht offenes Gelände":"rückt vor"}: mit ${esc(m.n)} nach <span style="color:var(--amber)">${gaKeyName(dest)}</span><div class="map" style="margin:8px 0">${mapSvg(g.map,{hi,unit:st.u})}</div>`; go=`<button class="act warnb" style="margin-top:0" data-a="aiGo">Figur versetzt · ${cst} AP</button>`; }
         else { q=`${esc(d.n)} kann sich mit ${esc(m.n)} nirgendwohin bewegen.`; go=""; } }
-      else if(nx.t==="mv"){ const m=d.m[nx.mi]; const how=nx.mode==="back"?`Löse ${esc(d.n)} vom Gegner: mit ${esc(m.n)} eine Region zurück, sodass möglichst ein Gegner in Reichweite und Sicht bleibt. Der Durchbruch (+1 AP) ist eingerechnet.`
+      else if(nx.t==="mv"){ const m=d.m[nx.mi]; const how=nx.mode==="back"?`Löse ${esc(d.n)} vom Gegner: mit ${esc(m.n)} eine Region zurück, sodass möglichst ein Gegner in Reichweite und Sicht bleibt. Der Durchbruch (+1 AP) ist eingerechnet.${m.fly&&(d.pas||{}).leaveFly?" Beim Abflug erleiden alle Golems in der Region "+d.pas.leaveFly+" Schaden – bitte von Hand abziehen.":""}`
           :nx.shooter?`Bewege ${esc(d.n)} mit ${esc(m.n)} (${m.bp} BP), bis ${esc(td.n)} höchstens ${nx.range} Region${nx.range>1?"en":""} entfernt und in Sicht ist – nicht näher als nötig. Bei gleich guten Regionen: erst Deckung, dann Anhöhe.`
           :`Bewege ${esc(d.n)} mit ${esc(m.n)} (${m.bp} BP) so nah wie möglich an ${esc(td.n)} heran – wenn es reicht, bis in ${td.sz==="K"||d.sz==="K"?"eine Nachbarregion":"dessen Region"}. Bei gleich guten Wegen: in Deckung enden.`;
         q=how+(scn.ai&&nx.mode!=="back"?`<span class="hint" style="display:block;margin-top:6px;font-weight:400"><b style="color:var(--amber)">${esc(scn.n)}:</b> ${esc(scn.ai)}</span>`:""); go=`<button class="act warnb" style="margin-top:0" data-a="aiGo">Bewegt · ${nx.cost} AP</button>`; }
       else { const r=GA_R[nx.rk]; q=`Relikt ${esc(r.n)} einsetzen`; go=`<button class="act warnb" style="margin-top:0" data-a="aiGo">Relikt einsetzen · ${costTxt(r)}</button>`; }
-      const why=(nx.planB?`<span class="hint" style="display:block;margin-top:6px;font-weight:400"><b style="color:var(--amber)">Plan B:</b> Sein Fernangriff klingt noch ab – deshalb geht er in den Nahkampf.</span>`:"")+(nx.dbl?`<span class="hint" style="display:block;margin-top:6px;font-weight:400"><b style="color:var(--amber)">Notlösung:</b> Alles klingt noch ab. Bevor er gar nichts tut, zahlt er einmal das Doppelte.</span>`:"");
-      h+=`<div class="aiq"><b>${q}${why}</b>${go}${nx.ask?"":`<button class="act sec" data-a="aiSkip" data-k="${nx.key}">Geht nicht oder bringt nichts – nächste Zeile</button>`}</div>`; }
+      const why=(nx.planB?`<span class="hint" style="display:block;margin-top:6px;font-weight:400"><b style="color:var(--amber)">Plan B:</b> Sein Fernangriff klingt noch ab – deshalb geht er in den Nahkampf.</span>`:"")+(nx.dbl?`<span class="hint" style="display:block;margin-top:6px;font-weight:400"><b style="color:var(--amber)">Notlösung:</b> Alles klingt noch ab. Bevor er gar nichts tut, zahlt er einmal das Doppelte.</span>`:"")+(!nx.dbl&&nx.hot&&((nx.t==="a"&&gaCd(u,"a"+nx.i).p)||(nx.t==="mv"&&gaCd(u,"m"+nx.mi).p))?`<span class="hint" style="display:block;margin-top:6px;font-weight:400"><b style="color:var(--amber)">Klingt noch ab:</b> Diese Karte erlaubt es trotzdem – zum doppelten Preis.</span>`:"");
+      h+=`<div class="aiq"><b>${q}${why}</b>${go}${nx.ask?"":`<button class="act sec" data-a="aiSkip" data-k="${nx.t==="mv"&&nx.own?nx.id:nx.key}">Geht nicht oder bringt nichts – nächste Zeile</button>`}</div>`; }
     if(n<card.acts&&nx) h+=`<div class="row" style="margin-top:10px"><a data-a="aiDone" style="font-size:12.5px;color:var(--mut);text-decoration:underline;cursor:pointer">Aktivierung vorzeitig beenden</a></div>`; }
   return h+rowsHtml+`</div>`;
 }
@@ -1388,6 +1478,8 @@ function golemCard(g){ const ark=GA_ARK[g.ark], u={k:g.k,_id:"",mk:GA_MASKS.map(
   let h=`<div class="unit" style="--fc:${ark.c}"><div class="uhead" style="cursor:default"><div class="uname">${esc(g.n)}<span class="badge">${GA_SIZE[g.sz].n}</span></div><div class="ustat">${ark.n} · ${g.val!=null||g.masks?"":"≈ "}${gaGolemVal(g)} P</div></div><div class="ubody"><div class="stat3" style="margin-top:0"><div><small>Lebenspunkte</small>${g.lp}</div><div><small>Rüstung</small>${g.arm}</div><div><small>Ausweichen</small>${g.dod}</div></div>`;
   h+=`<div class="abl">Bewegung</div>`+d.m.map((m,i)=>abilBtn(u,d,"m"+i,m,false,false)).join("")+`<div class="abl">${g.masks?"Angriffe der sechs Masken (vier davon wählen)":"Angriffe"}</div>`+d.a.map((a,i)=>abilBtn(u,d,"a"+i,a,true,false)).join("");
   if(g.p) h+=`<div class="ptxt"><b>Passiv:</b> ${esc(g.p)}</div>`;
+  if(GA_AI_DECK[g.k]){ const FT={u:{x:{k:g.k}},g:{opt:{pos:1},map:{}}};
+    h+=`<details class="aidk"><summary>Karten als Solo-Gegner (eigener Stapel, 4 Karten)</summary>`+GA_AI_DECK[g.k].map((c,ci)=>`<div class="abl">${ci+1} · ${esc(c.n)} · ${c.acts} Aktion${c.acts>1?"en":""}</div><div class="hint" style="margin:0 0 4px">${esc(c.d)} Ziel: ${GA_AI_TG[c.tg]}.</div>`+gaAiList(FT,"x",ci).map(r=>{ const x=gaAiRowText(FT,"x",r); return `<div class="airow"><i>WENN</i>${esc(x.when)} <i style="margin-left:4px">DANN</i><b>${esc(x.then)}</b></div>`; }).join("")).join("")+`</details>`; }
   return h+`<div class="ptxt">${esc(GA_SETS[g.set])}</div></div></div>`; }
 function relicCard(r){ return `<div class="unit" style="--fc:#8a94a8"><div class="uhead" style="cursor:default"><div class="uname">${esc(r.n)}<span class="badge">ab ${GA_SIZE[r.sz].n}</span></div><div class="ustat">${costTxt(r)}${r.rng?" · Rw "+r.rng:""}</div></div><div class="ubody"><div class="ptxt" style="margin-top:0;color:#d5dcea">${esc(r.t)}</div>${r.con?`<div class="ptxt"><b>${esc(r.con.n)}:</b> LP ${r.con.lp} · Rüstung ${r.con.arm} · Ausweichen ${r.con.dod}${r.con.p?" · "+esc(r.con.p):""}${gaArr(r.con.a).map(a=>" · Angriff "+esc(a.n)+": "+a.ap+" AP, "+atkTxt(a)+(a.t?" – "+esc(a.t):"")).join("")}</div>`:""}<div class="ptxt">${esc(GA_SETS[r.set])}</div></div></div>`; }
 function renderSheet(){ const sh=UI.sheet; if(!sh) return ""; let h="";
@@ -1410,13 +1502,13 @@ function renderRef(){ const t=UI.rtab; let h=`<div class="box"><div class="chips
     <div class="hint">Die Kartenteile sind nicht beschriftet. Welche Zeichnung welches Gelände ist, habe ich nach dem Bild zugeordnet – unter „Kartenteile“ steht jedes Teil Region für Region und lässt sich dort korrigieren.</div>
     <div class="sectionTitle">Sondergelände anderer Sets</div><div class="rules"><p><b>Grube:</b> 1 BP, 10 Schaden beim Betreten, Durchbruch kostet 2 AP. Angriffe innerhalb der Grube +50, Fernangriffe hinaus −30.</p><p><b>Sumpf:</b> 1 BP, 5 Schaden beim Betreten und zu jedem Zugbeginn, keine Deckung.</p></div></div>`;
   else h+=`<div class="box rules"><div class="sectionTitle">Zugablauf</div><p><b>1. Zugbeginn:</b> AP auffüllen, von jeder Fähigkeit 1 Abklingzeichen entfernen, laufenden Schaden abhandeln – das macht die App. Mit Karte fragt sie dabei, wer welchen Ort hält und wer Manaquellen erntet; ohne Karte tragt ihr Mana und Siegpunkte selbst ein.</p><p><b>2. Aktionen:</b> AP in beliebiger Reihenfolge auf Bewegungen, Angriffe und Relikte verteilen.</p><p><b>3. Zugende:</b> Übrige AP werden zu Mana.</p>
-    <div class="sectionTitle">Aufstellung</div><p>Wer den ersten Zug hat, stellt den ersten Golem in seine Startreihe, dann geht es reihum – immer ein Golem. Das Regelheft überlässt die Aufstellung dem Szenario; die Reihenfolge ist eine Hausregel. Die KI bekommt ihre Startregionen von der App.</p><p><b>Figuren in der App führen:</b> Beim Anlegen wählbar. Dann zeigt die Bewegung alle erreichbaren Regionen, der Angriff liest Entfernung, Sicht und Deckung von der Karte, Orte und Manaquellen rechnen sich selbst ab, und der Solo-Gegner findet Ziel und Weg allein.</p>
+    <div class="sectionTitle">Aufstellung</div><p>Wer den ersten Zug hat, stellt den ersten Golem in seine Startreihe, dann geht es reihum – immer ein Golem. Das Regelheft überlässt die Aufstellung dem Szenario; die Reihenfolge ist eine Hausregel. Die KI bekommt ihre Startregionen von der App. Steht der letzte Golem, bleibt die Karte stehen, bis jemand „Aufstellung steht – Partie beginnen“ drückt.</p><p><b>Figuren in der App führen:</b> Beim Anlegen wählbar. Dann zeigt die Bewegung alle erreichbaren Regionen, der Angriff liest Entfernung, Sicht und Deckung von der Karte, Orte und Manaquellen rechnen sich selbst ab, und der Solo-Gegner findet Ziel und Weg allein.</p>
     <div class="sectionTitle">Aktionspunkte und Abklingzeichen</div><p>Bis 400 Punkte 6 AP je Zug, bis 850 Punkte 8, bis 1500 Punkte 10, darüber 12.</p><p>Eine Bewegung erhält bei Benutzung 1 Abklingzeichen, ein Angriff 2. Solange Zeichen liegen, kostet die Fähigkeit das Doppelte; jede weitere Benutzung legt 1 Zeichen dazu und verdoppelt erneut.</p>
     <div class="sectionTitle">Bewegung</div><p>Laufen kostet je Region 1 oder 2 BP (siehe Gelände), Fliegen immer 1 BP. Blockierte Regionen dürfen überflogen, aber nicht betreten werden. Wer eine Region mit Gegner betritt, bleibt stehen. Das Verlassen einer Region mit Gegner kostet 1 AP zusätzlich (Durchbruch).</p><p><b>Platz:</b> Eine Region fasst 4 Grundeinheiten – Kriegswicht und Oger je 1, Titan 2, Koloss 4. Jedes Hindernis nimmt 1 Platz weg. Eine volle Region darf niemand betreten oder durchqueren, auch nicht im Flug – egal, wessen Golems dort stehen.</p>
     <div class="sectionTitle">Angriff</div><p><b>Trefferchance</b> = Treffsicherheit − Ausweichen des Ziels − Deckung. Mit zwei Zehnerwürfeln höchstens die Chance würfeln.</p><p><b>Deckung im Nahkampf:</b> Nach dem Regelheft zählt die Deckung der Zielregion bei jedem Angriff, auch im Nahkampf. Beim Anlegen einer Partie lässt sich das als Hausregel abschalten.</p><p><b>Schaden</b> = Schaden des Angriffs − Rüstung des Ziels.</p><p><b>Pasch</b> trifft immer: unter der Chance kritisch (Schaden × 1,5), darüber ein Glückstreffer. <b>00</b> ist superkritisch: Schaden × 1,5 und kein Abklingzeichen.</p><p>Fernangriffe gehen nicht gegen Ziele in der eigenen Region. Steht ein Gegner in der eigenen Region und das Ziel woanders: −20.</p><p><b>Anhöhe:</b> Fernangriffe von einer Anhöhe haben +1 Reichweite. Kolosse bekommen den Bonus nicht, die Feuerramme bekommt ihn doppelt. Mit Kartenführung rechnet die App das selbst ein.</p><p><b>Sichtlinie</b> von Mitte zu Mitte. Blockierte Regionen, Kolosse und Anhöhen versperren sie – Anhöhen nicht, wenn Angreifer oder Ziel selbst erhöht stehen. Reichweite zählt auch diagonal.</p><p><b>Flächenangriffe</b> treffen alle Golems der Zielregion mit einem Wurf und ignorieren deren Deckung.</p><p><b>Sturmangriff:</b> Bewegung plus Nahangriff in einem – beides kostet AP und Abklingzeichen. Ein Treffer verdrängt ein Ziel gleicher oder kleinerer Größe, ein kritischer Treffer jedes Ziel; der Angreifer rückt nach, wenn Platz ist. Auch eine volle Region darf angestürmt werden: Die Bewegungspunkte müssen bis dorthin reichen; bleibt kein Platz, hält der Angreifer in der letzten freien Region davor.</p>
     <div class="sectionTitle">Mana</div><p>Mana gibt es für übrige AP, aus Manaquellen und für zerstörte Golems (ein Fünftel ihres Punktwerts). Mit Mana werden manche Relikte bezahlt.</p>
     <div class="sectionTitle">Kolosse</div>${GA_KOLOSS_RULES.map(x=>`<p>${esc(x)}</p>`).join("")}
-    <div class="sectionTitle">Solo-Gegner</div><p>Beim Anlegen einer Partie lässt sich jeder Spieler auf „KI“ stellen. Ist die KI am Zug, aktiviert die App ihre Golems einzeln – zuerst den, der am längsten nichts getan hat, bei Gleichstand nach Zufall. Jeder zieht eine von vier Verhaltenskarten mit Wenn-dann-Zeilen.</p><p>Ihr sagt der App das Ziel, die Entfernung und ob Sicht besteht. Sie geht die Zeilen von oben nach unten durch und führt die erste aus, deren Bedingung zutrifft – so oft, wie die Karte Aktionen erlaubt und die AP reichen. Jede Zeile gilt nur einmal je Aktivierung.</p><p>Fähigkeiten, die gerade das Doppelte kosten, lässt die KI aus – außer auf Stufe „Schwer“. Zwei Ausnahmen, damit kein Golem untätig herumsteht: <b>Plan B</b> – ein Schütze, dessen Fernangriffe alle abklingen, kämpft in dieser Aktivierung als Nahkämpfer (rückt ins Zielfeld, Sturmangriff). <b>Notlösung</b> – trifft sonst keine Zeile zu und hat der Golem noch nichts getan, zahlt er einmal das Doppelte. Im Zweifel entscheidet ihr zugunsten der KI; sie tut aber nichts, was ihr nichts bringt.</p>
+    <div class="sectionTitle">Solo-Gegner</div><p>Beim Anlegen einer Partie lässt sich jeder Spieler auf „KI“ stellen. Ist die KI am Zug, aktiviert die App ihre Golems einzeln – zuerst den, der am längsten nichts getan hat, bei Gleichstand nach Zufall. Jeder Golem hat einen Stapel aus vier Verhaltenskarten mit Wenn-dann-Zeilen: Der Stapel wird gemischt, je Aktivierung wird eine Karte aufgedeckt, und erst wenn alle vier gespielt sind, wird neu gemischt. Die sechs Golems der Grundbox haben eigene Karten, die auf ihre Fähigkeiten zugeschnitten sind (nachzulesen bei jedem Golem unter „Karten als Solo-Gegner“); alle anderen spielen vier allgemeine Karten. Eine Karte kann auch einmal ins Leere laufen – das gehört dazu.</p><p>Ihr sagt der App das Ziel, die Entfernung und ob Sicht besteht. Sie geht die Zeilen von oben nach unten durch und führt die erste aus, deren Bedingung zutrifft – so oft, wie die Karte Aktionen erlaubt und die AP reichen. Jede Zeile gilt nur einmal je Aktivierung.</p><p>Fähigkeiten, die gerade das Doppelte kosten, lässt die KI aus – außer auf Stufe „Schwer“ oder wenn die Zeile es ausdrücklich erlaubt („auch wenn es noch abklingt“). Zwei Ausnahmen, damit kein Golem untätig herumsteht: <b>Plan B</b> – ein Schütze, dessen Fernangriffe alle abklingen, kämpft in dieser Aktivierung als Nahkämpfer (rückt ins Zielfeld, Sturmangriff). <b>Notlösung</b> – trifft sonst keine Zeile zu und hat der Golem noch nichts getan, zahlt er einmal das Doppelte. Im Zweifel entscheidet ihr zugunsten der KI; sie tut aber nichts, was ihr nichts bringt.</p>
     <div class="sectionTitle">Was fehlt</div><p>Ritter und Alt-Ehrwürdige gab es nur in der alten App – dazu existieren keine Karten, sie sind hier nicht enthalten. Wo die Figuren stehen, weiß die App nicht – auch mit Karte: Gelände und Schusslinie gebt ihr beim Angriff an, gehaltene Orte zu Zugbeginn.</p></div>`;
   return h; }
 /* ---------- Seiten, Spielfeld, Szenario, Wertung ---------- */
@@ -1553,7 +1645,13 @@ function tokList(){ if(!posOn()&&!(G().dp&&G().map&&G().map.ks)) return ""; cons
   return `<div class="toks">`+gaOrder(T()).map(pid=>{ const col=SIDE_COL[sideIdx(gaTeam(T(),pid))%4], ids=gaUnits(T(),pid).filter(id=>!T().u[id].c&&(posOn()||ks[id])); if(!ids.length) return "";
     return ids.map(id=>{ const u=T().u[id], k=posOn()?u.p:ks[id]; return `<span><i style="background:${col}">${ab[id]}</i>${esc(gaDef(u).n)}<small>${k?gaKeyName(k):"noch nicht aufgestellt"}</small></span>`; }).join(""); }).join("")+`</div>`; }
 function depAfter(){ window.scrollTo(0,0); }
-function renderDep(){ const g=G(), dq=g.dq, p=pl(dq), ai=!!p.ai, left=gaDepLeft(T(),dq), sel=UI.depSel&&left.includes(UI.depSel)?UI.depSel:(left[0]||null), hi={};
+function renderDepDone(){ const g=G(), all=Object.keys(T().u||{}).filter(id=>!T().u[id].c), lu=g.dl&&T().u[g.dl], hi={}; if(lu&&lu.p) hi[lu.p]="";
+  let h=who()+`<div class="box"><div class="turn"><div class="rnd"><b>⚐</b><span>Start</span></div><div class="who"><b>Aufstellung steht</b><span>alle ${all.length} Golems stehen</span></div><button class="mini" data-a="undo" ${UNDO.length?"":"disabled"}>↶ Zurück</button></div>`;
+  if(lu&&lu.p) h+=`<div class="hint" style="margin-top:10px">Zuletzt gestellt: <b style="color:var(--ink)">${esc(gaDef(lu).n)}</b> von ${esc(pl(lu.o).n)} in <b style="color:var(--amber)">${gaKeyName(lu.p)}</b> – auf der Karte markiert.</div>`;
+  h+=`<button class="act warnb" data-a="depGo">Aufstellung steht – Partie beginnen</button><div class="hint">Schau dir die Karte in Ruhe an und stell die Figuren am Tisch genauso hin. Den ersten Zug hat ${esc(pl(g.cur).n)}.</div>`;
+  h+=`</div><div class="box" style="padding:12px"><div class="map">${mapSvg(g.map,{hi,only:true})}</div>${mapLegend(g.map)}${tokList()}</div>`;
+  return h+`<div class="box"><button class="act sec" style="margin-top:0" data-a="page" data-p="ref">Karten &amp; Regeln nachschlagen</button><button class="act sec" data-a="quit">${NET&&!NET.host?"Partie verlassen":"Partie beenden"}</button></div>`; }
+function renderDep(){ const g=G(); if(g.dep===2||!g.dq||!g.pl[g.dq]) return renderDepDone(); const dq=g.dq, p=pl(dq), ai=!!p.ai, left=gaDepLeft(T(),dq), sel=UI.depSel&&left.includes(UI.depSel)?UI.depSel:(left[0]||null), hi={};
   if(sel&&!ai) gaZone(T(),dq).filter(k=>gaRoom(T(),k,sel)).forEach(k=>{ hi[k]=""; });
   const all=Object.keys(T().u||{}).filter(id=>!T().u[id].c), done=all.filter(id=>T().u[id].p).length;
   let h=who()+`<div class="box"><div class="turn"><div class="rnd"><b>⚐</b><span>Start</span></div><div class="who"><b>Aufstellung: ${esc(p.n)}${ai?" (KI)":""}</b><span>${done} von ${all.length} Golems stehen · abwechselnd je einer</span></div><button class="mini" data-a="undo" ${UNDO.length?"":"disabled"}>↶ Zurück</button></div>`;
@@ -1694,8 +1792,9 @@ const A2={
   matchAs(d){ const sh=UI.sheet, j=+d.j, old=sh.as[j], k=sh.as.indexOf(d.p); if(k>=0) sh.as[k]=old; sh.as[j]=d.p; },
   matchGo(){ const sh=UI.sheet, m=GA_MATCH[sh.i]; sh.as.forEach((pid,j)=>setArmy(pid,gaPresetSpec(m.a[j]))); UI.sheet=null; toast("Paarung „"+m.n+"“ gewählt."); },
   depSel(d){ UI.depSel=d.u; },
-  depCell(d){ const g=G(), left=gaDepLeft(T(),g.dq), uid=UI.depSel&&left.includes(UI.depSel)?UI.depSel:left[0]; if(!uid||!gaRoom(T(),d.k,uid)) return; act(S=>gaDeploy(S,uid,d.k)); UI.depSel=null; depAfter(); },
-  depKi(){ const g=G(), c=gaDepKi(T(),g.dq); if(!c){ toast("Keine freie Startregion."); return; } act(S=>gaDeploy(S,c.uid,c.key)); toast(gaDef(T().u[c.uid]).n+" → "+gaKeyName(c.key)); depAfter(); },
+  depCell(d){ const g=G(), left=gaDepLeft(T(),g.dq), uid=UI.depSel&&left.includes(UI.depSel)?UI.depSel:left[0]; if(!uid||!gaRoom(T(),d.k,uid)) return; act(S=>gaDeploy(S,uid,d.k,true)); UI.depSel=null; depAfter(); },
+  depKi(){ const g=G(), c=gaDepKi(T(),g.dq); if(!c){ toast("Keine freie Startregion."); return; } act(S=>gaDeploy(S,c.uid,c.key,true)); toast(gaDef(T().u[c.uid]).n+" → "+gaKeyName(c.key)); depAfter(); },
+  depGo(){ act(S=>gaDepDone(S)); window.scrollTo(0,0); },
   mvCell(d){ const sh=UI.sheet, u=T().u[sh.uid], cost=Math.max(0,gaCost(u,"m"+sh.mi)+sh.extra)+(sh.free?0:gaBreak(T(),sh.uid,sh.mi)); act(S=>gaMove(S,sh.uid,sh.mi,cost,d.k)); UI.sheet=null; },
   mvFree(){ UI.sheet.free=!UI.sheet.free; },
   fixPos(){ UI.sheet={t:"pos",uid:UI.sheet.uid}; },
@@ -1837,21 +1936,22 @@ const A={
   relic(d){ UI.sheet={t:"relic",uid:d.u,rk:d.r,tg:{},own:!!GA_R[d.r].area}; },
   relicGo(){ const sh=UI.sheet, r=GA_R[sh.rk], tg=Object.keys(sh.tg); if((r.eT||r.whip)&&!tg.length){ toast("Bitte ein Ziel wählen."); return; } act(S=>{ gaUseRelic(S,sh.uid,sh.rk,{tg}); if(sh.bot) aiAfter(S,sh.bot,false); }); UI.sheet=null; toast(r.n+" eingesetzt."); aiSync(); },
   /* Solo-Gegner */
-  aiNext(){ const st=aiState(), p=gaAiPick(T(),G().cur,st.dn); if(!p) return; act(S=>{ const u=gaClone(S.tree.u[p.uid]); u.lc=p.ci; S.set("u/"+p.uid,u); S.set("g/ai",{dn:st.dn||{},u:p.uid,c:p.ci,n:0}); }); aiSync(); },
+  aiNext(){ const st=aiState(), p=gaAiPick(T(),G().cur,st.dn); if(!p) return; act(S=>{ const u=gaClone(S.tree.u[p.uid]); u.lc=p.ci; u.dk=gaArr(p.dk).length?gaArr(p.dk):null; S.set("u/"+p.uid,u); S.set("g/ai",{dn:st.dn||{},u:p.uid,c:p.ci,n:0}); }); aiSync(); },
   aiTg(d){ aiSet(st=>{ st.tg=d.u; st.d=null; st.los=null; st.no={}; }); },
   aiD(d){ aiSet(st=>{ st.d=+d.v; st.los=+d.v===0?1:null; st.no={}; }); },
   aiLos(d){ aiSet(st=>{ st.los=+d.v; st.no={}; }); },
   aiRe(){ aiSet(st=>{ st.tg=null; st.d=null; st.los=null; st.no={}; if(posOn()) st.man=1; }); },
   aiSkip(d){ aiSet(st=>{ st.no=st.no||{}; st.no[d.k]=1; }); },
   aiDone(){ const s0=aiState(), u0=s0.u&&T().u[s0.u]; if(u0&&!u0.x&&!(s0.n||0)){ const t0=s0.tg&&T().u[s0.tg], cd=Object.keys(u0.cd||{}).map(k=>(gaAbil(u0,k)||{}).n).filter(Boolean);
-      act(S=>gaLog(S,"○ "+gaDef(u0).n+" tut nichts · Karte „"+GA_AI_CARDS[s0.c].n+"“"+(t0&&s0.d!=null?" · Ziel "+gaDef(t0).n+", "+(s0.d===0?"gleiche Region":s0.d+" Region"+(s0.d===1?"":"en")+" entfernt")+(s0.d>0?(s0.los?", Sicht frei":", keine Sicht"):""):" · kein Ziel")+" · "+(((S.tree.a||{})[u0.o]||{}).ap||0)+" AP übrig"+(cd.length?" · klingt ab: "+cd.join(", "):""))); }
+      act(S=>gaLog(S,"○ "+gaDef(u0).n+" tut nichts · Karte „"+gaAiCard(u0,s0.c).n+"“"+(t0&&s0.d!=null?" · Ziel "+gaDef(t0).n+", "+(s0.d===0?"gleiche Region":s0.d+" Region"+(s0.d===1?"":"en")+" entfernt")+(s0.d>0?(s0.los?", Sicht frei":", keine Sicht"):""):" · kein Ziel")+" · "+(((S.tree.a||{})[u0.o]||{}).ap||0)+" AP übrig"+(cd.length?" · klingt ab: "+cd.join(", "):""))); }
     aiSet(st=>{ st.dn=st.dn||{}; if(st.u) st.dn[st.u]=1; ["u","c","tg","d","los","used","no","n","man"].forEach(k=>delete st[k]); }); },
   aiGo(){ const st=aiState(), nx=aiNextRow(); if(!nx) return;
     if(nx.t==="a"){ A.atk({u:st.u,i:String(nx.i)}); const sh=UI.sheet; sh.bot=nx.key; sh.chg=nx.chg; sh.tg={}; sh.tg[st.tg]=true; atkGeo(sh); if(posOn()) sh.chg=nx.chg; }
     else if(nx.t==="r"){ A.relic({u:st.u,r:nx.rk}); UI.sheet.bot=nx.key; UI.sheet.tg={}; UI.sheet.tg[st.tg]=true; }
-    else if(posOn()&&T().u[st.u].p){ const dest=gaAiDest(T(),st.u,nx,st.tg); if(!dest){ A.aiSkip({k:nx.key}); return; } const cst=gaCost(T().u[st.u],"m"+nx.mi)+gaBreak(T(),st.u,nx.mi);
+    else if(posOn()&&T().u[st.u].p){ const dest=gaAiDest(T(),st.u,nx,st.tg); if(!dest){ A.aiSkip({k:nx.own?nx.id:nx.key}); return; } const cst=gaCost(T().u[st.u],"m"+nx.mi)+gaBreak(T(),st.u,nx.mi);
       act(S=>{ gaMove(S,st.u,nx.mi,cst,dest); aiMark(S,st.u); const s2=gaClone(S.tree.g.ai||{}); s2.used=s2.used||{}; s2.used.mv=1; s2.n=(s2.n||0)+1; s2.d=null; s2.los=null; s2.no={}; if(!s2.man) s2.tg=null; S.set("g/ai",s2); }); aiSync(); }
     else act(S=>{ gaMove(S,st.u,nx.mi,nx.cost); aiMark(S,st.u); const s2=gaClone(S.tree.g.ai||{}); s2.used=s2.used||{}; s2.used.mv=1; s2.n=(s2.n||0)+1; s2.d=null; s2.los=null; s2.no={}; S.set("g/ai",s2); }); },
+  koOk(){ if(UI.ko) UI.ko.shift(); },
   /* Merkzettel */
   noteAdd(){ UI.sheet={t:"note",txt:"",r:0}; }, noteR(d){ UI.sheet.r=Math.max(0,UI.sheet.r+(+d.d)); },
   noteGo(){ const sh=UI.sheet; if(!sh.txt.trim()){ toast("Bitte einen Text eingeben."); return; } act(S=>S.set("n/n"+Math.random().toString(36).slice(2,8),{t:sh.txt.trim(),r:sh.r||99,o:G().cur})); UI.sheet=null; },
@@ -1870,6 +1970,23 @@ function syncLine(){ const el=$("syncline"), ft=$("foot");
   el.innerHTML=s.denied?`<span class="sync err"><i></i>Partie nicht gefunden</span>`:!s.online?`<span class="sync off"><i></i>offline${n?" · "+n+" Eingabe"+(n>1?"n":"")+" warten":""}</span>`:`<span class="sync on"><i></i>live${me?" · "+esc(me):""}${NET.host?" · Spielleitung":""}</span>`;
   ft.textContent="Online-Partie · Eingaben erscheinen auf allen Handys · inoffizielles Fan-Werkzeug"; }
 let LAST_SHEET=null;
+/* ---------- Anzeige „Golem ausgeschaltet“: vergleicht bei jedem Zeichnen, wer seit dem letzten Mal gefallen ist (wirkt so auch für Züge anderer Geräte) ---------- */
+let LAST_KO=null;
+function koScan(){ const g=G(), U=(T()&&T().u)||{}; if(!g||g.st!=="play"){ UI.koSeen=null; UI.ko=null; return; }
+  const dead={}, res={}, A_=T().a||{}; Object.keys(U).forEach(id=>{ if(U[id]&&U[id].x&&!U[id].c) dead[id]=1; }); Object.keys(A_).forEach(p=>{ res[p]={m:A_[p].mana||0,v:A_[p].vp||0}; });
+  const prev=UI.koSeen, key=(g.gid||"")+"|"+Object.keys(g.pl||{}).sort().join(","); UI.koSeen={key,dead,res};
+  if(UI.ko) UI.ko=UI.ko.filter(k=>dead[k.id]); if(!prev||prev.key!==key) return;
+  const neu=Object.keys(dead).filter(id=>!prev.dead[id]); if(!neu.length) return;
+  UI.ko=(UI.ko||[]).concat(neu.map(id=>{ const u=U[id], M=Math.round(gaUnitVal(u)*0.2), mana=Math.max(0,M-Math.round(M/4)*(u.th||0)), vp=gaScen(T()).kv?(GA_KILLVP[gaDef(u).sz]||0):0;
+    const by=Object.keys(res).filter(p=>gaTeam(T(),p)!==gaTeam(T(),u.o)&&prev.res[p]&&((mana>0&&res[p].m-prev.res[p].m>=mana)||(vp>0&&res[p].v-prev.res[p].v>=vp)));
+    return {id,mana:by.length===1?mana:0,vp:by.length===1&&res[by[0]].v-prev.res[by[0]].v>=vp?vp:0,by:by.length===1?by[0]:null}; })); }
+function renderKo(){ const k=UI.ko&&UI.ko[0]; if(!k) return ""; const u=(T().u||{})[k.id]; if(!u) return ""; const d=gaDef(u), ark=GA_ARK[(GA_G[u.k]||{}).ark]||{c:"#8a94a8",n:""}, own=pl(u.o)||{n:""}, left=gaUnits(T(),u.o).filter(id=>!T().u[id].c).length, fresh=LAST_KO!==k.id;
+  const loot=k.by&&(k.mana||k.vp)?`<b>${esc(pl(k.by).n)}</b> erhält ${[k.mana?k.mana+" Mana":"",k.vp?k.vp+" Siegpunkt"+(k.vp===1?"":"e"):""].filter(Boolean).join(" und ")}.<br>`:"";
+  return `<div class="ovl ko"><div class="kocard${fresh?" anim":""}" style="--fc:${ark.c}">
+    <svg class="koic" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="27" fill="${ark.c}" opacity=".18"/><circle cx="48" cy="48" r="38" fill="none" stroke="${ark.c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="50 12 30 9 58 13 36 10"/><path d="M50 12 L41 34 L55 45 L39 60 L49 84" fill="none" stroke="#f2f5fa" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M41 34 L27 30 M55 45 L71 41 M39 60 L24 66" fill="none" stroke="#f2f5fa" stroke-width="3" stroke-linecap="round" opacity=".75"/></svg>
+    <div class="kolb">Golem ausgeschaltet</div><div class="konm">${esc(d.n)}</div><div class="kosub">${esc(own.n)}${ark.n?" · "+esc(ark.n):""} · ${GA_SIZE[d.sz]?GA_SIZE[d.sz].n:""}</div>
+    <div class="koinfo">${loot}${left?`${esc(own.n)} hat noch <b>${left} Golem${left===1?"":"s"}</b> auf dem Feld.`:`<b>${esc(own.n)} hat keinen Golem mehr auf dem Feld.</b>`} Nimm die Figur vom Tisch.</div>
+    <button class="act warnb" data-a="koOk">Weiter${UI.ko.length>1?" · noch "+(UI.ko.length-1):""}</button></div></div>`; }
 function render(){
   PENDING=false; const app=$("app"); syncLine();
   const old=document.querySelector(".ovl .card"), st=old?old.scrollTop:0, key=UI.sheet?UI.sheet.t:null; UI.fresh=key!==LAST_SHEET;
@@ -1886,8 +2003,8 @@ function render(){
   else h=renderPlay();
   if(UI.sheet&&(UI.sheet.uid&&!(T().u||{})[UI.sheet.uid])) UI.sheet=null;
   if(UI.sheet&&UI.sheet.t==="cell"&&!(G()&&G().map)) UI.sheet=null;
-  app.innerHTML=h+renderSheet(); LAST_SHEET=UI.sheet?UI.sheet.t:null;
-  document.body.style.overflow=UI.sheet?"hidden":"";
+  koScan(); app.innerHTML=h+renderSheet()+renderKo(); LAST_SHEET=UI.sheet?UI.sheet.t:null; LAST_KO=UI.ko&&UI.ko[0]?UI.ko[0].id:null;
+  document.body.style.overflow=UI.sheet||(UI.ko&&UI.ko.length)?"hidden":"";
   const nw=document.querySelector(".ovl .card"); if(nw&&!UI.fresh) nw.scrollTop=st;
 }
 window.addEventListener("hashchange",()=>{ const r=/r=([A-Za-z0-9]+)/.exec(location.hash); if(r){ rkJoin(r[1].toUpperCase()); render(); return; } const m=/g=([A-Za-z0-9]+)/.exec(location.hash); if(m&&(!NET||NET.code!==m[1].toUpperCase())) openNet(m[1].toUpperCase(),false); });
