@@ -1418,9 +1418,24 @@ function renderPlay(){
   return h;
 }
 function nextPid(){ const ord=gaOrder(T()), i0=ord.indexOf(G().cur); for(let k=1;k<=ord.length;k++){ const p=ord[(i0+k)%ord.length]; if(gaAlive(T(),p)>0) return p; } return G().cur; }
+/* Protokoll als reiner Text: Kopf mit Armeen, Einstellungen, Karte, Ergebnis und Stand, dann alle Zeilen von Anfang an (auch die, die der Bildschirm nicht mehr zeigt) */
+function logText(){ const g=G(), tr=T(), L=tr.l||{}, ks=Object.keys(L).sort(), ord=gaOrder(tr), o=g.opt||{}, scn=gaScen(tr), res=gaResult(tr), sc=res?gaScore(tr,res):null, out=[];
+  const t0=ks.length?parseInt(ks[0].slice(1,10),36):Date.now(), d0=new Date(t0), p2=n=>String(n).padStart(2,"0"), aid=o.aid==null?1:o.aid;
+  out.push("GOLEM ARCANA – Protokoll","Partie vom "+p2(d0.getDate())+"."+p2(d0.getMonth()+1)+"."+d0.getFullYear()+", "+p2(d0.getHours())+":"+p2(d0.getMinutes())+" Uhr","");
+  ord.forEach(pid=>{ const p=pl(pid), ar=p.ar||{}, a=(tr.a||{})[pid]||{}; out.push(p.n+(p.ai?" (KI, "+GA_DIFF[aid].n+")":"")+": "+(ar.n||"Armee")+" – "+gaArr(ar.u).map(e=>(GA_G[e.k]||{}).n+(gaArr(e.r).length?" ["+gaArr(e.r).map(r=>(GA_R[r]||{}).n).join(", ")+"]":"")).join(", ")+" · "+(gaSpecOff(ar)?"":"≈ ")+gaSpecVal(ar)+" P · "+(a.apm||0)+" AP je Zug"); });
+  const set=["Szenario: "+scn.n]; if(o.vp) set.push("Ziel "+o.vp+" Siegpunkte"); if(o.rl) set.push("Rundenlimit "+o.rl); set.push("Figuren auf der Karte: "+(o.pos?"ja":"nein"),"Deckung im Nahkampf: "+(o.mc===0?"zählt nicht (Hausregel)":"zählt (Regelheft)")); out.push(set.join(" · "));
+  if(g.map){ const m=g.map, tl=gaArr(m.t), rows=[]; for(let y=0;y<m.h;y++) rows.push(tl.slice(y*m.w,(y+1)*m.w).map(t=>t.n+t.s+(t.r?"↻"+t.r:"")).join(" ")); out.push("Spielfeld: "+m.w+" × "+m.h+" Teile – "+rows.join(" / ")+(m.fix?" (Szenario-Karte)":" (Zufall)")); }
+  out.push(""); if(res) out.push("Ergebnis: "+(res.w?res.n+(res.many?" gewinnen":" gewinnt")+" – "+res.why:"Unentschieden – "+res.why));
+  if(sc) out.push("Wertung: "+sc.total+" Punkte ("+sc.parts.map(p=>p[0]+" "+p[1]+"/"+p[2]).join(", ")+"; Stärke der KI × "+String(sc.fd).replace(".",",")+", Kräfteverhältnis × "+String(sc.fh).replace(".",",")+")");
+  out.push("Stand: Runde "+(g.rnd||1)+" · "+ord.map(pid=>{ const a=(tr.a||{})[pid]||{}; return pl(pid).n+" "+gaUnits(tr,pid).filter(id=>!tr.u[id].c).length+" Golems, "+(a.mana||0)+" Mana, "+(a.vp||0)+" SP"; }).join(" · "));
+  const alive=[]; ord.forEach(pid=>gaUnits(tr,pid).forEach(id=>{ const u=tr.u[id]; if(!u.c) alive.push(gaDef(u).n+" "+u.lp+" LP"+(u.p?" ("+gaKeyName(u.p)+")":"")); })); if(alive.length) out.push("Auf dem Feld: "+alive.join(", "));
+  let r=null; ks.forEach(k=>{ const e=L[k]; if(!e) return; if(e.r!==r){ r=e.r; out.push("","RUNDE "+(r||1)); } out.push(e.m); });
+  return out.join("\n"); }
+function logName(){ const ks=Object.keys(T().l||{}).sort(), d=new Date(ks.length?parseInt(ks[0].slice(1,10),36):Date.now()), p2=n=>String(n).padStart(2,"0"); return "golem-protokoll_"+d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())+"_"+p2(d.getHours())+p2(d.getMinutes())+".txt"; }
 function renderLog(){ const L=T().l||{}, rev=!!lsGet("golem.logrev",false); let ks=Object.keys(L).sort().slice(-400); if(rev) ks.reverse();
   let h=`<div class="box"><div class="row" style="justify-content:space-between"><div class="chips" style="margin-top:0"><button class="chip sm ${!rev?"on":""}" data-a="logRev" data-v="0">Von Anfang an</button><button class="chip sm ${rev?"on":""}" data-a="logRev" data-v="1">Neueste zuerst</button></div>${!rev&&ks.length>12?`<button class="mini" data-a="logEnd">↓ Ende</button>`:""}</div>`, r=null;
   if(!ks.length) h+=`<div class="hint" style="margin-top:0">Noch keine Einträge.</div>`;
+  else h+=`<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">${navigator.share?`<button class="mini" data-a="logShare">⇪ Teilen</button>`:""}<button class="mini" data-a="logCopy">⧉ Kopieren</button><button class="mini" data-a="logSave">⤓ Als Datei</button></div><div class="hint" style="margin-top:6px">Das ganze Protokoll als Text – mit Armeen, Einstellungen, Spielfeld und Ergebnis im Kopf.</div>`;
   ks.forEach(k=>{ const e=L[k]; if(!e) return; if(e.r!==r){ r=e.r; h+=`<div class="logr">Runde ${r||1}</div>`; } h+=`<div class="logl">${esc(e.m)}</div>`; });
   return h+`</div>`; }
 function renderMore(){ const g=G(), ord=gaOrder(T()), A_=T().a||{};
@@ -1881,7 +1896,11 @@ function sheetTile(sh){ const c=gaTileStr(sh.id)[sh.i]; return `<h3>Teil ${sh.id
 
 /* ---------- Aktionen ---------- */
 const A2={
-  logRev(d){ lsSet("golem.logrev",d.v==="1"?true:null); }, logEnd(){ setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),30); },
+  logRev(d){ lsSet("golem.logrev",d.v==="1"?true:null); },
+  logCopy(){ const t=logText(), n=t.split("\n").length, ok=()=>toast("Protokoll kopiert ("+n+" Zeilen)."), old=()=>{ try{ const ta=document.createElement("textarea"); ta.value=t; ta.setAttribute("readonly",""); ta.style.cssText="position:fixed;left:-9999px;top:0"; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,t.length); const done=document.execCommand("copy"); ta.remove(); if(done) ok(); else throw 0; }catch(e){ toast("Kopieren ging nicht – bitte „Als Datei“ nehmen."); } };
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok,old); else old(); },
+  logShare(){ const t=logText(); if(navigator.share) navigator.share({title:"Golem Arcana – Protokoll",text:t}).catch(()=>{}); else A.logCopy(); },
+  logSave(){ try{ const a=document.createElement("a"), url=URL.createObjectURL(new Blob([logText()],{type:"text/plain;charset=utf-8"})); a.href=url; a.download=logName(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000); toast("Protokoll gesichert: "+logName()); }catch(e){ toast("Sichern ging nicht – bitte „Kopieren“ nehmen."); } }, logEnd(){ setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),30); },
   setPos(d){ SETUP.pos=d.v==="1"; }, setMc(d){ SETUP.mc=d.v==="1"; },
   match(d){ UI.sheet={t:"match",i:+d.i,as:gaOrder(T()).slice()}; },
   matchAs(d){ const sh=UI.sheet, j=+d.j, old=sh.as[j], k=sh.as.indexOf(d.p); if(k>=0) sh.as[k]=old; sh.as[j]=d.p; },
